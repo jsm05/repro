@@ -542,3 +542,32 @@ def test_container_repo_lists_every_file_past_the_exec_cap(tmp_path: Path) -> No
     assert len(files) == 1500 and not any("truncated" in f for f in files)
     assert "pkg/mod7/some_fairly_long_file_name_757.py" in files
     assert not any(f.startswith(".repro") for f in files)
+
+
+def test_container_repo_lists_non_ascii_paths_verbatim(tmp_path: Path) -> None:
+    """D-M7-11: `git ls-files` quotes and octal-escapes non-ASCII names
+    ("tests/x/\\342\\212\\227.txt"), so reading the listed path failed and every django unit
+    of B0/B1 crashed. The listing now uses -z and keeps names as they are."""
+    import subprocess
+
+    from repro.datasets.swtbench import ContainerRepo
+    from repro.sandbox.local import local_factory
+
+    repo = tmp_path / "r"
+    (repo / "static").mkdir(parents=True)
+    (repo / "static" / "⊗.txt").write_text("odd name\n")
+    (repo / "static" / "with space.txt").write_text("spaced\n")
+    (repo / "mod.py").write_text("def f():\n    return 1\n")
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t",
+           "-c", "commit.gpgsign=false"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-qm", "c"], check=True)
+    rp = ContainerRepo(local_factory(repo))
+    files = rp.list_files()
+    assert "static/⊗.txt" in files and "static/with space.txt" in files
+    assert rp.read("static/⊗.txt") == "odd name\n"
+    # Retrieval over the whole repo reads every listed file; none may fail.
+    for f in files:
+        rp.read(f)
+    rp.close()
