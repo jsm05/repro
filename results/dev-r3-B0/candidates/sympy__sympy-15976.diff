@@ -1,0 +1,15 @@
+diff --git a/sympy/printing/tests/test_mathml_symbol_digits.py b/sympy/printing/tests/test_mathml_symbol_digits.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/printing/tests/test_mathml_symbol_digits.py
+@@ -0,0 +1,10 @@
++from sympy import symbols
++from sympy.printing.mathml import mathml
++
++
++def test_mathml_presentation_symbol_ending_with_digit_is_visible():
++    x2, z = symbols('x2 z')
++    expr = x2*z + x2**3
++    out = mathml(expr, printer='presentation')
++    assert '<mi>x2</mi>' in out
++    assert '<msub><mi>x</mi><mn>2</mn></msub>' not in out
