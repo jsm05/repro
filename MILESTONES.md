@@ -339,10 +339,10 @@ If a round does not finish in one go (quota or the 6-hour limit), run the same c
 - Wire both into `metrics.py`, the report, and `eval.yml` (a `phase` input: `run`, `audit`, `mutate`).
 
 **Done when**
-- [ ] On the mutation fixture, a strong test kills 4 of 4 and a weak test 1 of 4 (T8.3)
-- [ ] Mutants land only on fix-changed lines (T8.2)
-- [ ] The audit flags the hash-order fixture's careless test and passes its careful test (T8.6)
-- [ ] Report shows mutation and flaky sections populated from fixture data
+- [x] On the mutation fixture, a strong test kills 4 of 4 and a weak test 1 of 4 (T8.3)
+- [x] Mutants land only on fix-changed lines (T8.2)
+- [x] The audit flags the hash-order fixture's careless test and passes its careful test (T8.6)
+- [x] Report shows mutation and flaky sections populated from fixture data (`tests/e2e/test_quality_report.py`)
 
 **Explain it:** What does mutation score tell me that fail-before/pass-after does not? Why compare against gold tests instead of quoting the raw score? What flip rate can 10 runs realistically detect?
 
