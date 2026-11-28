@@ -1,0 +1,68 @@
+{
+ "gold": {
+  "buggy": {
+   "xarray/tests/test_combine.py::TestCombineAuto::test_combine_leaving_bystander_dimensions": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "xarray/tests/test_combine.py::TestCombineAuto::test_combine_leaving_bystander_dimensions": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "pydata__xarray-3151",
+ "repro": {
+  "buggy": {
+   "xarray/tests/test_combine_by_coords_nonmonotonic.py::TestCombineByCoordsNonMonotonicIdenticalCoords::test_identical_non_monotonic_coords_ignored": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "xarray/tests/test_combine_by_coords_nonmonotonic.py::TestCombineByCoordsNonMonotonicIdenticalCoords::test_identical_non_monotonic_coords_ignored": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}
