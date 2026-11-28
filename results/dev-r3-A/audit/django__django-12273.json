@@ -1,0 +1,92 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/model_inheritance_regress/tests.py::ModelInheritanceTest::test_create_new_instance_with_pk_equals_none": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/model_inheritance_regress/tests.py::ModelInheritanceTest::test_create_new_instance_with_pk_equals_none_multi_inheritance": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/model_inheritance_regress/tests.py::ModelInheritanceTest::test_create_new_instance_with_pk_equals_none": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/model_inheritance_regress/tests.py::ModelInheritanceTest::test_create_new_instance_with_pk_equals_none_multi_inheritance": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-12273",
+ "repro": {
+  "buggy": {
+   "tests/model_inheritance/tests.py::InheritancePKResetTests::test_save_with_parent_pk_reset_to_none_inserts_new_object": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/model_inheritance/tests.py::InheritancePKResetTests::test_save_with_parent_pk_reset_to_none_inserts_new_object": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}

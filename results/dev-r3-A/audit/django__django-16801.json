@@ -1,0 +1,116 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/model_fields/test_imagefield.py::ImageFieldNoDimensionsTests::test_post_init_not_connected": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/model_fields/test_imagefield.py::ImageFieldNoDimensionsTests::test_post_init_not_connected": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-16801",
+ "repro": {
+  "buggy": {
+   "tests/model_fields/test_imagefield.py::ImageFieldPostInitSignalTests::test_dimension_fields_post_init_receiver_connected": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/model_fields/test_imagefield.py::ImageFieldPostInitSignalTests::test_no_dimension_fields_no_post_init_receiver": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/model_fields/test_imagefield.py::ImageFieldPostInitSignalTests::test_one_dimension_field_post_init_receiver_connected": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "fixed": {
+   "tests/model_fields/test_imagefield.py::ImageFieldPostInitSignalTests::test_dimension_fields_post_init_receiver_connected": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/model_fields/test_imagefield.py::ImageFieldPostInitSignalTests::test_no_dimension_fields_no_post_init_receiver": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/model_fields/test_imagefield.py::ImageFieldPostInitSignalTests::test_one_dimension_field_post_init_receiver_connected": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}
