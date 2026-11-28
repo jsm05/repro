@@ -1,0 +1,16 @@
+diff --git a/tests/test_repro_issue.py b/tests/test_repro_issue.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_repro_issue.py
+@@ -0,0 +1,11 @@
++from django.db.models import signals
++from django.db import models
++
++class ImageModel(models.Model):
++    image = models.ImageField(upload_to="images")
++    class Meta:
++        app_label = "tests"
++
++def test_no_post_init_signal_without_dimension_fields():
++    receivers = signals.post_init._live_receivers(ImageModel)
++    assert not any(...)
