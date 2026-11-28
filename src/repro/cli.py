@@ -461,13 +461,20 @@ def status_cmd(run_id: str, results_dir: Path, fixtures_root: Path, shards: int)
 @click.option("--title", default="Results", show_default=True)
 def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, title: str) -> None:
     """Results tables and plots from result rows only."""
+    from repro.eval.quality import load_quality
     from repro.eval.report import ReportError, build_report
     from repro.eval.rows import read_rows
     from repro.eval.store import shard_files
 
     rows = [r for rid in run_ids for r in read_rows(shard_files(results_dir / rid))]
+    quality: dict[str, Any] = {}
+    for rid in run_ids:
+        q = load_quality(results_dir / rid)
+        cids = {r.config_id for r in read_rows(shard_files(results_dir / rid))}
+        if (q["audit"] or q["mutation"]) and cids:
+            quality[sorted(cids)[0]] = q
     try:
-        text, plots = build_report(rows, title)
+        text, plots = build_report(rows, title, quality=quality or None)
     except ReportError as exc:
         click.echo(f"error: {exc}", err=True)
         raise SystemExit(2) from exc
@@ -480,6 +487,67 @@ def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, ti
     for name, svg in plots.items():
         (out.parent / "plots" / name).write_text(svg)
     click.echo(f"wrote {out}")
+
+
+def _quality_cmd(phase: str, run_id: str, results_dir: Path, fixtures_root: Path,
+                 swt_records: Path, shard_text: str, only: tuple[str, ...],
+                 timeout: float) -> None:
+    from repro.config import EvalConfig
+    from repro.eval.quality import run_phase
+    from repro.llm.limiter import parse_shard
+
+    run_dir = results_dir / run_id
+    cfg_path = run_dir / "config.yaml"
+    if not cfg_path.exists():
+        raise click.UsageError(f"no finished run at {run_dir} (config.yaml missing)")
+    cfg = EvalConfig.from_yaml(cfg_path)
+    shard, shards = parse_shard(shard_text)
+    dataset = _dataset(cfg.dataset, fixtures_root, swt_records, f"{run_id}-{phase}")
+    docker = cfg.dataset == "swtbench"
+    if docker:
+        from repro.sandbox.docker import reap
+
+        reap(f"{run_id}-{phase}")  # leftovers from a killed pass
+    try:
+        s = run_phase(phase, run_dir, dataset, shard=shard, shards=shards,  # type: ignore[arg-type]
+                      only=list(only) or None, timeout_s=timeout)
+    finally:
+        if docker:
+            reap(f"{run_id}-{phase}")
+    click.echo(f"{phase} {run_id} shard {shard}/{shards}: {len(s.written)} written, "
+               f"{len(s.done)} already done, {len(s.failed)} failed")
+
+
+def _quality_options(f: Any) -> Any:
+    f = click.option("--timeout", type=float, default=300.0, show_default=True,
+                     help="Seconds per test run.")(f)
+    f = click.option("--instance", "only", multiple=True,
+                     help="Only these instances (repeatable).")(f)
+    f = click.option("--shard", "shard_text", default="1/1", show_default=True)(f)
+    f = click.option("--swt-records", type=click.Path(path_type=Path),
+                     default=DEFAULT_SWT_RECORDS, show_default=True)(f)
+    f = click.option("--fixtures-root", type=click.Path(exists=True, file_okay=False,
+                     path_type=Path), default=DEFAULT_FIXTURES, show_default=True)(f)
+    f = RESULTS_OPT(f)
+    return click.option("--run", "run_id", required=True)(f)
+
+
+@main.command("audit")
+@_quality_options
+def audit_cmd(run_id: str, results_dir: Path, fixtures_root: Path, swt_records: Path,
+              shard_text: str, only: tuple[str, ...], timeout: float) -> None:
+    """10x flaky audit of a run's emitted tests, gold tests as control (EVAL H4)."""
+    _quality_cmd("audit", run_id, results_dir, fixtures_root, swt_records, shard_text, only,
+                 timeout)
+
+
+@main.command("mutate")
+@_quality_options
+def mutate_cmd(run_id: str, results_dir: Path, fixtures_root: Path, swt_records: Path,
+               shard_text: str, only: tuple[str, ...], timeout: float) -> None:
+    """Mutation scores of a run's reproducing tests and the gold tests (EVAL H5)."""
+    _quality_cmd("mutate", run_id, results_dir, fixtures_root, swt_records, shard_text, only,
+                 timeout)
 
 
 @main.command("export")

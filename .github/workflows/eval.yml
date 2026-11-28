@@ -23,6 +23,11 @@ on:
         description: "Git ref of the code to run"
         default: "main"
         required: true
+      phase:
+        description: "run: the config's units; audit: 10x flaky audit; mutate: mutation scores (no model calls)"
+        type: choice
+        options: [run, audit, mutate]
+        default: run
   schedule:
     - cron: "30 20 * * *"
 
@@ -44,6 +49,7 @@ jobs:
       ref: ${{ steps.plan.outputs.ref }}
       matrix: ${{ steps.plan.outputs.matrix }}
       shards: ${{ steps.plan.outputs.shards }}
+      phase: ${{ steps.plan.outputs.phase }}
     steps:
       - uses: actions/checkout@v4
       - name: Decide what to run
@@ -54,6 +60,7 @@ jobs:
           IN_RUN_ID: ${{ inputs.run_id }}
           IN_SHARDS: ${{ inputs.shards }}
           IN_REF: ${{ inputs.ref }}
+          IN_PHASE: ${{ inputs.phase }}
         run: |
           if [ "$EVENT" = "schedule" ]; then
             if [ ! -f eval/active_run.yaml ]; then
@@ -65,8 +72,10 @@ jobs:
             RUN_ID=$(python -c "import yaml;print(yaml.safe_load(open('eval/active_run.yaml'))['run_id'])")
             SHARDS=$(python -c "import yaml;print(yaml.safe_load(open('eval/active_run.yaml')).get('shards', 6))")
             REF=main
+            PHASE=run
           else
             CONFIG="$IN_CONFIG"; RUN_ID="$IN_RUN_ID"; SHARDS="$IN_SHARDS"; REF="$IN_REF"
+            PHASE="${IN_PHASE:-run}"
           fi
           export SHARDS
           MATRIX=$(python -c "import json, os; print(json.dumps(list(range(1, int(os.environ['SHARDS']) + 1))))")
@@ -76,6 +85,7 @@ jobs:
             echo "run_id=$RUN_ID"
             echo "shards=$SHARDS"
             echo "ref=$REF"
+            echo "phase=$PHASE"
             echo "matrix=$MATRIX"
           } >> "$GITHUB_OUTPUT"
 
@@ -94,6 +104,7 @@ jobs:
       RUN_ID: ${{ needs.plan.outputs.run_id }}
       SHARDS: ${{ needs.plan.outputs.shards }}
       SHARD: ${{ matrix.shard }}
+      PHASE: ${{ needs.plan.outputs.phase }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -126,6 +137,7 @@ jobs:
             echo "no Docker Hub secrets: anonymous pulls"
           fi
       - name: Eval batch
+        if: env.PHASE == 'run'
         timeout-minutes: 340
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -142,6 +154,29 @@ jobs:
           repro eval --config "$CONFIG" --run-id "$RUN_ID" \
             --shard "$SHARD/$SHARDS" --deadline-minutes 330 --stop-when-exhausted \
             --results-branch "$RESULTS_REMOTE" --workdir /tmp/results-branch "${EXTRA[@]}"
+      - name: Audit or mutate pass (no model calls, no API keys)
+        if: env.PHASE != 'run'
+        timeout-minutes: 340
+        env:
+          RESULTS_REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        # Works on the run's rows on the results branch. One JSON per instance under
+        # results/<run>/audit/ or results/<run>/mutation/; existing files are skipped, so
+        # rerunning resumes. Shards write disjoint files, so their pushes rebase cleanly.
+        run: |
+          git clone -q --branch results --single-branch "$RESULTS_REMOTE" /tmp/results-branch
+          git -C /tmp/results-branch config user.name "github-actions[bot]"
+          git -C /tmp/results-branch config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          timeout 19800 repro "$PHASE" --run "$RUN_ID" --results-dir /tmp/results-branch/results \
+            --shard "$SHARD/$SHARDS" || echo "::warning::the $PHASE pass stopped early; rerun to resume"
+          cd /tmp/results-branch
+          git add -A "results/$RUN_ID"
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "$PHASE $RUN_ID shard $SHARD/$SHARDS"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin results && git push -q origin HEAD:results && exit 0
+            sleep $((i * 5))
+          done
+          echo "push failed after 5 tries"; exit 1
       - name: Upload shard files
         if: always()
         uses: actions/upload-artifact@v4

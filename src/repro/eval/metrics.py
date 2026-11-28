@@ -220,3 +220,16 @@ def mutation_summary(scores: Sequence[float]) -> tuple[float | None, float | Non
     if not scores:
         return None, None
     return statistics.mean(scores), statistics.median(scores)
+
+
+def paired_bootstrap(diffs: Sequence[float], n: int = 2000,
+                     seed: int = 0) -> tuple[float | None, tuple[float, float] | None]:
+    """Mean of per-instance paired differences and a seeded percentile-bootstrap 95% CI."""
+    if not diffs:
+        return None, None
+    import random
+
+    rng = random.Random(seed)
+    k = len(diffs)
+    means = sorted(sum(rng.choice(diffs) for _ in range(k)) / k for _ in range(n))
+    return statistics.mean(diffs), (means[int(0.025 * n)], means[int(0.975 * n) - 1])

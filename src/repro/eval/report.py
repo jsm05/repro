@@ -8,12 +8,16 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from itertools import combinations
+from typing import Any
 
 from repro.eval.metrics import (
     CEILINGS,
     ceiling_curve,
+    flaky_rate,
     gate_stats,
+    mutation_summary,
     paired,
+    paired_bootstrap,
     route_mix,
     success,
     token_stats,
@@ -117,7 +121,61 @@ def ceiling_svg(curves: dict[str, list[tuple[int, int, int]]]) -> str:
     return "\n".join(parts) + "\n"
 
 
-def build_report(rows: Sequence[ResultRow], title: str = "Results") -> tuple[str, dict[str, str]]:
+def quality_sections(quality: dict[str, dict[str, dict[str, Any]]]) -> list[str]:
+    """Flaky audit (H4) and mutation score (H5), from `repro audit` and `repro mutate`.
+    `quality`: config id -> {"audit": {iid: payload}, "mutation": {iid: payload}}."""
+    lines = ["## Flaky audit (H4)", "",
+             "Each emitted test (gated mode) run 10 times on buggy and 10 times on fixed code, "
+             "fresh sandbox each, hash seeds 0 to 9. Flaky: not the same status in all 10 runs "
+             "of either state. Gold tests get the same audit; when they are flaky the instance "
+             "is an unstable environment, listed separately. Ten runs catch a test that flips "
+             "10% of the time only about 65% of the time.", ""]
+    body = []
+    for cid, q in sorted(quality.items()):
+        a = q.get("audit", {})
+        if not a:
+            continue
+        counted = [p for p in a.values()
+                   if p["verdict"] not in ("unstable_environment", "infra_error")]
+        k, n, rate = flaky_rate([p["verdict"] == "flaky" for p in counted])
+        unstable = sorted(i for i, p in a.items() if p["verdict"] == "unstable_environment")
+        infra = sum(1 for p in a.values() if p["verdict"] == "infra_error")
+        body.append([f"`{cid}`", str(n), str(k), _pct(rate),
+                     ", ".join(f"`{i}`" for i in unstable) or "0", str(infra)])
+    lines += _table(["Config", "Audited", "Flaky", "Flaky rate", "Unstable environment",
+                     "Infra errors"], body)
+    lines += ["", "## Mutation score (H5)", "",
+              "Mutants on the fixed code, fix-changed lines only (widened to the enclosing "
+              "function when fewer than 3), at most 30 per instance, seeded. Killed / valid "
+              "mutants per instance; the gold tests are scored on the same mutants, and the "
+              "paired difference (Repro minus gold) cancels equivalent mutants, which are not "
+              "removed. Infra errors are left out of the denominator.", ""]
+    body = []
+    for cid, q in sorted(quality.items()):
+        m = {i: p for i, p in q.get("mutation", {}).items()
+             if p.get("score_repro") is not None and p.get("score_gold") is not None}
+        if not q.get("mutation"):
+            continue
+        rm, rmed = mutation_summary([p["score_repro"] for p in m.values()])
+        gm, gmed = mutation_summary([p["score_gold"] for p in m.values()])
+        diff, ci = paired_bootstrap([p["score_repro"] - p["score_gold"] for p in m.values()])
+        mutants = sum(len(p["mutant_ids"]) for p in q["mutation"].values())
+        body.append([f"`{cid}`", str(len(m)), str(mutants), _pct(rm), _pct(rmed), _pct(gm),
+                     _pct(gmed), f"{_signed(diff)} [{_signed(ci[0] if ci else None)}, "
+                     f"{_signed(ci[1] if ci else None)}]"])
+    lines += _table(["Config", "Instances", "Mutants", "Repro mean", "Repro median",
+                     "Gold mean", "Gold median", "Paired diff [95% CI]"], body)
+    lines.append("")
+    return lines
+
+
+def _signed(x: float | None) -> str:
+    return "n/a" if x is None else f"{100 * x:+.1f} pts"
+
+
+def build_report(rows: Sequence[ResultRow], title: str = "Results",
+                 quality: dict[str, dict[str, dict[str, Any]]] | None = None,
+                 ) -> tuple[str, dict[str, str]]:
     """Markdown report and plots (name -> SVG text)."""
     groups = group_rows(rows)
     lines = [f"# {title}", "",
@@ -202,6 +260,9 @@ def build_report(rows: Sequence[ResultRow], title: str = "Results") -> tuple[str
                      f"{m.retries} / {m.deferrals} / {m.mixed_rows}"])
     lines += _table(["Config", "Route", "Calls", "Share"], body)
     lines.append("")
+
+    if quality:
+        lines += quality_sections(quality)
 
     lines += ["## Per instance", "",
               "R reproduced, W wrong test, - no test, X infra error; always-emit / gated.", ""]
