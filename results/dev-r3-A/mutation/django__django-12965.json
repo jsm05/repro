@@ -1,0 +1,42 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 5,
+  "outcomes": {
+   "django/db/models/sql/compiler.py:1411:8:statement_deletion:pass": "killed",
+   "django/db/models/sql/compiler.py:1412:15:comparison_swap:sum((self.query.alias_refcount[t] > 0 fo": "killed",
+   "django/db/models/sql/compiler.py:1412:19:comparison_swap:self.query.alias_refcount[t] >= 0": "survived",
+   "django/db/models/sql/compiler.py:1412:50:constant_change:1": "killed",
+   "django/db/models/sql/compiler.py:1412:86:constant_change:2": "killed",
+   "django/db/models/sql/compiler.py:1412:8:statement_deletion:pass": "killed"
+  },
+  "valid": 6
+ },
+ "instance_id": "django__django-12965",
+ "mutant_ids": [
+  "django/db/models/sql/compiler.py:1411:8:statement_deletion:pass",
+  "django/db/models/sql/compiler.py:1412:15:comparison_swap:sum((self.query.alias_refcount[t] > 0 fo",
+  "django/db/models/sql/compiler.py:1412:19:comparison_swap:self.query.alias_refcount[t] >= 0",
+  "django/db/models/sql/compiler.py:1412:50:constant_change:1",
+  "django/db/models/sql/compiler.py:1412:86:constant_change:2",
+  "django/db/models/sql/compiler.py:1412:8:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 5,
+  "outcomes": {
+   "django/db/models/sql/compiler.py:1411:8:statement_deletion:pass": "killed",
+   "django/db/models/sql/compiler.py:1412:15:comparison_swap:sum((self.query.alias_refcount[t] > 0 fo": "killed",
+   "django/db/models/sql/compiler.py:1412:19:comparison_swap:self.query.alias_refcount[t] >= 0": "survived",
+   "django/db/models/sql/compiler.py:1412:50:constant_change:1": "killed",
+   "django/db/models/sql/compiler.py:1412:86:constant_change:2": "killed",
+   "django/db/models/sql/compiler.py:1412:8:statement_deletion:pass": "killed"
+  },
+  "valid": 6
+ },
+ "score_gold": 0.8333333333333334,
+ "score_repro": 0.8333333333333334,
+ "seed": 0
+}

@@ -1,0 +1,36 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "xarray/core/combine.py:505:12:statement_deletion:pass": "killed",
+   "xarray/core/combine.py:506:15:negate_condition:not (not (indexes.is_monotonic_increasin": "killed",
+   "xarray/core/combine.py:506:20:boolean_swap:indexes.is_monotonic_increasing and inde": "killed",
+   "xarray/core/combine.py:508:16:statement_deletion:pass": "survived"
+  },
+  "valid": 4
+ },
+ "instance_id": "pydata__xarray-3151",
+ "mutant_ids": [
+  "xarray/core/combine.py:505:12:statement_deletion:pass",
+  "xarray/core/combine.py:506:15:negate_condition:not (not (indexes.is_monotonic_increasin",
+  "xarray/core/combine.py:506:20:boolean_swap:indexes.is_monotonic_increasing and inde",
+  "xarray/core/combine.py:508:16:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "xarray/core/combine.py:505:12:statement_deletion:pass": "killed",
+   "xarray/core/combine.py:506:15:negate_condition:not (not (indexes.is_monotonic_increasin": "killed",
+   "xarray/core/combine.py:506:20:boolean_swap:indexes.is_monotonic_increasing and inde": "killed",
+   "xarray/core/combine.py:508:16:statement_deletion:pass": "survived"
+  },
+  "valid": 4
+ },
+ "score_gold": 0.75,
+ "score_repro": 0.75,
+ "seed": 0
+}

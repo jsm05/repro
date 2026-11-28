@@ -1,0 +1,42 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 4,
+  "outcomes": {
+   "sympy/simplify/sqrtdenest.py:155:7:negate_condition:not (p.is_Number)": "killed",
+   "sympy/simplify/sqrtdenest.py:157:9:negate_condition:not (p.is_Add)": "survived",
+   "sympy/simplify/sqrtdenest.py:159:21:constant_change:3": "survived",
+   "sympy/simplify/sqrtdenest.py:159:8:statement_deletion:pass": "killed",
+   "sympy/simplify/sqrtdenest.py:160:11:negate_condition:not (all(sq.is_Rational and sq.is_positi": "killed",
+   "sympy/simplify/sqrtdenest.py:160:15:boolean_swap:sq.is_Rational or sq.is_positive": "killed"
+  },
+  "valid": 6
+ },
+ "instance_id": "sympy__sympy-17318",
+ "mutant_ids": [
+  "sympy/simplify/sqrtdenest.py:155:7:negate_condition:not (p.is_Number)",
+  "sympy/simplify/sqrtdenest.py:157:9:negate_condition:not (p.is_Add)",
+  "sympy/simplify/sqrtdenest.py:159:21:constant_change:3",
+  "sympy/simplify/sqrtdenest.py:159:8:statement_deletion:pass",
+  "sympy/simplify/sqrtdenest.py:160:11:negate_condition:not (all(sq.is_Rational and sq.is_positi",
+  "sympy/simplify/sqrtdenest.py:160:15:boolean_swap:sq.is_Rational or sq.is_positive"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "sympy/simplify/sqrtdenest.py:155:7:negate_condition:not (p.is_Number)": "survived",
+   "sympy/simplify/sqrtdenest.py:157:9:negate_condition:not (p.is_Add)": "survived",
+   "sympy/simplify/sqrtdenest.py:159:21:constant_change:3": "survived",
+   "sympy/simplify/sqrtdenest.py:159:8:statement_deletion:pass": "killed",
+   "sympy/simplify/sqrtdenest.py:160:11:negate_condition:not (all(sq.is_Rational and sq.is_positi": "killed",
+   "sympy/simplify/sqrtdenest.py:160:15:boolean_swap:sq.is_Rational or sq.is_positive": "killed"
+  },
+  "valid": 6
+ },
+ "score_gold": 0.6666666666666666,
+ "score_repro": 0.5,
+ "seed": 0
+}
