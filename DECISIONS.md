@@ -300,3 +300,6 @@ Run 46138214748, 1 h 58 m, 13 units. **Dev S = 9 of 13 always-emit (95% Wilson 4
 - **Caution on the number:** 13 instances is small (the interval spans 45 points), and the gold check excluded the 2 environment-broken Dev instances (D-M7-6). Test is the measurement; Dev was for finding bugs.
 Next: B0-main and B1-main once each on Dev (no tuning; it checks the baselines run end to end on real instances), then tag `eval-freeze-v1`.
 
+**D-M7-11. Baselines on Dev caught a harness bug: non-ASCII file names.**
+`dev-r1-B0` (run 46157499927) and `dev-r1-B1` (run 46157577013): all 7 django units crashed in both, as did one unit each on a transient route failure. B0 3 of 13, B1 3 of 13 always-emit (2 gated), but those numbers don't mean anything yet. Cause: django has `tests/staticfiles_tests/apps/test/static/test/⊗.txt`, and `git ls-files` prints such names quoted and octal-escaped (`"...\342\212\227.txt"`), so the listed path didn't exist. The baselines read every listed file for BM25 and crashed. The agent only opens files it asks for, so it never hit this. The listing now uses `git ls-files -z`. This is a harness fix, not tuning: it changes no prompt, gate rule or budget. B0 and B1 rerun as `dev-r2-B0`, `dev-r2-B1`, and the freeze tag waits for those to run clean.
+

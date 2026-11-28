@@ -192,10 +192,12 @@ class ContainerRepo:
             box = self._box()
             scratch = ".repro/files.txt"
             box.put_file(scratch, "")
-            box.exec(f"git ls-files > {scratch}", timeout_s=120)
+            # -z: names verbatim, NUL-separated. Without it git quotes and octal-escapes
+            # non-ASCII names, and the escaped path doesn't exist (D-M7-11).
+            box.exec(f"git ls-files -z > {scratch}", timeout_s=120)
             listing = box.get_file(scratch).decode("utf-8", errors="replace")
             box.delete_file(scratch)
-            self._files = sorted(x for x in listing.splitlines() if x)
+            self._files = sorted(x for x in listing.split("\0") if x)
         return self._files
 
     def read(self, path: str) -> str:
