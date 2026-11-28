@@ -1,0 +1,29 @@
+diff --git a/tests/autoreload/test_xoptions.py b/tests/autoreload/test_xoptions.py
+new file mode 100644
+--- /dev/null
++++ b/tests/autoreload/test_xoptions.py
+@@ -0,0 +1,24 @@
++import sys
++
++from django.utils.autoreload import get_child_arguments
++
++
++def test_get_child_arguments_includes_xoptions(monkeypatch, tmp_path):
++    script = tmp_path / "manage.py"
++    script.touch()
++    monkeypatch.setattr(sys, "executable", "/path/to/python")
++    monkeypatch.setattr(sys, "argv", [str(script), "runserver", "--noreload"])
++    monkeypatch.setattr(sys, "warnoptions", [])
++    monkeypatch.setattr(
++        sys,
++        "_xoptions",
++        {"utf8": True, "tracemalloc": "5"},
++        raising=False,
++    )
++
++    args = get_child_arguments()
++
++    assert "-Xutf8" in args
++    assert "-Xtracemalloc=5" in args
++    assert args.index("-Xutf8") < args.index(str(script))
++    assert args.index("-Xtracemalloc=5") < args.index(str(script))
