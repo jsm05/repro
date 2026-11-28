@@ -1,0 +1,16 @@
+diff --git a/sympy/simplify/tests/test_sqrtdenest.py b/sympy/simplify/tests/test_sqrtdenest.py
+--- a/sympy/simplify/tests/test_sqrtdenest.py
++++ b/sympy/simplify/tests/test_sqrtdenest.py
+@@ -183,3 +183,12 @@
+ 
+ def test_sqrt_ratcomb():
+     assert sqrtdenest(sqrt(1 + r3) + sqrt(3 + 3*r3) - sqrt(10 + 6*r3)) == 0
++
++
++def test_sqrtdenest_returns_unchanged_when_not_denestable_issue_12420():
++    from sympy import I, Rational, sqrt
++    from sympy.simplify.sqrtdenest import sqrtdenest
++
++    expr = (3 - sqrt(2)*sqrt(4 + 3*I) + 3*I)/2
++    expected = Rational(3, 2) - sqrt(2)*sqrt(4 + 3*I)/2 + 3*I/2
++    assert sqrtdenest(expr) == expected

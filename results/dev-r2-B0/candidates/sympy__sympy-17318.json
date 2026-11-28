@@ -1,0 +1,1 @@
+{"origin": "b0", "test_ids": ["sympy/simplify/tests/test_sqrtdenest.py::test_sqrtdenest_returns_unchanged_when_not_denestable_issue_12420"]}
