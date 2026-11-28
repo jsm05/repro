@@ -317,10 +317,10 @@ gh run watch --repo jsm05/repro
 If a round does not finish in one go (quota or the 6-hour limit), run the same command again with the same `run_id`; it resumes.
 
 **Done when**
-- [ ] Pre-registration commit exists and predates any run touching Test instances
-- [ ] Dev results for each round are on the `results` branch with config hashes
-- [ ] Each change between rounds is one line in `DECISIONS.md` with the Dev number before and after
-- [ ] Model decision recorded
+- [x] Pre-registration commit exists and predates any run touching Test instances (`6e19865`, D-M7-1; the only Test runs since are gold-only checks)
+- [x] Dev results for each round are on the `results` branch with config hashes (`dev-r1-A` e42189da, `dev-r2-A` 03a098f9, `dev-r3-A` 2212684c)
+- [x] Each change between rounds is one line in `DECISIONS.md` with the Dev number before and after (D-M7-7: 1→3, D-M7-8: 3→9, D-M7-10)
+- [x] Model decision recorded (D-M7-10: Mistral Large 4 kept, 9/13 vs a floor of 3/15)
 - [ ] Tag `eval-freeze-v1` pushed
 
 **Explain it:** Why is tuning on Test a problem even if I do not mean to cheat? What changed between rounds and what did each change buy? Why 50 and not 433, and what does 50 cost in precision?

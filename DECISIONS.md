@@ -293,3 +293,10 @@ Run 46125966623, 1 h 10 m, 13 units. **Dev S = 3 of 13** (astropy-14369, xarray-
 - **Skip-marker rejection message (scope.py).** The rule stays; the message now says not to copy a skip decorator from a neighbouring test.
 Round 3 config: `dev-A-main` with `notes` marking round 3 (new hash), run id `dev-r3-A`. This is the last round the plan allows (at most 3); after it the model decision rule is applied and the freeze is planned.
 
+**D-M7-10. Dev round 3 (`dev-r3-A`, config hash 2212684c59b517fd): the last tuning round; model kept.**
+Run 46138214748, 1 h 58 m, 13 units. **Dev S = 9 of 13 always-emit (95% Wilson 42% to 87%), 8 of 13 gated (36% to 82%).** Round 2 was 3 of 13 (8% to 50%). The three D-M7-8 fixes are the whole difference: the prompt, gate rules and budgets didn't change. Ten units submitted after the gate passed; 8 of those were REPRODUCED, and django-12273 and django-16032 passed the gate but failed the oracle (gate precision on Dev 8 of 10). The other 3 ran out of budget: django-15629 and sympy-15976 hit 30 steps, mostly G3 rejections; sympy-17139 was REPRODUCED always-emit but hit the wall clock before its gate passed (G3 ×4).
+- **Model decision rule (EVAL section 5):** the floor is 3 of 15 always-emit after two rounds of iteration. 9 of 13 clears it by a wide margin, so NVIDIA Mistral Large 4 stays the primary and nothing switches.
+- **No further tuning.** The plan allows at most 3 rounds and this was the third. The G3 rejections on sympy are the obvious next lead, but they stay as they are; they'll show up in the failure notes, not get tuned against.
+- **Caution on the number:** 13 instances is small (the interval spans 45 points), and the gold check excluded the 2 environment-broken Dev instances (D-M7-6). Test is the measurement; Dev was for finding bugs.
+Next: B0-main and B1-main once each on Dev (no tuning; it checks the baselines run end to end on real instances), then tag `eval-freeze-v1`.
+
