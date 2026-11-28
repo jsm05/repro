@@ -1,0 +1,12 @@
+diff --git a/tests/test_bump_strong.py b/tests/test_bump_strong.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_bump_strong.py
+@@ -0,0 +1,7 @@
++from bump.core import bump
++
++
++def test_bump_pins_the_behaviour():
++    assert bump(5, 3) == 6
++    assert bump(3, 3) == 3
++    assert bump(1, 3) == 1

@@ -1,0 +1,12 @@
+diff --git a/bump/core.py b/bump/core.py
+--- a/bump/core.py
++++ b/bump/core.py
+@@ -3,7 +3,7 @@
+ 
+ def bump(n, lo):
+     """Add one to n when it is strictly above lo."""
+-    return n + 1 if n >= lo else n
++    return n + 1 if n > lo else n
+ 
+ 
+ def label(n):

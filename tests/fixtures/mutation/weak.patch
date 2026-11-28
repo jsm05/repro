@@ -1,0 +1,10 @@
+diff --git a/tests/test_bump_weak.py b/tests/test_bump_weak.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_bump_weak.py
+@@ -0,0 +1,5 @@
++from bump.core import bump
++
++
++def test_bump_no_longer_off_by_one():
++    assert bump(3, 3) != 4
