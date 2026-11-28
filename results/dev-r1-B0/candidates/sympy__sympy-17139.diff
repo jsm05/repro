@@ -1,0 +1,14 @@
+diff --git a/sympy/simplify/tests/test_simplify.py b/sympy/simplify/tests/test_simplify.py
+--- a/sympy/simplify/tests/test_simplify.py
++++ b/sympy/simplify/tests/test_simplify.py
+@@ -815,3 +815,10 @@
+     z = Integral(x, (x, 1, 1))
+     assert z != 0
+     assert simplify(z) is S.Zero
++
++
++def test_simplify_cos_pow_I():
++    from sympy import I, Symbol, cos, simplify
++    x = Symbol('x')
++    expr = cos(x)**I
++    assert simplify(expr) == expr
