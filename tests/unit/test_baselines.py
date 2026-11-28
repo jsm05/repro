@@ -161,3 +161,11 @@ def test_cassette_replay_is_byte_identical(fixture_source: FixtureSource, tmp_pa
         }, sort_keys=True)
 
     assert dump(replayed) == dump(recorded)
+
+
+def test_baseline_prompt_says_there_are_no_tools() -> None:
+    """D-M7-13: on Dev the model stopped after "let me explore the repo" with no answer on
+    44 of 65 B1 calls. The prompt now says plainly that it has no tools and must answer."""
+    from repro.baseline.single_prompt import SYSTEM
+
+    assert "no tools" in SYSTEM and "Answer now" in SYSTEM
