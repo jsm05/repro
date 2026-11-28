@@ -1,0 +1,92 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/annotations/tests.py::NonAggregateAnnotationTestCase::test_annotation_and_alias_filter_in_subquery": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/annotations/tests.py::NonAggregateAnnotationTestCase::test_annotation_and_alias_filter_related_in_subquery": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/annotations/tests.py::NonAggregateAnnotationTestCase::test_annotation_and_alias_filter_in_subquery": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/annotations/tests.py::NonAggregateAnnotationTestCase::test_annotation_and_alias_filter_related_in_subquery": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-16032",
+ "repro": {
+  "buggy": {
+   "tests/annotations/tests.py::AliasTests::test_annotation_and_alias_filter_in_subquery": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/annotations/tests.py::AliasTests::test_annotation_and_alias_filter_in_subquery": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}
