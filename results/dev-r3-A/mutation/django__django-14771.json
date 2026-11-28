@@ -1,0 +1,39 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 5,
+  "outcomes": {
+   "django/utils/autoreload.py:223:7:comparison_swap:sys.implementation.name != 'cpython'": "killed",
+   "django/utils/autoreload.py:223:7:negate_condition:not (sys.implementation.name == 'cpython": "killed",
+   "django/utils/autoreload.py:224:8:statement_deletion:pass": "killed",
+   "django/utils/autoreload.py:225:26:comparison_swap:value is not True": "killed",
+   "django/utils/autoreload.py:225:35:boolean_swap:False": "killed"
+  },
+  "valid": 5
+ },
+ "instance_id": "django__django-14771",
+ "mutant_ids": [
+  "django/utils/autoreload.py:223:7:comparison_swap:sys.implementation.name != 'cpython'",
+  "django/utils/autoreload.py:223:7:negate_condition:not (sys.implementation.name == 'cpython",
+  "django/utils/autoreload.py:224:8:statement_deletion:pass",
+  "django/utils/autoreload.py:225:26:comparison_swap:value is not True",
+  "django/utils/autoreload.py:225:35:boolean_swap:False"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 5,
+  "outcomes": {
+   "django/utils/autoreload.py:223:7:comparison_swap:sys.implementation.name != 'cpython'": "killed",
+   "django/utils/autoreload.py:223:7:negate_condition:not (sys.implementation.name == 'cpython": "killed",
+   "django/utils/autoreload.py:224:8:statement_deletion:pass": "killed",
+   "django/utils/autoreload.py:225:26:comparison_swap:value is not True": "killed",
+   "django/utils/autoreload.py:225:35:boolean_swap:False": "killed"
+  },
+  "valid": 5
+ },
+ "score_gold": 1.0,
+ "score_repro": 1.0,
+ "seed": 0
+}

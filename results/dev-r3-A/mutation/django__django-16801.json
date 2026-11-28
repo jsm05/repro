@@ -1,0 +1,39 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 2,
+  "outcomes": {
+   "django/db/models/fields/files.py:445:11:boolean_swap:not cls._meta.abstract or (self.width_fi": "killed",
+   "django/db/models/fields/files.py:445:11:negate_condition:not (not cls._meta.abstract and (self.wi": "killed",
+   "django/db/models/fields/files.py:445:39:boolean_swap:self.width_field and self.height_field": "survived",
+   "django/db/models/fields/files.py:462:11:comparison_swap:self.attname in instance.__dict__": "survived",
+   "django/db/models/fields/files.py:462:11:negate_condition:not (self.attname not in instance.__dict": "survived"
+  },
+  "valid": 5
+ },
+ "instance_id": "django__django-16801",
+ "mutant_ids": [
+  "django/db/models/fields/files.py:445:11:boolean_swap:not cls._meta.abstract or (self.width_fi",
+  "django/db/models/fields/files.py:445:11:negate_condition:not (not cls._meta.abstract and (self.wi",
+  "django/db/models/fields/files.py:445:39:boolean_swap:self.width_field and self.height_field",
+  "django/db/models/fields/files.py:462:11:comparison_swap:self.attname in instance.__dict__",
+  "django/db/models/fields/files.py:462:11:negate_condition:not (self.attname not in instance.__dict"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "django/db/models/fields/files.py:445:11:boolean_swap:not cls._meta.abstract or (self.width_fi": "killed",
+   "django/db/models/fields/files.py:445:11:negate_condition:not (not cls._meta.abstract and (self.wi": "killed",
+   "django/db/models/fields/files.py:445:39:boolean_swap:self.width_field and self.height_field": "killed",
+   "django/db/models/fields/files.py:462:11:comparison_swap:self.attname in instance.__dict__": "survived",
+   "django/db/models/fields/files.py:462:11:negate_condition:not (self.attname not in instance.__dict": "survived"
+  },
+  "valid": 5
+ },
+ "score_gold": 0.4,
+ "score_repro": 0.6,
+ "seed": 0
+}
