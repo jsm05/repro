@@ -33,8 +33,8 @@ B0 has no gate, so its gated numbers equal always-emit. Claimed = a test was emi
 | Config | Tokens mean | Median | p90 | Max | Total | Tokens per reproduced | Requests per bug | Rate-limit wait per bug (s) | List price per bug | List price per reproduced |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `fixtures-a` | 5,743 | 6,118 | 6,155 | 6,155 | 22,973 | 7,658 | 3.8 | 0.0 | n/a | n/a |
-| `fixtures-b0` | 394 | 380 | 455 | 455 | 3,149 | 630 | 1.0 | 0.0 | n/a | n/a |
-| `fixtures-b1` | 2,014 | 2,066 | 2,188 | 2,188 | 8,057 | 2,686 | 5.0 | 0.0 | n/a | n/a |
+| `fixtures-b0` | 436 | 422 | 497 | 497 | 3,488 | 698 | 1.0 | 0.0 | n/a | n/a |
+| `fixtures-b1` | 2,226 | 2,278 | 2,398 | 2,398 | 8,902 | 2,967 | 5.0 | 0.0 | n/a | n/a |
 
 Actual spend: $0.00 (free tiers only).
 

@@ -28,6 +28,9 @@ SYSTEM = """You write one pytest test that reproduces a reported bug.
 The test must FAIL on the current (buggy) code and PASS once the bug is fixed.
 Do not change source files. Do not use skip or xfail.
 
+You have no tools: you cannot open more files, run code or explore the repository.
+Everything you get is in this message. Answer now, in this reply, from what is here.
+
 Answer with exactly one fenced code block, in this format:
 
 ```python path=<repo-relative test file> mode=<new|append>
