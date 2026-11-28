@@ -1,0 +1,1 @@
+{"ts":1795905947.8789456,"run_id":"dev-r3-B0","unit_id":"django__django-16801","route_id":"nvidia/mistral-large-4","model":"mistralai/mistral-large-4-1t-a52b","prompt_tokens":18596,"completion_tokens":3310,"reasoning_tokens":3099,"estimated_prompt_tokens":31663,"latency_s":176.95463617500081,"retries":2,"outcome":"ok"}

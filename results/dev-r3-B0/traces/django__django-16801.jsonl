@@ -1,0 +1,3 @@
+{"ts":1795905947.8790705,"run_id":"dev-r3-B0","instance_id":"django__django-16801","seq":0,"type":"llm_call","payload":{"rate_limit_wait_s":3.344,"model":"mistralai/mistral-large-4-1t-a52b","prompt_tokens":18596,"completion_tokens":3310,"reasoning_tokens":3099,"latency_s":176.95463617500081,"retries":2,"finish_reason":"stop","text_source":"content"},"route":"nvidia/mistral-large-4","tokens":21906}
+{"ts":1795905947.8797107,"run_id":"dev-r3-B0","instance_id":"django__django-16801","seq":1,"type":"oracle","payload":{"outcome":"NO_TEST","reason":"no candidate submitted","transitions":{}},"route":"","tokens":0}
+{"ts":1795905949.3069553,"run_id":"dev-r3-B0","instance_id":"django__django-16801","seq":2,"type":"disk","payload":{"free_gb":109.8},"route":"","tokens":0}
