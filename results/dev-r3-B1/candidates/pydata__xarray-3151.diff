@@ -1,0 +1,32 @@
+diff --git a/xarray/tests/test_combine.py b/xarray/tests/test_combine.py
+--- a/xarray/tests/test_combine.py
++++ b/xarray/tests/test_combine.py
+@@ -775,3 +775,28 @@
+                 Dataset({'foo': ('x', [1])})]
+         with pytest.warns(FutureWarning, match="supplied do not have global"):
+             auto_combine(objs)
++
++
++def test_combine_by_coords_identical_non_monotonic_coord():
++    import numpy as np
++    import xarray as xr
++
++    y = ["a", "c", "b"]
++    ds1 = xr.Dataset(
++        {"data": (("x", "y"), np.arange(9).reshape(3, 3))},
++        coords={"x": [1, 2, 3], "y": y},
++    )
++    ds2 = xr.Dataset(
++        {"data": (("x", "y"), np.arange(12).reshape(4, 3) + 100)},
++        coords={"x": [4, 5, 6, 7], "y": y},
++    )
++
++    result = xr.combine_by_coords([ds1, ds2])
++
++    assert result["data"].shape == (7, 3)
++    assert list(result.coords["x"].values) == [1, 2, 3, 4, 5, 6, 7]
++    assert list(result.coords["y"].values) == y
++    np.testing.assert_array_equal(
++        result["data"].values,
++        np.concatenate([ds1["data"].values, ds2["data"].values], axis=0),
++    )
