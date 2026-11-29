@@ -59,13 +59,14 @@ class OpenAICompatClient:
         http_client: Any = None,
     ):
         self.route = route
+        self.timeout_s = route.timeout_s or timeout_s
         api_key = api_key.strip()
         self._secrets = (api_key,)
         kwargs: dict[str, Any] = {
             "base_url": base_url,
             "api_key": api_key,
             "max_retries": 0,
-            "timeout": timeout_s,
+            "timeout": self.timeout_s,
         }
         if http_client is not None:
             kwargs["http_client"] = http_client

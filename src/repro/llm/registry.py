@@ -60,6 +60,8 @@ class Route(BaseModel):
     # Send the agent's tool schemas natively. Needed where the server's tool-call parser
     # swallows replies the model writes as tool calls (NVIDIA Mistral Large 4, D-M5-13).
     native_tools: bool = False
+    # Client timeout for one call; None means the client default (300 s). D-M7-14.
+    timeout_s: float | None = Field(default=None, gt=0)
     limits: RouteLimits
     reset: Literal["utc_day", "pacific_day"] = "utc_day"
     free: bool = False
