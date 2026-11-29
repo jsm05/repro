@@ -1,0 +1,24 @@
+diff --git a/sklearn/linear_model/tests/test_ridge.py b/sklearn/linear_model/tests/test_ridge.py
+--- a/sklearn/linear_model/tests/test_ridge.py
++++ b/sklearn/linear_model/tests/test_ridge.py
+@@ -860,3 +860,20 @@
+     assert ridge_32.predict(X_32).dtype == X_32.dtype
+     assert ridge_64.predict(X_64).dtype == X_64.dtype
+     assert_almost_equal(ridge_32.coef_, ridge_64.coef_, decimal=5)
++
++
++def test_ridge_classifier_cv_store_cv_values():
++    import numpy as np
++    from sklearn.linear_model.ridge import RidgeClassifierCV
++
++    rng = np.random.RandomState(0)
++    n_samples, n_features = 30, 8
++    X = rng.randn(n_samples, n_features)
++    y = np.arange(n_samples) % 2
++    alphas = np.array([0.1, 1.0, 10.0])
++
++    clf = RidgeClassifierCV(alphas=alphas, store_cv_values=True)
++    clf.fit(X, y)
++
++    assert hasattr(clf, "cv_values_")
++    assert clf.cv_values_.shape == (n_samples, 1, len(alphas))
