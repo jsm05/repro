@@ -1,0 +1,14 @@
+# A-main+judge on Test: A-main with the LLM judge in G3 (T7.2), to price the judge:
+# gate precision gained per extra 1K tokens (EVAL H3).
+config_id: A-main-judge
+kind: agent
+dataset: swtbench
+split: test
+instances_file: eval/samples/test_47.txt
+logical_model: primary
+policy: pinned
+llm: live
+max_output_tokens: 8000
+gate_timeout_s: 300.0
+prompt_version: v1
+judge: true

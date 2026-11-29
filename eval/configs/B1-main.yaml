@@ -1,0 +1,13 @@
+# B1-main on Test: 5 single-prompt samples, the first to pass the online gate wins.
+config_id: B1-main
+kind: B1
+dataset: swtbench
+split: test
+instances_file: eval/samples/test_47.txt
+logical_model: primary
+policy: pinned
+llm: live
+k: 5
+temperature: 0.8
+max_output_tokens: 8000
+gate_timeout_s: 300.0
