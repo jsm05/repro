@@ -1,0 +1,1 @@
+{"origin": "b1-2", "test_ids": ["xarray/tests/test_combine.py::test_combine_by_coords_non_monotonic_identical_coord"]}
