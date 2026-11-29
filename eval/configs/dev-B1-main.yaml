@@ -11,4 +11,4 @@ k: 5
 temperature: 0.8
 max_output_tokens: 8000
 gate_timeout_s: 300.0
-notes: "round 2: prompt says there are no tools (D-M7-13)"
+notes: "round 3: 600 s client timeout on the primary (D-M7-14)"
