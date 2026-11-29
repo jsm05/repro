@@ -571,3 +571,66 @@ def test_container_repo_lists_non_ascii_paths_verbatim(tmp_path: Path) -> None:
     for f in files:
         rp.read(f)
     rp.close()
+
+
+def _fake_driver(monkeypatch: pytest.MonkeyPatch, results: list[tuple[int, str]],
+                 logs: list[str] | None = None) -> list[float]:
+    """image_keys with the driver subprocess replaced by scripted outcomes."""
+    import subprocess as sp
+    from types import SimpleNamespace
+
+    from repro.datasets import swt_harness as swt
+
+    seq = iter(results)
+    log_texts = iter(logs or [""] * len(results))
+    sleeps: list[float] = []
+
+    def run(*a, **k):  # type: ignore[no-untyped-def]
+        code, out = next(seq)
+        swt._last_build_log_text = next(log_texts)
+        return SimpleNamespace(returncode=code, stdout=out, stderr="" if code == 0 else out)
+
+    monkeypatch.setattr(sp, "run", run)
+    monkeypatch.setattr(swt, "build_log_text", lambda: swt._last_build_log_text)
+    monkeypatch.setattr(swt, "print_build_logs", lambda *a, **k: None)
+    monkeypatch.setattr(swt.time, "sleep", sleeps.append)
+    return sleeps
+
+
+OK_JSON = 'REPRO_JSON {"i": {"instance": "img"}}'
+APT_DOWN = ("W: Failed to fetch http://archive.ubuntu.com/...  "
+            "Unable to connect to archive.ubuntu.com:80")
+
+
+@needs_swt
+def test_image_build_retries_a_network_outage(monkeypatch: pytest.MonkeyPatch) -> None:
+    """D-M7-16: a build that fails on the network (Ubuntu's mirrors were down for 10 min on
+    Dev) is retried after 2, 5 and 10 minutes before the unit gives up."""
+    from repro.datasets import swt_harness as swt
+
+    sleeps = _fake_driver(monkeypatch, [(1, "BuildError"), (1, "BuildError"), (0, OK_JSON)],
+                          [APT_DOWN, APT_DOWN, ""])
+    assert swt.image_keys([{}], build=True) == {"i": {"instance": "img"}}
+    assert sleeps == [120, 300]
+
+
+@needs_swt
+def test_image_build_gives_up_after_the_last_wait(monkeypatch: pytest.MonkeyPatch) -> None:
+    from repro.datasets import swt_harness as swt
+
+    sleeps = _fake_driver(monkeypatch, [(1, "BuildError")] * 4, [APT_DOWN] * 4)
+    with pytest.raises(RuntimeError, match="image step failed"):
+        swt.image_keys([{}], build=True)
+    assert sleeps == [120, 300, 600]
+
+
+@needs_swt
+def test_image_build_failure_that_is_not_the_network_fails_at_once(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """A real build error (a broken environment) isn't retried: waiting won't fix it."""
+    from repro.datasets import swt_harness as swt
+
+    sleeps = _fake_driver(monkeypatch, [(1, "BuildError")], ["ERROR: No matching distribution"])
+    with pytest.raises(RuntimeError):
+        swt.image_keys([{}], build=True)
+    assert sleeps == []

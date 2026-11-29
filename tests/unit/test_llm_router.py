@@ -205,3 +205,19 @@ def test_empty_output_is_returned_and_counted(tmp_path: Path) -> None:
     entries, _ = Ledger(tmp_path / "ledger.jsonl").read()
     assert len(entries) == 1 and entries[0].total_tokens == 8900
     assert budget.used_tokens == 8900
+
+
+def test_transient_errors_are_logged_and_named_in_the_final_error(
+        tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    """D-M7-16: every transient failure is logged with the provider's message, and the
+    RouterError that ends a unit carries the last one, so an infra row says what happened."""
+    caplog.set_level(logging.WARNING)
+    with FakeProvider(default=error(503, "upstream overloaded xyz")) as a:
+        reg = registry({"p": a.base_url}, [route("p/m", "p", "m")], {"primary": ["p/m"]})
+        r = router(reg, tmp_path, config=RouterConfig(backoff_s=(1.0, 2.0)))
+        with pytest.raises(RouterError) as info:
+            r.complete("primary", MSGS, max_tokens=10)
+    assert "upstream overloaded xyz" in str(info.value)
+    lines = [rec.getMessage() for rec in caplog.records if "transient" in rec.getMessage()]
+    assert len(lines) == 3 and all("p/m" in ln and "overloaded" in ln for ln in lines)
+    assert "attempt 1 of 3" in lines[0] and "attempt 3 of 3" in lines[2]
