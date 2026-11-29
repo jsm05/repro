@@ -1,0 +1,42 @@
+diff --git a/tests/test_repro_issue.py b/tests/test_repro_issue.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_repro_issue.py
+@@ -0,0 +1,37 @@
++path=sklearn/linear_model/tests/test_ridge.py mode=append
++import numpy as np
++
++from sklearn.utils.testing import assert_equal
++from sklearn.utils.testing import assert_raises
++from sklearn.utils.testing import assert_true
++
++from sklearn.linear_model.ridge import RidgeClassifierCV
++
++
++def test_ridge_classifier_cv_store_cv_values():
++    # Test that RidgeClassifierCV supports the store_cv_values parameter
++    # and stores the cross-validation values in cv_values_ (GH #9949).
++    rng = np.random.RandomState(42)
++    n_samples, n_features = 20, 8
++    X = rng.randn(n_samples, n_features)
++    y = rng.randint(0, 2, size=n_samples)
++    alphas = np.array([0.1, 1.0, 10.0])
++    n_alphas = len(alphas)
++
++    clf = RidgeClassifierCV(alphas=alphas, store_cv_values=True)
++    clf.fit(X, y)
++
++    # cv_values_ should be stored with shape
++    # [n_samples, n_responses, n_alphas]
++    assert_true(hasattr(clf, 'cv_values_'))
++    assert_equal(clf.cv_values_.shape[0], n_samples)
++    assert_equal(clf.cv_values_.shape[-1], n_alphas)
++
++    # by default cv_values_ is not stored
++    clf = RidgeClassifierCV(alphas=alphas)
++    clf.fit(X, y)
++    assert_true(not hasattr(clf, 'cv_values_'))
++
++    # store_cv_values=True is incompatible with an explicit cv
++    clf = RidgeClassifierCV(alphas=alphas, cv=3, store_cv_values=True)
++    assert_raises(ValueError, clf.fit, X, y)
