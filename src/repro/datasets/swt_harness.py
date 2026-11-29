@@ -16,6 +16,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from collections.abc import Callable, Sequence
 from functools import cache
 from importlib import resources
@@ -91,9 +92,17 @@ def directives(repo: str, test_files: Sequence[str]) -> list[str]:
     return out
 
 
-def image_keys(records: Sequence[dict[str, Any]], build: bool = False,
-               timeout_s: float = 5400) -> dict[str, dict[str, str]]:
-    """Ask the harness for each instance's image names, building them if asked."""
+# Signs that a build failed on the network rather than on the build itself (D-M7-16).
+NETWORK_MARKERS = (
+    "Unable to connect to", "Could not connect to", "Failed to fetch", "Connection failed",
+    "Temporary failure resolving", "Could not resolve", "Connection timed out",
+    "Connection reset", "Read timed out", "TLS handshake timeout", "503 Service Unavailable",
+)
+BUILD_RETRY_WAITS_S = (120, 300, 600)
+
+
+def _run_driver(records: Sequence[dict[str, Any]], build: bool,
+                timeout_s: float) -> tuple[dict[str, dict[str, str]] | None, str]:
     driver = resources.files("repro.datasets").joinpath("_swt_driver.py")
     payload = json.dumps({"records": list(records), "build": build})
     try:
@@ -106,10 +115,40 @@ def image_keys(records: Sequence[dict[str, Any]], build: bool = False,
     for line in proc.stdout.splitlines():
         if line.startswith("REPRO_JSON "):
             result: dict[str, dict[str, str]] = json.loads(line[len("REPRO_JSON "):])
-            return result
+            return result, ""
     print_build_logs()
-    raise RuntimeError(f"SWT-bench image step failed (exit {proc.returncode}): "
-                       f"{(proc.stderr or proc.stdout)[-2000:]}")
+    return None, (f"SWT-bench image step failed (exit {proc.returncode}): "
+                  f"{(proc.stderr or proc.stdout)[-2000:]}")
+
+
+def image_keys(records: Sequence[dict[str, Any]], build: bool = False,
+               timeout_s: float = 5400) -> dict[str, dict[str, str]]:
+    """Ask the harness for each instance's image names, building them if asked.
+
+    A build that fails on the network (a package mirror down, say) is retried after 2, 5
+    and 10 minutes; other failures and timeouts are raised at once (D-M7-16)."""
+    waits = BUILD_RETRY_WAITS_S if build else ()
+    for attempt in range(len(waits) + 1):
+        result, error = _run_driver(records, build, timeout_s)
+        if result is not None:
+            return result
+        seen = error + "\n" + build_log_text()
+        if attempt == len(waits) or not any(m in seen for m in NETWORK_MARKERS):
+            raise RuntimeError(error)
+        print(f"image build failed on the network (attempt {attempt + 1} of "
+              f"{len(waits) + 1}); retrying in {waits[attempt]} s", file=sys.stderr, flush=True)
+        time.sleep(waits[attempt])
+    raise AssertionError("unreachable")
+
+
+def build_log_text(lines: int = 200) -> str:
+    """Tails of the newest harness build logs, to tell network failures from real ones."""
+    root = swt_root() / "image_build_logs"
+    if not root.is_dir():
+        return ""
+    logs = sorted(root.rglob("*.log"), key=lambda p: p.stat().st_mtime)[-3:]
+    return "\n".join("\n".join(log.read_text(errors="replace").splitlines()[-lines:])
+                     for log in logs)
 
 
 def print_build_logs(lines: int = 60) -> None:

@@ -96,6 +96,7 @@ class _Outcome:
     response: LLMResponse | None = None
     reset_at: float | None = None  # set when the route is out for a while
     error: ErrorClass | None = None
+    detail: str = ""  # the provider's message for the last error, keys redacted
 
 
 def trim_messages(
@@ -213,6 +214,7 @@ class Router:
             self.run_budget.check(worst)
 
         last_error: ErrorClass | None = None
+        last_detail = ""
         for _round in range(2):
             resets: list[float] = []
             for route in routes:
@@ -243,6 +245,7 @@ class Router:
                     return resp
                 self.limiter.settle(reservation, 0)
                 last_error = outcome.error or last_error
+                last_detail = outcome.detail or last_detail
                 if outcome.reset_at is not None:
                     resets.append(outcome.reset_at)
             if not resets:
@@ -252,7 +255,9 @@ class Router:
             if wait > self.config.defer_threshold_s or _round == 1:
                 raise Deferred(soonest)
             self._wait(max(wait, 0.0))
-        raise RouterError(last_error, f"every route for {target!r} failed (last: {last_error})")
+        detail = f": {last_detail}" if last_detail else ""
+        raise RouterError(last_error,
+                          f"every route for {target!r} failed (last: {last_error}{detail})")
 
     def _call_route(
         self,
@@ -298,6 +303,9 @@ class Router:
                     reset = self.quota.mark_exhausted(route, until)
                     return _Outcome(reset_at=reset, error=cls)
                 if cls is ErrorClass.TRANSIENT:
+                    # Logged every time, so a unit that ends on this says why (D-M7-16).
+                    log.warning("%s: transient error, attempt %d of %d: %s", route.id,
+                                transient + 1, len(cfg.backoff_s) + 1, str(exc)[:300])
                     if transient < len(cfg.backoff_s):
                         base = cfg.backoff_s[transient]
                         delay = base * self.rng.uniform(1 - cfg.jitter, 1 + cfg.jitter)
@@ -306,7 +314,7 @@ class Router:
                         retries += 1
                         continue
                     self._breaker_fail(route)
-                    return _Outcome(error=cls)
+                    return _Outcome(error=cls, detail=str(exc)[:300])
                 if cls is ErrorClass.CONTEXT_LENGTH and not trimmed:
                     target = int(route.context_window * cfg.context_trim)
                     msgs = trim_messages(msgs, target, self.estimator)
