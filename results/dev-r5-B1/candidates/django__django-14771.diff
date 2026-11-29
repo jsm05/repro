@@ -1,0 +1,36 @@
+diff --git a/tests/autoreload/tests.py b/tests/autoreload/tests.py
+new file mode 100644
+--- /dev/null
++++ b/tests/autoreload/tests.py
+@@ -0,0 +1,31 @@
++import sys
++
++from django.utils import autoreload
++
++
++def test_restart_with_reloader_forwards_xoptions(monkeypatch):
++    monkeypatch.setattr(sys, "executable", "/path/to/python")
++    monkeypatch.setattr(sys, "argv", ["manage.py", "runserver"])
++    monkeypatch.setattr(sys, "warnoptions", [])
++    monkeypatch.setattr(sys, "_xoptions", {"utf8": True}, raising=False)
++
++    captured = {}
++
++    def fake_call(args, env=None):
++        captured["args"] = list(args)
++        captured["env"] = env
++        return 0
++
++    monkeypatch.setattr(autoreload.subprocess, "call", fake_call)
++
++    assert autoreload.restart_with_reloader() == 0
++
++    args = captured["args"]
++    xoption_args = [arg for arg in args if arg.strip('"') == "-Xutf8"]
++    assert xoption_args, f"-Xutf8 was not passed to the reloader subprocess: {args}"
++
++    script_index = next(
++        i for i, arg in enumerate(args) if arg.strip('"') == "manage.py"
++    )
++    xoption_index = args.index(xoption_args[0])
++    assert xoption_index < script_index
