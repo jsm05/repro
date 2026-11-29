@@ -1,0 +1,13 @@
+diff --git a/sympy/simplify/tests/test_sqrtdenest_issue12420.py b/sympy/simplify/tests/test_sqrtdenest_issue12420.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/simplify/tests/test_sqrtdenest_issue12420.py
+@@ -0,0 +1,8 @@
++from sympy import I, S, sqrt
++from sympy.simplify.sqrtdenest import sqrtdenest
++
++
++def test_sqrtdenest_returns_unchanged_when_not_denestable():
++    expr = (3 - sqrt(2)*sqrt(4 + 3*I) + 3*I)/2
++    expected = S(3)/2 - sqrt(2)*sqrt(4 + 3*I)/2 + 3*I/2
++    assert sqrtdenest(expr) == expected
