@@ -194,3 +194,16 @@ def test_tool_call_with_nested_args_is_unwrapped() -> None:
                                                     arguments='{"args": {"path": "a.py"}}'))
     assert action_from_tool_call(call) == (
         '```action\n{"tool": "view", "args": {"path": "a.py"}}\n```')
+
+
+def test_route_timeout_overrides_the_default() -> None:
+    """D-M7-14: a route can set its own client timeout; the primary's replies run past 300 s."""
+    from repro.llm.client import make_client_factory
+    from repro.llm.registry import Registry
+
+    reg = Registry.from_yaml(Path("config/routes.yaml"))
+    primary = reg.routes["nvidia/mistral-large-4"]
+    assert primary.timeout_s == 600
+    factory = make_client_factory(reg, env={"NVIDIA_API_KEY": TEST_KEY})
+    assert factory(primary).timeout_s == 600
+    assert OpenAICompatClient(_route(), "http://x", TEST_KEY).timeout_s == 300
