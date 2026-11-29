@@ -104,3 +104,29 @@ def test_committed_dev_configs_stay_off_test(monkeypatch: pytest.MonkeyPatch) ->
         ids = cfg.instance_ids()
         assert cfg.split == "dev" and ids is not None and set(ids) == dev13, path.name
         check_access(cfg, ids, final=False, test_sample=TEST50, frozen=lambda: (False, ""))
+
+
+TEST_CONFIGS = ["main.yaml", "B0-main.yaml", "B1-main.yaml", "A-main-judge.yaml"]
+
+
+@pytest.mark.parametrize("name", TEST_CONFIGS)
+def test_committed_test_configs_need_final_and_cover_test_47(
+        name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The Test configs are split: test over exactly test_47, and refused without --final."""
+    monkeypatch.chdir(ROOT)
+    cfg = EvalConfig.from_yaml(ROOT / "eval" / "configs" / name)
+    ids = cfg.instance_ids()
+    t47 = (ROOT / "eval" / "samples" / "test_47.txt").read_text().split()
+    assert cfg.split == "test" and ids == t47 and cfg.policy == "pinned"
+    with pytest.raises(GuardError, match="--final"):
+        check_access(cfg, ids, final=False, test_sample=TEST50, frozen=lambda: (True, "t"))
+
+
+def test_main_matches_the_last_dev_round(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A-main on Test is dev-A-main at round 3 except for split, instances and labels."""
+    monkeypatch.chdir(ROOT)
+    a = EvalConfig.from_yaml(ROOT / "eval" / "configs" / "main.yaml").model_dump()
+    d = EvalConfig.from_yaml(ROOT / "eval" / "configs" / "dev-A-main.yaml").model_dump()
+    for k in ("config_id", "split", "instances_file", "notes"):
+        a.pop(k), d.pop(k)
+    assert a == d
