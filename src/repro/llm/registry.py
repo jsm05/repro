@@ -62,6 +62,9 @@ class Route(BaseModel):
     native_tools: bool = False
     # Client timeout for one call; None means the client default (300 s). D-M7-14.
     timeout_s: float | None = Field(default=None, gt=0)
+    # Stream the reply, so tokens keep the connection busy; a silent one is dropped by the
+    # provider after about 340 s (D-M7-17). The client reassembles the same response.
+    stream: bool = False
     limits: RouteLimits
     reset: Literal["utc_day", "pacific_day"] = "utc_day"
     free: bool = False

@@ -26,6 +26,7 @@ routes:
     reasoning: true
     native_tools: true       # the server's tool parser swallows tool-call replies otherwise (D-M5-13)
     timeout_s: 600           # B0/B1 replies with long prompts took up to 295 s on Dev (D-M7-14)
+    stream: true             # a silent connection is dropped at about 340 s (D-M7-17)
     limits: {rpm: 40}
     reset: utc_day
     free: true

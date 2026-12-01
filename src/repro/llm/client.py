@@ -8,6 +8,7 @@ provider-specific classes.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import time
 from collections.abc import Mapping, Sequence
@@ -19,6 +20,8 @@ from repro.llm.errors import ErrorClass, LLMError, classify, retry_after_seconds
 from repro.llm.registry import Registry, Route
 from repro.llm.secrets import read_key, redact
 from repro.llm.types import LLMResponse, Message
+
+log = logging.getLogger(__name__)
 
 
 def action_from_tool_call(call: Any) -> str:
@@ -47,6 +50,14 @@ def reasoning_text(message: Any) -> str:
         if isinstance(value, str) and value:
             return value
     return ""
+
+
+def _is_network_error(exc: BaseException) -> bool:
+    """A dropped or stalled connection while reading a stream. The HTTP library raises its
+    own types here (httpx, or a fork of it), so they are recognised by module, not imported."""
+    if isinstance(exc, (openai.APIConnectionError, openai.APITimeoutError, OSError)):
+        return True
+    return type(exc).__module__.split(".")[0].startswith(("httpx", "httpcore", "h11"))
 
 
 class OpenAICompatClient:
@@ -111,6 +122,75 @@ class OpenAICompatClient:
             req["tool_choice"] = "auto"
         return req
 
+    def _create_streamed(self, req: dict[str, Any], messages: Sequence[Message],
+                         start: float) -> Any:
+        """Send the request streamed and reassemble the chunks into the ChatCompletion a plain
+        request would have returned: content, reasoning, tool calls, finish reason, usage."""
+        from openai.types.chat import ChatCompletion
+
+        stream = self._sdk.chat.completions.create(
+            **req, stream=True, stream_options={"include_usage": True})
+        content: list[str] = []
+        reasoning: dict[str, list[str]] = {}
+        calls: dict[int, dict[str, Any]] = {}
+        finish: str | None = None
+        usage: Any = None
+        rid, model = "stream", self.route.model
+        try:
+            for ch in stream:
+                rid, model = ch.id or rid, ch.model or model
+                if ch.usage is not None:
+                    usage = ch.usage
+                for c in ch.choices:
+                    d = c.delta
+                    if d.content:
+                        content.append(d.content)
+                    extra = d.model_extra or {}
+                    for name in ("reasoning_content", "reasoning"):
+                        value = getattr(d, name, None) or extra.get(name)
+                        if isinstance(value, str) and value:
+                            reasoning.setdefault(name, []).append(value)
+                    for tc in d.tool_calls or []:
+                        slot = calls.setdefault(tc.index, {
+                            "id": "", "type": "function",
+                            "function": {"name": "", "arguments": ""}})
+                        if tc.id:
+                            slot["id"] = tc.id
+                        if tc.function is not None:
+                            if tc.function.name and not slot["function"]["name"]:
+                                slot["function"]["name"] = tc.function.name
+                            if tc.function.arguments:
+                                slot["function"]["arguments"] += tc.function.arguments
+                    if c.finish_reason:
+                        finish = c.finish_reason
+        except Exception as exc:
+            if not _is_network_error(exc):
+                raise
+            detail = redact(f"stream broke after {time.monotonic() - start:.0f} s: "
+                            f"{type(exc).__name__}: {exc}", self._secrets)
+            raise LLMError(ErrorClass.TRANSIENT, detail, provider=self.route.provider,
+                           elapsed_s=time.monotonic() - start) from None
+        msg: dict[str, Any] = {"role": "assistant", "content": "".join(content)}
+        for name, parts in reasoning.items():
+            msg[name] = "".join(parts)
+        if calls:
+            msg["tool_calls"] = [calls[i] for i in sorted(calls)]
+        if usage is not None:
+            usage_d = usage.model_dump(exclude_none=True)
+        else:
+            # Without usage the ledger and budget would count this call as free; estimate.
+            prompt = sum(len(m.get("content", "")) for m in messages) // 4
+            done = (len(msg["content"]) + sum(len(v) for k, v in msg.items()
+                                              if k in ("reasoning_content", "reasoning"))) // 4
+            usage_d = {"prompt_tokens": prompt, "completion_tokens": done,
+                       "total_tokens": prompt + done}
+            log.warning("%s: stream had no usage chunk; tokens estimated (%d + %d)",
+                        self.route.id, prompt, done)
+        return ChatCompletion.model_validate({
+            "id": rid, "object": "chat.completion", "created": 0, "model": model,
+            "choices": [{"index": 0, "message": msg, "finish_reason": finish or "stop"}],
+            "usage": usage_d})
+
     def complete(
         self,
         messages: Sequence[Message],
@@ -126,8 +206,11 @@ class OpenAICompatClient:
         start = time.monotonic()
         provider = self.route.provider
         try:
-            raw = self._sdk.chat.completions.with_raw_response.create(**req)
-            resp = raw.parse()
+            if self.route.stream:
+                resp = self._create_streamed(req, messages, start)
+            else:
+                raw = self._sdk.chat.completions.with_raw_response.create(**req)
+                resp = raw.parse()
         except openai.APIStatusError as exc:
             body = exc.response.text if exc.response is not None else str(exc.body)
             body = redact(body, self._secrets)
@@ -142,7 +225,8 @@ class OpenAICompatClient:
             ) from None
         except (openai.APITimeoutError, openai.APIConnectionError) as exc:
             detail = redact(f"{type(exc).__name__}: {exc}", self._secrets)
-            raise LLMError(ErrorClass.TRANSIENT, detail, provider=provider) from None
+            raise LLMError(ErrorClass.TRANSIENT, detail, provider=provider,
+                           elapsed_s=time.monotonic() - start) from None
         latency = time.monotonic() - start
         choice = resp.choices[0] if resp.choices else None
         text = (choice.message.content or "") if choice is not None else ""

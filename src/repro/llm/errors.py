@@ -35,8 +35,11 @@ class LLMError(Exception):
         retry_after: float | None = None,
         headers: Mapping[str, str] | None = None,
         response: Any = None,
+        elapsed_s: float = 0.0,
     ):
         super().__init__(f"{cls.value} (HTTP {status}): {message[:300]}")
+        # How long the failed call ran: a call that dies late will die late again (D-M7-17).
+        self.elapsed_s = elapsed_s
         # For EMPTY_OUTPUT: the (empty) LLMResponse, so its token usage is still counted.
         self.response = response
         self.cls = cls

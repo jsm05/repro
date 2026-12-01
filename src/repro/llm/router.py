@@ -70,6 +70,9 @@ class RouterConfig:
     max_short_wait_s: float = 60.0
     max_rate_limit_retries: int = 5
     backoff_s: tuple[float, ...] = (1.0, 2.0, 4.0, 8.0, 16.0)
+    # A transient failure after a call ran this long is retried only once: the same prompt
+    # makes the model think just as long and hit the same cutoff again (D-M7-17).
+    long_call_s: float = 200.0
     jitter: float = 0.2
     breaker_threshold: int = 3
     breaker_cooldown_s: float = 600.0
@@ -306,7 +309,8 @@ class Router:
                     # Logged every time, so a unit that ends on this says why (D-M7-16).
                     log.warning("%s: transient error, attempt %d of %d: %s", route.id,
                                 transient + 1, len(cfg.backoff_s) + 1, str(exc)[:300])
-                    if transient < len(cfg.backoff_s):
+                    gave_up_long = transient >= 1 and exc.elapsed_s >= cfg.long_call_s
+                    if transient < len(cfg.backoff_s) and not gave_up_long:
                         base = cfg.backoff_s[transient]
                         delay = base * self.rng.uniform(1 - cfg.jitter, 1 + cfg.jitter)
                         self._wait(delay)
