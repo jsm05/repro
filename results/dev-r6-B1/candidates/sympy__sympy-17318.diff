@@ -1,0 +1,14 @@
+diff --git a/tests/test_repro_issue.py b/tests/test_repro_issue.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_repro_issue.py
+@@ -0,0 +1,9 @@
++path=sympy/simplify/tests/test_sqrtdenest_issue12420.py mode=new
++from sympy import I, Rational, sqrt
++from sympy.simplify.sqrtdenest import sqrtdenest
++
++
++def test_sqrtdenest_complex_non_denestable_returned_unchanged():
++    expr = (3 - sqrt(2)*sqrt(4 + 3*I) + 3*I)/2
++    expected = Rational(3, 2) - sqrt(2)*sqrt(4 + 3*I)/2 + 3*I/2
++    assert sqrtdenest(expr) == expected
