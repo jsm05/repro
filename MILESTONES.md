@@ -321,7 +321,7 @@ If a round does not finish in one go (quota or the 6-hour limit), run the same c
 - [x] Dev results for each round are on the `results` branch with config hashes (`dev-r1-A` e42189da, `dev-r2-A` 03a098f9, `dev-r3-A` 2212684c)
 - [x] Each change between rounds is one line in `DECISIONS.md` with the Dev number before and after (D-M7-7: 1→3, D-M7-8: 3→9, D-M7-10)
 - [x] Model decision recorded (D-M7-10: Mistral Large 4 kept, 9/13 vs a floor of 3/15)
-- [ ] Tag `eval-freeze-v1` pushed
+- [x] Tag `eval-freeze-v1` pushed (on `9c14483`, D-M7-19)
 
 **Explain it:** Why is tuning on Test a problem even if I do not mean to cheat? What changed between rounds and what did each change buy? Why 50 and not 433, and what does 50 cost in precision?
 
