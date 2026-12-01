@@ -133,3 +133,30 @@ def test_short_transient_failures_still_get_every_retry(tmp_path: Path) -> None:
         with pytest.raises(RouterError):
             r.complete("primary", MSGS, max_tokens=10)
         assert len(a.requests) == 6
+
+
+def test_speed_check_alternates_plain_and_streamed_and_reports_rates() -> None:
+    """D-M7-18: the same prompt, plain and streamed in turn, to compare generation speed."""
+    from repro.llm.speed import speed_check, speed_markdown
+
+    with FakeProvider() as fp:
+        for _ in range(4):
+            fp.push(_reply(content="x" * 80, delay_s=0.1))
+        rows = speed_check(_route(), fp.base_url, TEST_KEY, MSGS, max_tokens=50, rounds=2)
+    assert [r.mode for r in rows] == ["plain", "streamed", "plain", "streamed"]
+    assert all(r.ok and r.tokens_per_s is not None for r in rows)
+    sent = [req["json"].get("stream", False) for req in fp.requests]
+    assert sent == [False, True, False, True]
+    md = speed_markdown(rows, "2026-12-02")
+    assert "| plain |" in md and "| streamed |" in md and "Median tokens/s" in md
+
+
+def test_speed_check_records_a_failed_call() -> None:
+    from repro.llm.speed import speed_check
+
+    with FakeProvider(idle_cutoff_s=0.2) as fp:
+        fp.push(_reply(content="x", delay_s=0.5), _reply(content="x", delay_s=0.5))
+        rows = speed_check(_route(), fp.base_url, TEST_KEY, MSGS, max_tokens=50, rounds=1,
+                           timeout_s=5)
+    assert (rows[0].mode, rows[0].ok) == ("plain", False) and "transient" in rows[0].error
+    assert (rows[1].mode, rows[1].ok) == ("streamed", True)
