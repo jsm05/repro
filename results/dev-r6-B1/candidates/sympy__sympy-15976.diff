@@ -1,0 +1,22 @@
+diff --git a/sympy/printing/tests/test_mathml_presentation_numbered_symbol.py b/sympy/printing/tests/test_mathml_presentation_numbered_symbol.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/printing/tests/test_mathml_presentation_numbered_symbol.py
+@@ -0,0 +1,17 @@
++from xml.dom.minidom import parseString
++
++import sympy
++
++
++def test_presentation_mathml_symbol_ending_in_number_is_not_invisible():
++    x2, z = sympy.symbols('x2 z')
++    expr = x2 * z + x2**3
++
++    result = sympy.mathml(expr, printer='presentation')
++    dom = parseString(result.encode('utf-8'))
++
++    for mi in dom.getElementsByTagName('mi'):
++        assert all(child.nodeType == child.TEXT_NODE for child in mi.childNodes), (
++            "MathML <mi> contains a nested element, which makes the symbol "
++            "invisible in some renderers: %s" % result
++        )
