@@ -240,6 +240,54 @@ def llm_redact(config_path: Path, paths: tuple[Path, ...]) -> None:
     click.echo(f"checked {len(files)} files, redacted {changed}")
 
 
+@llm.command("speed")
+@ROUTES_OPT
+@click.option("--route", "route_id", default="nvidia/mistral-large-4", show_default=True)
+@click.option("--rounds", default=3, show_default=True, help="Each round: one plain, one streamed.")
+@click.option("--max-tokens", default=1000, show_default=True)
+@click.option("--context-chars", default=70_000, show_default=True,
+              help="Code context in the prompt; 70K chars is about the 18K-token B1 prompts.")
+@click.option("--out", type=click.Path(path_type=Path), default=Path("eval/stream-speed.md"),
+              show_default=True)
+def llm_speed(config_path: Path, route_id: str, rounds: int, max_tokens: int,
+              context_chars: int, out: Path) -> None:
+    """Same long prompt, plain and streamed in turn: compare generation speed (D-M7-18)."""
+    import datetime as dt
+    import os
+
+    import repro.llm.live as live
+    from repro.baseline.single_prompt import SYSTEM
+    from repro.llm.registry import Registry
+    from repro.llm.secrets import known_secrets, read_key
+    from repro.llm.speed import speed_check, speed_markdown
+
+    reg = Registry.from_yaml(config_path)
+    route = reg.routes[route_id]
+    prov = reg.provider(route)
+    key = read_key(os.environ, prov.api_key_env)
+    if not key:
+        raise click.UsageError(f"{prov.api_key_env} is not set")
+    files = sorted(Path("src/repro").rglob("*.py"))
+    context, size = [], 0
+    for f in files:
+        text = f.read_text()
+        if size + len(text) > context_chars:
+            continue  # too big for what's left: try the next file
+        context.append(f"\n### {f}\n```\n{text}\n```\n")
+        size += len(text)
+    issue = ("Issue: when a run is resumed, `Runner` sometimes writes a second row for a unit "
+             "that already finished, so `repro status` shows the unit twice.")
+    msgs = [{"role": "system", "content": SYSTEM},
+            {"role": "user", "content": f"Repository: repro\n\n{issue}\n\nRelevant files:\n"
+                                        + "".join(context)}]
+    rows = speed_check(route, prov.base_url, key, msgs, max_tokens=max_tokens, rounds=rounds)
+    when = dt.datetime.now(dt.UTC).isoformat(timespec="minutes")
+    note = (f"Route `{route_id}`, prompt about {size // 4:,} tokens of code plus the B0/B1 "
+            f"system prompt, max_tokens {max_tokens}, temperature 0, calls alternating.")
+    live.write_report(out, speed_markdown(rows, when, note), known_secrets(reg, os.environ))
+    click.echo(f"wrote {out}")
+
+
 @llm.command("soak")
 @ROUTES_OPT
 @click.option("--route", "route_id", default="nvidia/mistral-large-4", show_default=True)
