@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 from tests.helpers import ROOT
 
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -21,7 +23,7 @@ def test_t6_10_repo_workflows_pass() -> None:
     assert problems == []
     eval_wf = (WF / "eval.yml").read_text()
     assert "schedule" in eval_wf and "eval/active_run.yaml" in eval_wf
-    assert 'echo "go=false"' in eval_wf
+    assert "scripts/plan_eval.py" in eval_wf  # prints go=false without an active run
 
 
 def test_t6_10_checker_catches_violations(tmp_path: Path) -> None:
@@ -67,3 +69,47 @@ def test_harness_ref_is_pinned_everywhere() -> None:
         refs |= set(re.findall(r"checkout -q ([0-9a-f]{40})", f.read_text()))
         refs |= set(re.findall(r"SWT_BENCH_REF: ([0-9a-f]{40})", f.read_text()))
     assert refs == {SWT_BENCH_REF}
+
+
+def _plan(tmp_path: Path, env: dict[str, str], active: str | None = None) -> dict[str, str]:
+    import subprocess
+    import sys
+
+    if active is not None:
+        (tmp_path / "eval").mkdir(exist_ok=True)
+        (tmp_path / "eval" / "active_run.yaml").write_text(active)
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "plan_eval.py")],
+                         cwd=tmp_path, env={**env, "PATH": "/usr/bin:/bin"},
+                         capture_output=True, text=True, check=True).stdout
+    return dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
+
+
+def test_schedule_takes_ref_and_phase_from_active_run(tmp_path: Path) -> None:
+    """M9: the nightly run checks out the ref in eval/active_run.yaml (the freeze tag), not
+    main, and can run an audit or mutate pass too."""
+    p = _plan(tmp_path, {"EVENT": "schedule"},
+              "config: eval/configs/main.yaml\nrun_id: test-A\nref: eval-freeze-v1\n")
+    assert (p["go"], p["ref"], p["phase"], p["shards"]) == ("true", "eval-freeze-v1", "run", "6")
+    assert p["matrix"] == "[1, 2, 3, 4, 5, 6]"
+    p = _plan(tmp_path, {"EVENT": "schedule"}, "config: c.yaml\nrun_id: r\nref: t\n"
+              "phase: audit\nshards: 3\n")
+    assert (p["phase"], p["matrix"]) == ("audit", "[1, 2, 3]")
+
+
+def test_schedule_without_active_run_does_nothing(tmp_path: Path) -> None:
+    assert _plan(tmp_path, {"EVENT": "schedule"}) == {"go": "false"}
+
+
+def test_schedule_refuses_an_active_run_without_a_ref(tmp_path: Path) -> None:
+    """No silent fallback to main for unattended runs: a missing ref is an error."""
+    import subprocess
+
+    with pytest.raises(subprocess.CalledProcessError):
+        _plan(tmp_path, {"EVENT": "schedule"}, "config: c.yaml\nrun_id: r\n")
+
+
+def test_dispatch_uses_the_inputs(tmp_path: Path) -> None:
+    p = _plan(tmp_path, {"EVENT": "workflow_dispatch", "IN_CONFIG": "c.yaml", "IN_RUN_ID": "r",
+                         "IN_SHARDS": "2", "IN_REF": "eval-freeze-v1", "IN_PHASE": "mutate"})
+    assert (p["config"], p["run_id"], p["ref"], p["phase"], p["matrix"]) == (
+        "c.yaml", "r", "eval-freeze-v1", "mutate", "[1, 2]")
