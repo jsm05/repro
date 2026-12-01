@@ -352,28 +352,26 @@ If a round does not finish in one go (quota or the 6-hour limit), run the same c
 
 **Goal:** the numbers.
 
-**E3 (Actions)**, spread over several nights:
-```bash
-# turn on the nightly schedule for the main run (the chat session can do this commit)
-printf 'run_id: main\nconfig: eval/configs/main.yaml\nref: eval-freeze-v1\nshards: 6\n' > eval/active_run.yaml
-git add eval/active_run.yaml && git commit -m "Start main eval run" && git push
+**E3 (Actions)**, spread over several nights. Updated for M6 to M8 (D-M9-2): every Test run checks out `ref: eval-freeze-v1` and runs over `eval/samples/test_47.txt` (the pre-registered 50 minus the 3 the gold check excluded, D-M7-6). `eval.yml` adds `--final` for `split: test` configs, and repro refuses anything but a clean checkout of the tag. A run that stops early (quota, the 6-hour job limit) resumes when started again with the same `run_id`; finished units are never rerun.
 
-# or start a batch right now instead of waiting for the night
-gh workflow run eval.yml --repo jsm05/repro -f config=eval/configs/main.yaml -f run_id=main -f ref=eval-freeze-v1 -f shards=6
+| Order | Config | run_id | phase | Notes |
+|---|---|---|---|---|
+| 1 | `eval/configs/main.yaml` | `test-A` | run | the headline (A-main) |
+| 1 | `eval/configs/B0-main.yaml` | `test-B0` | run | light (1 call per unit), fine alongside test-A |
+| 2 | `eval/configs/B1-main.yaml` | `test-B1` | run | heaviest: 5 long calls per unit, about 3 sessions |
+| 2 | `eval/configs/A-main-judge.yaml` | `test-A-judge` | run | prices the G3 judge |
+| 3 | `eval/configs/main.yaml` | `test-A-r2`, `test-A-r3` | run | variance reruns of A-main |
+| 4 | `eval/configs/main.yaml` | `test-A` | audit, mutate | no model calls |
+| 4 | `eval/configs/B0-main.yaml` | `test-B0` | mutate | EVAL H5 compares B0 too |
+| 4 | `official-score.yml` | `test-A` | | harness agreement |
 
-# then the ablations, variance reruns, and the no-model phases
-gh workflow run eval.yml --repo jsm05/repro -f config=eval/configs/ablations.yaml -f run_id=abl -f ref=eval-freeze-v1
-gh workflow run eval.yml --repo jsm05/repro -f run_id=main -f phase=audit  -f ref=eval-freeze-v1
-gh workflow run eval.yml --repo jsm05/repro -f run_id=main -f phase=mutate -f ref=eval-freeze-v1
-gh workflow run official-score.yml --repo jsm05/repro -f run_id=main
-```
-Progress at any time: the chat session clones the `results` branch and runs `repro status main`. When every unit has a row, delete `eval/active_run.yaml` to stop the nightly schedule.
+From the Actions page: eval, Run workflow, fill config, run_id, shards `6`, ref `eval-freeze-v1`, phase. At most two configs at once, so the free endpoint isn't split too many ways. Optional: put one run in `eval/active_run.yaml` (config, run_id, ref, and optionally shards and phase) to have it resume nightly at 02:00 IST; delete the file when that run is complete. Progress at any time: the chat session reads the `results` branch and runs `repro status <run_id>`.
 
-Fallback if Actions is not usable: the same `repro eval` command on my own x86_64 machine overnight, for example `repro eval --config eval/configs/main.yaml --deadline 07:00 --stop-when-exhausted`, rerun each night until done.
+Fallback if Actions is not usable: the same `repro eval` command on my own x86_64 machine overnight, rerun each night until done.
 
 **Chat session**
-- Merge results into `main`, run `repro report --check`, check every item in EVAL section 6.
-- Hand-read 15 failures (seeded pick), label them, write the failure notes.
+- Merge results into `main`, run `repro report --check` (D-M9-1), check every item in EVAL section 6.
+- `repro failures --run test-A` for the seeded pick; hand-read the 15, label them, write the failure notes.
 - List every gate-passing WRONG_TEST.
 
 **Done when**
