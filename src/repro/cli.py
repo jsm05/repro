@@ -459,7 +459,19 @@ def status_cmd(run_id: str, results_dir: Path, fixtures_root: Path, shards: int)
 @click.option("--out", type=click.Path(dir_okay=False, path_type=Path), default=None,
               help="Write the markdown here (plots go to plots/ beside it). Default: stdout.")
 @click.option("--title", default="Results", show_default=True)
-def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, title: str) -> None:
+@click.option("--check", "do_check", is_flag=True,
+              help="Add the EVAL section 6 checks and section 9 targets; exit 1 on a failure.")
+@click.option("--a-config", default="A-main", show_default=True)
+@click.option("--b0-config", default="B0-main", show_default=True)
+@click.option("--fixtures-root", type=click.Path(exists=True, file_okay=False, path_type=Path),
+              default=DEFAULT_FIXTURES, show_default=True)
+@click.option("--swt-records", type=click.Path(path_type=Path), default=DEFAULT_SWT_RECORDS,
+              show_default=True, help="Sealed records for the leak and memorisation checks.")
+@click.option("--routes", "routes_path", type=click.Path(path_type=Path),
+              default=Path("config/routes.yaml"), show_default=True)
+def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, title: str,
+               do_check: bool, a_config: str, b0_config: str, fixtures_root: Path,
+               swt_records: Path, routes_path: Path) -> None:
     """Results tables and plots from result rows only."""
     from repro.eval.quality import load_quality
     from repro.eval.report import ReportError, build_report
@@ -478,8 +490,30 @@ def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, ti
     except ReportError as exc:
         click.echo(f"error: {exc}", err=True)
         raise SystemExit(2) from exc
+    failed = False
+    if do_check:
+        import yaml
+
+        from repro.eval.checks import render, run_checks
+        from repro.llm.registry import Registry
+
+        exc_path = Path("eval/gold-exceptions.yaml")
+        exceptions = yaml.safe_load(exc_path.read_text()) or {} if exc_path.exists() else {}
+        free = {r.id for r in Registry.from_yaml(routes_path).routes.values() if r.free}
+        checks, target_rows = run_checks(
+            results_dir, run_ids, rows, quality,
+            lambda: build_report(rows, title, quality=quality or None)[0],
+            a_config=a_config, b0_config=b0_config, fixtures_root=str(fixtures_root),
+            swt_records=str(swt_records), exceptions=exceptions, free_routes=free)
+        text = text.rstrip("\n") + "\n\n" + "\n".join(render(checks, target_rows))
+        failed = any(c.passed is False for c in checks)
+        for c in checks:
+            if c.passed is False:
+                click.echo(f"check failed: {c.name}: {c.detail}", err=True)
     if out is None:
         click.echo(text, nl=False)
+        if failed:
+            raise SystemExit(1)
         return
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text)
@@ -487,6 +521,59 @@ def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, ti
     for name, svg in plots.items():
         (out.parent / "plots" / name).write_text(svg)
     click.echo(f"wrote {out}")
+    if failed:
+        raise SystemExit(1)
+
+
+FAILURE_LABELS = (
+    "could not find the relevant code",
+    "reproduced the wrong behaviour (misread the issue)",
+    "test fails for the wrong reason and the gate passed it (gate miss)",
+    "right idea, gate rejected it (gate false reject)",
+    "test placement or runner problem (wrong file, wrong framework conventions)",
+    "ran out of token or step budget while converging",
+    "lost track after context trimming (repeated work, forgot an earlier finding)",
+    "slowed by rate limits until the hard cap ran out",
+    "issue needs something the sandbox does not have (network, GPU, external service)",
+    "infra error",
+)
+
+
+@main.command("failures")
+@click.option("--run", "run_id", required=True)
+@RESULTS_OPT
+@click.option("--n", type=int, default=15, show_default=True)
+@click.option("--seed", type=int, default=0, show_default=True)
+@click.option("--out", type=click.Path(dir_okay=False, path_type=Path), required=True)
+def failures_cmd(run_id: str, results_dir: Path, n: int, seed: int, out: Path) -> None:
+    """Seeded pick of non-reproduced instances to hand-read and label (EVAL section 8),
+    plus every gate-passing WRONG_TEST. Writes a sheet to fill in."""
+    from repro.eval.checks import failure_sample
+    from repro.eval.rows import read_rows
+    from repro.eval.store import shard_files
+    from repro.models import InstanceOutcome
+
+    rows = read_rows(shard_files(results_dir / run_id))
+    by_id = {r.instance_id: r for r in rows}
+    pick = failure_sample(rows, n=n, seed=seed)
+    lines = [f"# Failure notes: `{run_id}` (EVAL section 8)", "",
+             f"Seeded pick (seed {seed}) of {len(pick)} non-reproduced instances out of "
+             f"{sum(1 for r in rows if r.outcome is not InstanceOutcome.REPRODUCED)}. "
+             "Read each trace (`repro show`) and give it one label from the list.", "",
+             "Labels:", *[f"- {lb}" for lb in FAILURE_LABELS], "",
+             "| Instance | Outcome | Stop reason | Label | Note |", "|---|---|---|---|---|"]
+    for i in pick:
+        r = by_id[i]
+        lines.append(f"| `{i}` | {r.outcome.value} | {r.stop_reason[:60]} |  |  |")
+    wrong = sorted(r.instance_id for r in rows
+                   if r.outcome is InstanceOutcome.WRONG_TEST and r.gate_passed)
+    lines += ["", "## WRONG_TEST that passed the gate", "",
+              "These would embarrass the product; each needs a sentence on why the gate "
+              "let it through.", ""]
+    lines += [f"- `{i}`: " for i in wrong] or ["- none"]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines) + "\n")
+    click.echo(f"wrote {out}: {len(pick)} to label, {len(wrong)} gate-passing WRONG_TEST")
 
 
 def _quality_cmd(phase: str, run_id: str, results_dir: Path, fixtures_root: Path,
