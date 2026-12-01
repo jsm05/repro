@@ -1,0 +1,25 @@
+diff --git a/tests/test_combine_nonmonotonic.py b/tests/test_combine_nonmonotonic.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_combine_nonmonotonic.py
+@@ -0,0 +1,20 @@
++import numpy as np
++import xarray as xr
++
++
++def test_combine_by_coords_with_identical_nonmonotonic_coord():
++    y = ["a", "c", "b"]
++    ds1 = xr.Dataset(
++        {"data": (["x", "y"], np.arange(9).reshape(3, 3))},
++        coords={"x": [1, 2, 3], "y": y},
++    )
++    ds2 = xr.Dataset(
++        {"data": (["x", "y"], np.arange(12).reshape(4, 3) + 100)},
++        coords={"x": [4, 5, 6, 7], "y": y},
++    )
++
++    result = xr.combine_by_coords([ds1, ds2])
++
++    assert result["data"].shape == (7, 3)
++    assert list(result["y"].values) == y
++    np.testing.assert_array_equal(result["x"].values, [1, 2, 3, 4, 5, 6, 7])
