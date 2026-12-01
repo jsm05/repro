@@ -11,4 +11,4 @@ k: 5
 temperature: 0.8
 max_output_tokens: 8000
 gate_timeout_s: 300.0
-notes: "round 4: image build retries network outages; transient errors logged (D-M7-16)"
+notes: "round 5: streamed replies, long-call retry cap (D-M7-17)"
