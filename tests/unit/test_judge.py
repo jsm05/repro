@@ -35,7 +35,7 @@ def _run(tmp_path: Path, cfg: EvalConfig, script: list[Any]) -> tuple[LocalStore
 
 
 def test_t7_2_judge_is_off_by_default(tmp_path: Path) -> None:
-    """Off by default: the same agent script runs with no judge call (the fake would run out)."""
+    """T7.2: off by default; the same agent script runs with no judge call."""
     assert EvalConfig(config_id="x", kind="agent").judge is False
     store, fake = _run(tmp_path, CFG, [*AGENT, act("submit")])
     assert store.rows()[0].outcome_gated is O.REPRODUCED
@@ -43,8 +43,8 @@ def test_t7_2_judge_is_off_by_default(tmp_path: Path) -> None:
 
 
 def test_t7_2_judge_calls_are_metered_and_see_no_sealed_content(tmp_path: Path) -> None:
-    """On: one judge call per failing test after G3's rules pass; it's in the ledger, and its
-    prompt holds the issue and the failure but nothing from SealedView."""
+    """T7.2: on, one judge call per failing test after G3's rules pass; it's in the ledger,
+    and its prompt holds the issue and the failure but nothing from SealedView."""
     cfg = CFG.model_copy(update={"judge": True})
     store, fake = _run(tmp_path, cfg, [*AGENT, "VERDICT: yes\nIt fails on the page bug.",
                                        act("submit")])
