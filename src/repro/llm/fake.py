@@ -49,10 +49,47 @@ def error(status: int, body: Any, headers: dict[str, str] | None = None) -> Repl
     return Reply(status, body, dict(headers or {}))
 
 
-class FakeProvider:
-    """Serves scripted replies in order; when the script runs out, serves `default`."""
+def stream_chunks(body: dict[str, Any], include_usage: bool) -> list[dict[str, Any]]:
+    """A chat.completion body cut into the chunks an OpenAI-compatible server streams:
+    role, reasoning pieces, content pieces, tool-call pieces, the finish, then usage."""
+    choice = body["choices"][0]
+    msg = choice["message"]
 
-    def __init__(self, default: Reply | None = None, model_ids: Sequence[str] = ("fake-model",)):
+    def chunk(delta: dict[str, Any], finish: str | None = None) -> dict[str, Any]:
+        return {"id": body.get("id", "c"), "object": "chat.completion.chunk", "created": 0,
+                "model": body.get("model", "fake"),
+                "choices": [{"index": 0, "delta": delta, "finish_reason": finish}]}
+
+    def pieces(s: str, n: int = 7) -> list[str]:
+        return [s[i:i + n] for i in range(0, len(s), n)]
+
+    out = [chunk({"role": "assistant", "content": ""})]
+    for name in ("reasoning_content", "reasoning"):
+        out += [chunk({name: p}) for p in pieces(msg.get(name) or "")]
+    out += [chunk({"content": p}) for p in pieces(msg.get("content") or "")]
+    for i, call in enumerate(msg.get("tool_calls") or []):
+        fn = call["function"]
+        out.append(chunk({"tool_calls": [{"index": i, "id": call["id"], "type": "function",
+                                          "function": {"name": fn["name"], "arguments": ""}}]}))
+        out += [chunk({"tool_calls": [{"index": i, "function": {"arguments": p}}]})
+                for p in pieces(fn["arguments"])]
+    out.append(chunk({}, choice.get("finish_reason") or "stop"))
+    if include_usage and body.get("usage"):
+        out.append({**chunk({}), "choices": [], "usage": body["usage"]})
+    return out
+
+
+class FakeProvider:
+    """Serves scripted replies in order; when the script runs out, serves `default`.
+
+    Requests with `stream: true` get a 200 reply as server-sent chunks, spread over the
+    reply's `delay_s`. `idle_cutoff_s` imitates a gateway that drops a connection after
+    that long with no bytes sent: a plain reply slower than that is never delivered."""
+
+    def __init__(self, default: Reply | None = None, model_ids: Sequence[str] = ("fake-model",),
+                 idle_cutoff_s: float | None = None, stream_usage: bool = True):
+        self.idle_cutoff_s = idle_cutoff_s
+        self.stream_usage = stream_usage
         self.default = default or ok()
         self.model_ids = list(model_ids)
         self.requests: list[dict[str, Any]] = []
@@ -64,7 +101,28 @@ class FakeProvider:
             def log_message(self, *args: Any) -> None:
                 pass
 
+            def _stream(self, reply: Reply, include_usage: bool) -> None:
+                chunks = stream_chunks(reply.body, include_usage and provider.stream_usage)
+                gap = reply.delay_s / max(len(chunks), 1)
+                try:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream")
+                    self.end_headers()
+                    for c in chunks:
+                        time.sleep(gap)
+                        self.wfile.write(f"data: {json.dumps(c)}\n\n".encode())
+                        self.wfile.flush()
+                    self.wfile.write(b"data: [DONE]\n\n")
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+
             def _send(self, reply: Reply) -> None:
+                cutoff = provider.idle_cutoff_s
+                if cutoff is not None and reply.delay_s > cutoff:
+                    time.sleep(cutoff)  # silent too long: the gateway drops the connection
+                    self.close_connection = True
+                    return
                 if reply.delay_s:
                     time.sleep(reply.delay_s)
                 body = reply.body
@@ -93,7 +151,12 @@ class FakeProvider:
                         "json": payload,
                     })
                     reply = provider._script.popleft() if provider._script else provider.default
-                self._send(reply)
+                if (payload.get("stream") and reply.status == 200
+                        and isinstance(reply.body, dict) and "choices" in reply.body):
+                    opts = payload.get("stream_options") or {}
+                    self._stream(reply, bool(opts.get("include_usage")))
+                else:
+                    self._send(reply)
 
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self._thread = threading.Thread(
