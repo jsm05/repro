@@ -1,7 +1,8 @@
 name: eval
 
 # Benchmark runs in resumable batches (DESIGN 5.9, 5.10). Manual, or nightly at 20:30 UTC
-# (02:00 IST) while eval/active_run.yaml exists on main (fields: config, run_id, shards).
+# (02:00 IST) while eval/active_run.yaml exists on main (fields: config, run_id, ref,
+# shards, phase; see scripts/plan_eval.py).
 # Each shard frees disk, runs `repro eval --shard k/N --deadline-minutes 330
 # --stop-when-exhausted`, commits a row per finished unit to the `results` branch, and
 # uploads its files as an artifact even on failure. API keys are only in the eval step.
@@ -61,33 +62,9 @@ jobs:
           IN_SHARDS: ${{ inputs.shards }}
           IN_REF: ${{ inputs.ref }}
           IN_PHASE: ${{ inputs.phase }}
-        run: |
-          if [ "$EVENT" = "schedule" ]; then
-            if [ ! -f eval/active_run.yaml ]; then
-              echo "no eval/active_run.yaml on main: nothing to run tonight"
-              echo "go=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            CONFIG=$(python -c "import yaml;print(yaml.safe_load(open('eval/active_run.yaml'))['config'])")
-            RUN_ID=$(python -c "import yaml;print(yaml.safe_load(open('eval/active_run.yaml'))['run_id'])")
-            SHARDS=$(python -c "import yaml;print(yaml.safe_load(open('eval/active_run.yaml')).get('shards', 6))")
-            REF=main
-            PHASE=run
-          else
-            CONFIG="$IN_CONFIG"; RUN_ID="$IN_RUN_ID"; SHARDS="$IN_SHARDS"; REF="$IN_REF"
-            PHASE="${IN_PHASE:-run}"
-          fi
-          export SHARDS
-          MATRIX=$(python -c "import json, os; print(json.dumps(list(range(1, int(os.environ['SHARDS']) + 1))))")
-          {
-            echo "go=true"
-            echo "config=$CONFIG"
-            echo "run_id=$RUN_ID"
-            echo "shards=$SHARDS"
-            echo "ref=$REF"
-            echo "phase=$PHASE"
-            echo "matrix=$MATRIX"
-          } >> "$GITHUB_OUTPUT"
+        # Logic in scripts/plan_eval.py (tested). The schedule takes config, run_id, ref,
+        # shards and phase from eval/active_run.yaml; ref is required there.
+        run: python scripts/plan_eval.py >> "$GITHUB_OUTPUT"
 
   shard:
     needs: plan
