@@ -1,0 +1,25 @@
+diff --git a/tests/pagination/tests.py b/tests/pagination/tests.py
+--- a/tests/pagination/tests.py
++++ b/tests/pagination/tests.py
+@@ -405,3 +405,21 @@
+         )
+         with self.assertWarnsMessage(UnorderedObjectListWarning, msg):
+             Paginator(object_list, 5)
++
++
++    def test_paginator_iter(self):
++        """
++        Iterating over a Paginator yields its Page objects, in order.
++        """
++        import collections.abc
++
++        from django.core.paginator import Page
++        paginator = Paginator([1, 2, 3, 4, 5], 2)
++        self.assertIsInstance(paginator, collections.abc.Iterable)
++        pages = list(paginator)
++        self.assertEqual(len(pages), 3)
++        self.assertEqual([p.number for p in pages], [1, 2, 3])
++        self.assertEqual([list(p) for p in pages], [[1, 2], [3, 4], [5]])
++        for page in pages:
++            self.assertIsInstance(page, Page)
++            self.assertIs(page.paginator, paginator)
