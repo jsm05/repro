@@ -1,11 +1,11 @@
 {
  "nvidia/mistral-large-4": {
   "day": "2026-12-02",
-  "day_requests": 74,
-  "day_tokens": 452288,
+  "day_requests": 84,
+  "day_tokens": 484415,
   "exhausted_until": null,
   "month": "2026-12",
-  "month_tokens": 452288,
+  "month_tokens": 484415,
   "reported_remaining": null
  }
 }
