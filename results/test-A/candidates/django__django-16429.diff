@@ -1,0 +1,21 @@
+diff --git a/tests/utils_tests/test_timesince.py b/tests/utils_tests/test_timesince.py
+--- a/tests/utils_tests/test_timesince.py
++++ b/tests/utils_tests/test_timesince.py
+@@ -240,3 +240,17 @@
+         msg = "depth must be greater than 0."
+         with self.assertRaisesMessage(ValueError, msg):
+             timesince(self.t, self.t, depth=0)
++
++
++    @requires_tz_support
++    def test_long_interval_with_tz(self):
++        """timesince() works with aware datetimes and intervals >= 1 month."""
++        from django.test import override_settings
++
++        with override_settings(USE_TZ=True):
++            now = timezone.now()
++            d = now - datetime.timedelta(days=31)
++            self.assertEqual(timesince(d), "1\xa0month")
++            d = now - datetime.timedelta(days=366)
++            self.assertEqual(timesince(d), "1\xa0year")
++            self.assertEqual(timeuntil(now + datetime.timedelta(days=31)), "1\xa0month")
