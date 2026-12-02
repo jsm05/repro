@@ -1,0 +1,43 @@
+diff --git a/lib/matplotlib/tests/test_hist_step_autoscale.py b/lib/matplotlib/tests/test_hist_step_autoscale.py
+new file mode 100644
+--- /dev/null
++++ b/lib/matplotlib/tests/test_hist_step_autoscale.py
+@@ -0,0 +1,38 @@
++"""Tests that hist with histtype='step' is autoscaled like other histtypes."""
++
++import numpy as np
++
++import matplotlib.pyplot as plt
++
++
++def test_hist_step_density_autoscale():
++    # The top of a density histogram must be contained in the autoscaled
++    # y-limits, regardless of the scale of the input data (see GH issue about
++    # ax.hist density not auto-scaled when using histtype='step').
++    rng = np.random.default_rng(0)
++    for scale in (1.0, 1.2):
++        data = rng.standard_normal(100_000) * scale
++        fig, ax = plt.subplots()
++        n, bins, patches = ax.hist(
++            data, bins=100, density=True, histtype="step")
++        fig.canvas.draw()
++        ylim = ax.get_ylim()
++        assert ylim[0] <= 0
++        assert ylim[1] >= n.max(), (
++            f"step histogram is clipped: ylim={ylim}, peak density={n.max()}")
++        plt.close(fig)
++
++
++def test_hist_step_and_bar_autoscale_match():
++    # 'step' and 'bar' histtypes should autoscale to (nearly) the same limits.
++    rng = np.random.default_rng(0)
++    data = rng.standard_normal(100_000) * 1.2
++    ylims = {}
++    for histtype in ("bar", "step"):
++        fig, ax = plt.subplots()
++        ax.hist(data, bins=100, density=True, histtype=histtype)
++        fig.canvas.draw()
++        ylims[histtype] = ax.get_ylim()
++        plt.close(fig)
++    assert ylims["step"][1] >= ylims["bar"][1] - 1e-12
++    np.testing.assert_allclose(ylims["step"], ylims["bar"], rtol=1e-6)
