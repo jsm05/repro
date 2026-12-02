@@ -1,0 +1,53 @@
+diff --git a/tests/generic_views/test_template_kwargs.py b/tests/generic_views/test_template_kwargs.py
+new file mode 100644
+--- /dev/null
++++ b/tests/generic_views/test_template_kwargs.py
+@@ -0,0 +1,48 @@
++from django.shortcuts import get_object_or_404
++from django.test import RequestFactory, TestCase, ignore_warnings, override_settings
++from django.utils.deprecation import RemovedInDjango40Warning
++from django.utils.functional import SimpleLazyObject
++from django.views.generic import TemplateView
++
++from .models import Author
++
++
++@override_settings(ROOT_URLCONF='generic_views.urls')
++class TemplateViewKwargsTests(TestCase):
++    """
++    URL kwargs passed to TemplateView.get_context_data() must be usable
++    directly (e.g. as queryset filter values), not wrapped in lazy objects.
++    """
++    @ignore_warnings(category=RemovedInDjango40Warning)
++    def test_url_kwargs_usable_in_queryset_filter(self):
++        author = Author.objects.create(name='Bob', slug='bob')
++
++        class AuthorTemplateView(TemplateView):
++            template_name = 'generic_views/about.html'
++
++            def get_context_data(self, **kwargs):
++                context = super().get_context_data(**kwargs)
++                context['author'] = get_object_or_404(Author, slug=kwargs['slug'])
++                return context
++
++        request = RequestFactory().get('/author/bob/')
++        response = AuthorTemplateView.as_view()(request, slug='bob')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.context_data['author'], author)
++
++    @ignore_warnings(category=RemovedInDjango40Warning)
++    def test_url_kwargs_are_not_lazy(self):
++        captured = {}
++
++        class KwargsView(TemplateView):
++            template_name = 'generic_views/about.html'
++
++            def get_context_data(self, **kwargs):
++                captured.update(kwargs)
++                return super().get_context_data(**kwargs)
++
++        request = RequestFactory().get('/author/bob/')
++        response = KwargsView.as_view()(request, slug='bob')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(captured['slug'], 'bob')
++        self.assertNotIsInstance(captured['slug'], SimpleLazyObject)

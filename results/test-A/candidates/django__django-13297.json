@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/generic_views/test_template_kwargs.py::TemplateViewKwargsTests::test_url_kwargs_usable_in_queryset_filter", "tests/generic_views/test_template_kwargs.py::TemplateViewKwargsTests::test_url_kwargs_are_not_lazy"]}
