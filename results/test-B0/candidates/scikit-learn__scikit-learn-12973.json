@@ -1,0 +1,1 @@
+{"origin": "b0", "test_ids": ["sklearn/linear_model/tests/test_least_angle.py::test_lasso_lars_ic_fit_copy_x_defaults_to_init_copy_x"]}
