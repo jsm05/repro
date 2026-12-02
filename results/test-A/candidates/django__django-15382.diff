@@ -1,0 +1,38 @@
+diff --git a/tests/expressions/test_exists_empty.py b/tests/expressions/test_exists_empty.py
+new file mode 100644
+--- /dev/null
++++ b/tests/expressions/test_exists_empty.py
+@@ -0,0 +1,33 @@
++from django.db import connection
++from django.db.models import Exists
++from django.test import TestCase
++
++from .models import Number
++
++
++class ExistsEmptyQuerysetTests(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        cls.one = Number.objects.create(integer=1)
++        cls.two = Number.objects.create(integer=2)
++
++    def test_negated_exists_empty_queryset_keeps_other_filters(self):
++        """
++        A negated Exists() over an empty queryset is always true, so it must
++        not remove the remaining WHERE conditions (e.g. integer=1).
++        """
++        qs = Number.objects.filter(~Exists(Number.objects.none()), integer=1)
++        self.assertQuerysetEqual(qs, [1], lambda n: n.integer)
++        sql, params = qs.query.sql_with_params()
++        self.assertIn('WHERE', sql)
++        self.assertIn(connection.ops.quote_name('the_integer'), sql)
++
++    def test_negated_exists_empty_queryset_alone(self):
++        qs = Number.objects.filter(~Exists(Number.objects.none()))
++        self.assertEqual(
++            set(qs.values_list('integer', flat=True)), {1, 2},
++        )
++
++    def test_exists_empty_queryset_with_other_filters(self):
++        qs = Number.objects.filter(Exists(Number.objects.none()), integer=1)
++        self.assertEqual(list(qs), [])
