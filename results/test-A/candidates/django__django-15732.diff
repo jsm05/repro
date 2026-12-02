@@ -1,0 +1,51 @@
+diff --git a/tests/schema/tests.py b/tests/schema/tests.py
+--- a/tests/schema/tests.py
++++ b/tests/schema/tests.py
+@@ -4736,3 +4736,47 @@
+             if connection.vendor == "postgresql":
+                 with connection.cursor() as cursor:
+                     cursor.execute("DROP COLLATION IF EXISTS case_insensitive")
++
++
++    @isolate_apps("schema")
++    def test_remove_unique_together_on_field_with_own_unique_constraint(self):
++        """
++        Removing a unique_together constraint on a single field that also has
++        its own unique=True constraint drops only the unique_together
++        constraint, not the field's unique constraint.
++        """
++        class TagUniqueSingleField(Model):
++            name = CharField(max_length=255, unique=True)
++
++            class Meta:
++                app_label = "schema"
++                unique_together = (("name",),)
++
++        with connection.schema_editor() as editor:
++            editor.create_model(TagUniqueSingleField)
++        table = TagUniqueSingleField._meta.db_table
++        constraints = self.get_constraints(table)
++        unique_on_name = [
++            name
++            for name, details in constraints.items()
++            if details["columns"] == ["name"] and details["unique"]
++        ]
++        self.assertEqual(len(unique_on_name), 2)
++        # Drop the unique_together constraint; the field's own unique
++        # constraint must remain.
++        with connection.schema_editor() as editor:
++            editor.alter_unique_together(
++                TagUniqueSingleField, (("name",),), []
++            )
++        constraints = self.get_constraints(table)
++        unique_on_name = [
++            name
++            for name, details in constraints.items()
++            if details["columns"] == ["name"] and details["unique"]
++        ]
++        self.assertEqual(len(unique_on_name), 1)
++        # The remaining unique constraint still enforces uniqueness.
++        TagUniqueSingleField.objects.create(name="foo")
++        with self.assertRaises(IntegrityError):
++            TagUniqueSingleField.objects.create(name="foo")
++        TagUniqueSingleField.objects.all().delete()
