@@ -1,0 +1,29 @@
+diff --git a/sklearn/linear_model/tests/test_huber_boolean_dtype.py b/sklearn/linear_model/tests/test_huber_boolean_dtype.py
+new file mode 100644
+--- /dev/null
++++ b/sklearn/linear_model/tests/test_huber_boolean_dtype.py
+@@ -0,0 +1,24 @@
++import numpy as np
++
++from sklearn.datasets import make_regression
++from sklearn.linear_model import HuberRegressor
++
++
++def test_huber_regressor_fit_boolean_X():
++    # Non-regression test: fitting HuberRegressor with a boolean X
++    # should not raise a TypeError (the boolean array must be converted
++    # to float, as done by e.g. LinearRegression).
++    X, y, _ = make_regression(n_samples=200, n_features=2, noise=4.0,
++                              coef=True, random_state=0)
++    X_bool = X > 0
++
++    huber = HuberRegressor().fit(X_bool, y)
++    huber_float = HuberRegressor().fit(np.asarray(X_bool, dtype=np.float64), y)
++
++    assert huber.coef_.dtype == np.float64
++    np.testing.assert_allclose(huber.coef_, huber_float.coef_)
++    np.testing.assert_allclose(huber.intercept_, huber_float.intercept_)
++    np.testing.assert_allclose(huber.scale_, huber_float.scale_)
++    np.testing.assert_array_equal(huber.outliers_, huber_float.outliers_)
++    np.testing.assert_allclose(huber.predict(X_bool),
++                               huber_float.predict(X_bool))
