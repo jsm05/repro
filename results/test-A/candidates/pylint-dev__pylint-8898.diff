@@ -1,0 +1,53 @@
+diff --git a/tests/config/test_argument.py b/tests/config/test_argument.py
+new file mode 100644
+--- /dev/null
++++ b/tests/config/test_argument.py
+@@ -0,0 +1,48 @@
++# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
++# For details: https://github.com/pylint-dev/pylint/blob/main/LICENSE
++# Copyright (c) https://github.com/pylint-dev/pylint/blob/main/CONTRIBUTORS.txt
++
++"""Tests for the option value transformers in pylint.config.argument."""
++
++from io import StringIO
++
++import pytest
++
++from pylint.config.argument import _regexp_csv_transfomer
++from pylint.reporters.text import TextReporter
++from pylint.testutils._run import _Run as Run
++
++
++def test_regexp_csv_single_regex_containing_comma() -> None:
++    """A comma inside a regular expression must not split the value."""
++    patterns = _regexp_csv_transfomer("(foo{1,3})")
++    assert len(patterns) == 1
++    assert patterns[0].pattern == "(foo{1,3})"
++    assert patterns[0].fullmatch("fooo")
++
++
++def test_regexp_csv_mixed_regexes_with_commas() -> None:
++    """Only commas outside of a regular expression act as separators."""
++    patterns = _regexp_csv_transfomer("foo,(bar{1,3})")
++    assert [pattern.pattern for pattern in patterns] == ["foo", "(bar{1,3})"]
++
++
++def test_bad_names_rgxs_with_comma_in_regex(tmp_path) -> None:
++    """End-to-end check: --bad-names-rgxs accepts a regex containing a comma."""
++    module = tmp_path / "bad_name_module.py"
++    module.write_text("fooo = 1\n")
++    out = StringIO()
++    reporter = TextReporter(out)
++    try:
++        Run(
++            [
++                str(module),
++                "--bad-names-rgxs=(foo{1,3})",
++                "--persistent=no",
++            ],
++            reporter=reporter,
++            exit=False,
++        )
++    except SystemExit as exc:
++        pytest.fail(f"pylint crashed while parsing --bad-names-rgxs: {exc}")
++    assert "disallowed-name" in out.getvalue()
