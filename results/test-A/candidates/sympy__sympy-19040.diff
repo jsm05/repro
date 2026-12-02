@@ -1,0 +1,27 @@
+diff --git a/sympy/polys/tests/test_factor_extension_issue.py b/sympy/polys/tests/test_factor_extension_issue.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/polys/tests/test_factor_extension_issue.py
+@@ -0,0 +1,8 @@
++from sympy import symbols, expand, factor, I
++
++x, y = symbols('x y')
++
++
++def test_factor_extension_keeps_all_factors():
++    p = expand((x - 1)*(y - 1))
++    assert factor(p, extension=[I]) == (x - 1)*(y - 1), "factor dropped a factor"
+diff --git a/sympy/polys/tests/test_polytools.py b/sympy/polys/tests/test_polytools.py
+--- a/sympy/polys/tests/test_polytools.py
++++ b/sympy/polys/tests/test_polytools.py
+@@ -3338,3 +3338,10 @@
+     p = (x**2 + 1) * (x - 1)**2 * (x - 2)**3 * (x - 3)**3
+     result = (1, [(x**2 + 1, 1), (x - 1, 2), (x**2 - 5*x + 6, 3)])
+     assert sqf_list(p) == result
++
++
++def test_factor_extension_keeps_all_factors_issue_18895():
++    # factor with extension must not drop the (y - 1) factor
++    p = expand((x - 1)*(y - 1))
++    assert factor(p, extension=[I]) == (x - 1)*(y - 1), "factor dropped a factor"
++    assert factor(p, extension=True) == (x - 1)*(y - 1), "factor dropped a factor"
