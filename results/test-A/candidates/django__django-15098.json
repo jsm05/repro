@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/i18n/patterns/tests.py::ScriptRegionPrefixTests::test_language_with_script_and_region", "tests/i18n/patterns/tests.py::ScriptRegionPrefixTests::test_language_with_script_and_region_bcp47_case", "tests/i18n/patterns/tests.py::ScriptRegionPrefixTests::test_language_with_region_only"]}
