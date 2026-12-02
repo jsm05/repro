@@ -67,6 +67,9 @@ def diff_from_workspace(
 ) -> str:
     parts = []
     for path in sorted(set(paths)):
-        new = workspace.get_file(path).decode("utf-8", errors="replace")
+        try:
+            new = workspace.get_file(path).decode("utf-8", errors="replace")
+        except FileNotFoundError:
+            continue  # written, then deleted by the agent: not part of the candidate (D-M9-3)
         parts.append(file_diff(path, read_original(path), new))
     return "".join(parts)
