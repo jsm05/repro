@@ -1,0 +1,50 @@
+diff --git a/tests/migrations/test_loader_no_file.py b/tests/migrations/test_loader_no_file.py
+new file mode 100644
+--- /dev/null
++++ b/tests/migrations/test_loader_no_file.py
+@@ -0,0 +1,45 @@
++import sys
++import types
++from importlib import import_module
++from unittest import mock
++
++from django.db import connection
++from django.db.migrations.loader import MigrationLoader
++from django.test import TestCase, override_settings
++
++
++class PackageWithoutFileLoaderTests(TestCase):
++    """
++    Regular packages that don't set __file__ (e.g. in frozen Python
++    environments) are still searched for migrations. Only namespace
++    packages, whose __path__ is not a plain list, are rejected.
++    """
++    @override_settings(MIGRATION_MODULES={'migrations': 'migrations.test_migrations'})
++    def test_load_migrations_from_package_without___file__(self):
++        real_module = import_module('migrations.test_migrations')
++        # Simulate a frozen environment: a regular package (its __path__ is
++        # a plain list) that does not set __file__.
++        frozen_module = types.ModuleType('migrations.test_migrations')
++        frozen_module.__path__ = list(real_module.__path__)
++        self.assertIsNone(getattr(frozen_module, '__file__', None))
++        self.assertIsInstance(frozen_module.__path__, list)
++
++        real_import_module = import_module
++
++        def fake_import_module(name, package=None):
++            if name == 'migrations.test_migrations':
++                return frozen_module
++            return real_import_module(name, package)
++
++        with mock.patch.dict(sys.modules):
++            # Ensure the loader doesn't consider the module already loaded
++            # (which would trigger a reload and restore __file__).
++            sys.modules.pop('migrations.test_migrations', None)
++            with mock.patch(
++                'django.db.migrations.loader.import_module',
++                side_effect=fake_import_module,
++            ):
++                loader = MigrationLoader(connection)
++                loader.load_disk()
++        migrations = [name for app, name in loader.disk_migrations if app == 'migrations']
++        self.assertEqual(migrations, ['0001_initial', '0002_second'])
