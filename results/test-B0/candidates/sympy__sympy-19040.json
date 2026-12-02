@@ -1,0 +1,1 @@
+{"origin": "b0", "test_ids": ["tests/test_repro_issue.py::test_factor_with_extension_does_not_drop_factor"]}
