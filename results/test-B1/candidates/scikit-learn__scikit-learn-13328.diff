@@ -1,0 +1,21 @@
+diff --git a/sklearn/linear_model/tests/test_huber.py b/sklearn/linear_model/tests/test_huber.py
+--- a/sklearn/linear_model/tests/test_huber.py
++++ b/sklearn/linear_model/tests/test_huber.py
+@@ -199,3 +199,17 @@
+ 
+     # The huber model should also fit poorly on the outliers.
+     assert_greater(ridge_outlier_score, huber_outlier_score)
++
++
++import numpy as np
++from sklearn.datasets import make_regression
++from sklearn.linear_model import HuberRegressor
++
++
++def test_huber_regressor_fit_bool_X():
++    X, y = make_regression(n_samples=200, n_features=2, noise=4.0,
++                           random_state=0)
++    X_bool = X > 0
++    reg = HuberRegressor().fit(X_bool, y)
++    assert reg.coef_.shape == (2,)
++    assert np.isfinite(reg.coef_).all()
