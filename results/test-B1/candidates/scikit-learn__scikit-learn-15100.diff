@@ -1,0 +1,24 @@
+diff --git a/sklearn/feature_extraction/tests/test_text.py b/sklearn/feature_extraction/tests/test_text.py
+--- a/sklearn/feature_extraction/tests/test_text.py
++++ b/sklearn/feature_extraction/tests/test_text.py
+@@ -1343,3 +1343,20 @@
+            )
+     with pytest.warns(UserWarning, match=msg):
+         vect.fit(train_data)
++
++
++def test_strip_accents_unicode_on_nfkd_string():
++    # Non-regression test for
++    # https://github.com/scikit-learn/scikit-learn/issues/14513
++    # strip_accents_unicode must strip accents even when the input string
++    # is already in NFKD (decomposed) form.
++    from sklearn.feature_extraction.text import strip_accents_unicode
++
++    # Precomposed "ñ" (single code point U+00F1)
++    s_precomposed = chr(241)
++    # NFKD-decomposed "ñ": "n" (U+006E) + combining tilde (U+0303)
++    s_nfkd = chr(110) + chr(771)
++
++    assert strip_accents_unicode(s_precomposed) == "n"
++    assert strip_accents_unicode(s_nfkd) == "n"
++    assert strip_accents_unicode(s_precomposed) == strip_accents_unicode(s_nfkd)
