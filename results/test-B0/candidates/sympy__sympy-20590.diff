@@ -1,0 +1,15 @@
+diff --git a/sympy/core/tests/test_symbol_slots.py b/sympy/core/tests/test_symbol_slots.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/core/tests/test_symbol_slots.py
+@@ -0,0 +1,10 @@
++import pytest
++
++from sympy import Symbol
++
++
++def test_symbol_instances_do_not_have_dict():
++    s = Symbol('s')
++    assert not hasattr(s, '__dict__')
++    with pytest.raises(AttributeError):
++        s.__dict__
