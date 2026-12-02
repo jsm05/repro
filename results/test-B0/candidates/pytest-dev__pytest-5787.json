@@ -1,0 +1,1 @@
+{"origin": "b0", "test_ids": ["testing/code/test_excinfo.py::test_exception_chain_repr_serialization_includes_chained_exceptions"]}
