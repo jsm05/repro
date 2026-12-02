@@ -1,0 +1,26 @@
+diff --git a/tests/test_repro_issue.py b/tests/test_repro_issue.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_repro_issue.py
+@@ -0,0 +1,21 @@
++path=sklearn/feature_extraction/tests/test_text.py mode=append
++def test_strip_accents_unicode_already_nfkd():
++    # Non-regression test for issue #14516: strip_accents_unicode must also
++    # strip accents from strings that are already in NFKD form (i.e. that
++    # contain combining marks instead of precomposed accented characters).
++    from sklearn.feature_extraction.text import strip_accents_unicode
++
++    # "LATIN SMALL LETTER N WITH TILDE" as a single code point
++    s1 = chr(241)
++    # "LATIN SMALL LETTER N" followed by "COMBINING TILDE" (already NFKD)
++    s2 = chr(110) + chr(771)
++
++    # both forms are visually identical and must normalize to the same string
++    assert strip_accents_unicode(s1) == "n"
++    assert strip_accents_unicode(s2) == "n"
++    assert strip_accents_unicode(s1) == strip_accents_unicode(s2)
++
++    # a few more decomposed (NFKD) accented characters
++    assert strip_accents_unicode(chr(101) + chr(769)) == "e"   # e + combining acute
++    assert strip_accents_unicode(chr(97) + chr(770)) == "a"   # a + combining circumflex
++    assert strip_accents_unicode(chr(111) + chr(776)) == "o"   # o + combining diaeresis
