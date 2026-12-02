@@ -1,0 +1,30 @@
+diff --git a/sympy/combinatorics/tests/test_homomorphisms.py b/sympy/combinatorics/tests/test_homomorphisms.py
+--- a/sympy/combinatorics/tests/test_homomorphisms.py
++++ b/sympy/combinatorics/tests/test_homomorphisms.py
+@@ -107,3 +107,26 @@
+     b = Permutation(1,3)
+     G = PermutationGroup([a, b])
+     raises(ValueError, lambda: homomorphism(G, G, [a], [a]))
++
++
++def test_check_homomorphism_permutation_group():
++    # the identity map on the generators of a permutation group
++    # must be accepted (issue: _image mishandles inverted generators)
++    from sympy.combinatorics.homomorphisms import _check_homomorphism
++    D3 = DihedralGroup(3)
++    g = D3.generators
++    assert _check_homomorphism(D3, D3, dict(zip(g, g))), \
++        'identity map on generators rejected as non-homomorphism'
++
++    T = homomorphism(D3, D3, g, g)
++    assert T.is_isomorphism()
++    assert T(g[0]) == g[0]
++    assert T(g[1]) == g[1]
++    assert T(g[0]*g[1]) == g[0]*g[1]
++
++    # a map that is not a homomorphism must still be rejected
++    raises(ValueError, lambda: homomorphism(D3, D3, g, [g[0], g[0]]))
++
++    # trivial homomorphism is fine
++    T = homomorphism(D3, D3, g, [D3.identity, D3.identity])
++    assert T.is_trivial()
