@@ -1,0 +1,36 @@
+diff --git a/tests/model_options/test_default_pk.py b/tests/model_options/test_default_pk.py
+--- a/tests/model_options/test_default_pk.py
++++ b/tests/model_options/test_default_pk.py
+@@ -99,3 +99,32 @@
+ 
+         m2m_pk = M2MModel._meta.get_field('m2m').remote_field.through._meta.pk
+         self.assertIsInstance(m2m_pk, models.SmallAutoField)
++
++
++class MyBigAutoField(models.BigAutoField):
++    pass
++
++
++class MySmallAutoField(models.SmallAutoField):
++    pass
++
++
++@isolate_apps('model_options')
++class TestDefaultPKSubclasses(SimpleTestCase):
++    @override_settings(
++        DEFAULT_AUTO_FIELD='model_options.test_default_pk.MyBigAutoField'
++    )
++    def test_default_auto_field_setting_big_auto_field_subclass(self):
++        class Model(models.Model):
++            pass
++
++        self.assertIsInstance(Model._meta.pk, MyBigAutoField)
++
++    @override_settings(
++        DEFAULT_AUTO_FIELD='model_options.test_default_pk.MySmallAutoField'
++    )
++    def test_default_auto_field_setting_small_auto_field_subclass(self):
++        class Model(models.Model):
++            pass
++
++        self.assertIsInstance(Model._meta.pk, MySmallAutoField)
