@@ -1,0 +1,23 @@
+diff --git a/tests/test_repro_issue.py b/tests/test_repro_issue.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_repro_issue.py
+@@ -0,0 +1,18 @@
++path=astropy/io/ascii/tests/test_qdp_lowercase_commands.py
++mode=new
++import io
++
++import numpy as np
++
++from astropy.table import Table
++
++
++def test_qdp_lowercase_read_serr_command():
++    qdp_content = "read serr 1 2\n1 0.5 1 0.5\n"
++    table = Table.read(io.StringIO(qdp_content), format="ascii.qdp", table_id=0)
++
++    assert table.colnames == ["col1", "col1_err", "col2", "col2_err"]
++    assert np.allclose(table["col1"], [1])
++    assert np.allclose(table["col1_err"], [0.5])
++    assert np.allclose(table["col2"], [1])
++    assert np.allclose(table["col2_err"], [0.5])
