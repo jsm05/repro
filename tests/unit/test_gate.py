@@ -5,6 +5,7 @@ from __future__ import annotations
 import subprocess
 import sys
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -214,3 +215,20 @@ def test_verdict_serialises_with_check_and_signature(fixture_source: FixtureSour
     assert failed.failed_check == "G5"
     assert '"failed_check":"G5"' in failed.model_dump_json()
 
+
+
+def test_file_written_then_deleted_is_left_out_of_the_candidate(tmp_path: Path) -> None:
+    """D-M9-3: on Test the agent wrote a scratch test, deleted it with bash, then checked;
+    building the candidate crashed reading the deleted file (sympy-21847, infra error).
+    A file that's gone is simply not part of the candidate. Fixed on main only."""
+    from repro.sandbox.local import LocalSandbox
+
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "m.py").write_text("x = 1\n")
+    with LocalSandbox(tmp_path) as sb:
+        sb.put_file("tests/test_keep.py", "def test_a():\n    assert True\n")
+        sb.put_file("tests/test_probe.py", "def test_b():\n    assert True\n")
+        sb.exec("rm tests/test_probe.py", 30)
+        diff = diff_from_workspace(sb, lambda p: None, ["tests/test_keep.py",
+                                                        "tests/test_probe.py"])
+    assert "tests/test_keep.py" in diff and "test_probe" not in diff
