@@ -1,0 +1,25 @@
+diff --git a/tests/admin_docs/test_utils.py b/tests/admin_docs/test_utils.py
+--- a/tests/admin_docs/test_utils.py
++++ b/tests/admin_docs/test_utils.py
+@@ -118,3 +118,21 @@
+         markup = '<p>reST, <cite>interpreted text</cite>, default role.</p>\n'
+         parts = docutils.core.publish_parts(source=source, writer_name="html4css1")
+         self.assertEqual(parts['fragment'], markup)
++
++
++    def test_trim_docstring_first_line_not_empty(self):
++        # Docstrings whose text starts on the first line (PEP 257
++        # "one-liner" style) should be trimmed based on the indentation of
++        # the lines after the first one.
++        docstring = (
++            "Summary line of the docstring.\n"
++            "    Body line one.\n"
++            "    Body line two."
++        )
++        self.assertEqual(
++            trim_docstring(docstring),
++            "Summary line of the docstring.\nBody line one.\nBody line two.",
++        )
++
++    def test_trim_docstring_first_line_not_empty_single_line(self):
++        self.assertEqual(trim_docstring("Just one line."), "Just one line.")
