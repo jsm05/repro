@@ -1,0 +1,13 @@
+diff --git a/tests/test_repro_issue.py b/tests/test_repro_issue.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_repro_issue.py
+@@ -0,0 +1,8 @@
++path=tests/admindocs/test_utils.py
++mode=new
++from django.contrib.admindocs.utils import replace_named_groups
++
++
++def test_replace_named_groups_replaces_trailing_group_without_trailing_slash():
++    pattern = r"entries/(?P<pk>[^/.]+)/relationships/(?P<related_field>\w+)"
++    assert replace_named_groups(pattern) == r"entries/<pk>/relationships/<related_field>"
