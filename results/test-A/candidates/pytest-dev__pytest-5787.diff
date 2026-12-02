@@ -1,0 +1,79 @@
+diff --git a/testing/test_reports.py b/testing/test_reports.py
+--- a/testing/test_reports.py
++++ b/testing/test_reports.py
+@@ -311,3 +311,75 @@
+             _ = pytestconfig.hook.pytest_report_from_serializable(
+                 config=pytestconfig, data=data
+             )
++
++
++class TestExceptionChainSerialization:
++    def test_chained_exception_serialization(self, testdir):
++        """Chained exceptions should survive report serialization (xdist).
++
++        Regression test: previously only the outermost exception of a chain
++        was serialized, so reports received over xdist displayed only the
++        last exception instead of the whole chain.
++        """
++        reprec = testdir.inline_runsource(
++            """
++            def test_chained_exception_with_from():
++                try:
++                    try:
++                        raise ValueError(11)
++                    except Exception as e1:
++                        raise ValueError(12) from e1
++                except Exception as e2:
++                    raise ValueError(13) from e2
++
++            def test_chained_exception_without_from():
++                try:
++                    try:
++                        raise ValueError(21)
++                    except Exception:
++                        raise ValueError(22)
++                except Exception:
++                    raise ValueError(23)
++            """
++        )
++        reports = reprec.getreports("pytest_runtest_logreport")
++        failed = [rep for rep in reports if rep.when == "call" and rep.failed]
++        assert len(failed) == 2
++
++        for rep in failed:
++            # the original report contains the whole chain
++            assert len(rep.longrepr.chain) == 3
++            original_text = rep.longreprtext
++
++            d = rep._to_json()
++            newrep = TestReport._from_json(d)
++
++            # the unserialized report must still be a chain repr with all
++            # elements, not a plain ReprExceptionInfo of the last exception
++            assert hasattr(newrep.longrepr, "chain")
++            assert len(newrep.longrepr.chain) == 3
++            assert newrep.longreprtext == original_text
++
++        with_from, without_from = failed
++        assert "ValueError: 11" in with_from.longreprtext
++        assert "ValueError: 12" in with_from.longreprtext
++        assert "ValueError: 13" in with_from.longreprtext
++        assert (
++            "The above exception was the direct cause of the following exception:"
++            in with_from.longreprtext
++        )
++        assert "ValueError: 21" in without_from.longreprtext
++        assert "ValueError: 22" in without_from.longreprtext
++        assert "ValueError: 23" in without_from.longreprtext
++        assert (
++            "During handling of the above exception, another exception occurred:"
++            in without_from.longreprtext
++        )
++
++        # check the round-tripped reports contain the full chain as well
++        for rep in failed:
++            newrep = TestReport._from_json(rep._to_json())
++            text = newrep.longreprtext
++            values = ("11", "12", "13") if "with_from" in rep.nodeid else ("21", "22", "23")
++            for value in values:
++                assert "ValueError: {}".format(value) in text
