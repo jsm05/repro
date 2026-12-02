@@ -1,0 +1,26 @@
+diff --git a/sklearn/linear_model/tests/test_huber.py b/sklearn/linear_model/tests/test_huber.py
+--- a/sklearn/linear_model/tests/test_huber.py
++++ b/sklearn/linear_model/tests/test_huber.py
+@@ -199,3 +199,22 @@
+ 
+     # The huber model should also fit poorly on the outliers.
+     assert_greater(ridge_outlier_score, huber_outlier_score)
++
++
++def test_huber_bool_input():
++    # Test that HuberRegressor accepts boolean X and converts it to float,
++    # giving the same results as fitting on the float-converted array.
++    # Non-regression test for
++    # https://github.com/scikit-learn/scikit-learn/issues/13423
++    X, y = make_regression(n_samples=200, n_features=2, noise=4.0,
++                           random_state=0)
++    X_bool = X > 0
++
++    huber_bool = HuberRegressor().fit(X_bool, y)
++    huber_float = HuberRegressor().fit(X_bool.astype(np.float64), y)
++
++    assert huber_bool.coef_.dtype == np.float64
++    assert_array_almost_equal(huber_bool.coef_, huber_float.coef_)
++    assert_almost_equal(huber_bool.intercept_, huber_float.intercept_)
++    assert_almost_equal(huber_bool.scale_, huber_float.scale_)
++    assert_array_equal(huber_bool.outliers_, huber_float.outliers_)
