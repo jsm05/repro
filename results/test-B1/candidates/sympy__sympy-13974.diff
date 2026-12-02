@@ -1,0 +1,19 @@
+diff --git a/sympy/physics/quantum/tests/test_tensorproduct.py b/sympy/physics/quantum/tests/test_tensorproduct.py
+--- a/sympy/physics/quantum/tests/test_tensorproduct.py
++++ b/sympy/physics/quantum/tests/test_tensorproduct.py
+@@ -105,3 +105,15 @@
+                         1.0*A*Dagger(C)*Tr(B*Dagger(D)) +
+                         1.0*C*Dagger(A)*Tr(D*Dagger(B)) +
+                         1.0*C*Dagger(C)*Tr(D*Dagger(D)))
++
++
++def test_tensor_product_power_evaluation():
++    # Powers of a TensorProduct should distribute over its factors.
++    p = TP(A, B)**2
++    assert tensor_product_simp(p) == TP(A**2, B**2)
++    assert p.expand(tensorproduct=True) == TP(A**2, B**2)
++
++    # Reported case: identical tensor products combine into a power.
++    t1 = TP(1, 1)*TP(1, 1)
++    assert tensor_product_simp(t1) == TP(1, 1)
++    assert t1.expand(tensorproduct=True) == TP(1, 1)
