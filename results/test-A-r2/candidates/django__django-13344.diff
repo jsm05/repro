@@ -1,0 +1,59 @@
+diff --git a/tests/asgi/tests.py b/tests/asgi/tests.py
+--- a/tests/asgi/tests.py
++++ b/tests/asgi/tests.py
+@@ -234,3 +234,55 @@
+         self.assertEqual(request_finished_thread, target_thread)
+         request_started.disconnect(signal_handler)
+         request_finished.disconnect(signal_handler)
++
++
++from django.http import HttpResponse  # noqa: E402
++from django.utils.deprecation import MiddlewareMixin  # noqa: E402
++
++
++class ResponseTypeMiddleware(MiddlewareMixin):
++    """
++    Records the type of the response object passed to process_response().
++    """
++    response_types = []
++
++    def process_response(self, request, response):
++        self.response_types.append(type(response))
++        return response
++
++
++@override_settings(
++    ROOT_URLCONF='asgi.urls',
++    MIDDLEWARE=[
++        'asgi.tests.ResponseTypeMiddleware',
++        'django.middleware.security.SecurityMiddleware',
++    ],
++)
++class ASGIMiddlewareResponseTest(SimpleTestCase):
++    async_request_factory = AsyncRequestFactory()
++
++    def setUp(self):
++        request_started.disconnect(close_old_connections)
++        ResponseTypeMiddleware.response_types = []
++
++    def tearDown(self):
++        request_started.connect(close_old_connections)
++
++    async def test_first_middleware_receives_http_response(self):
++        """
++        The first middleware in the list receives an HttpResponse (not a
++        coroutine) in its process_response() when running under ASGI.
++        """
++        application = get_asgi_application()
++        scope = self.async_request_factory._base_scope(path='/')
++        communicator = ApplicationCommunicator(application, scope)
++        await communicator.send_input({'type': 'http.request'})
++        response_start = await communicator.receive_output()
++        self.assertEqual(response_start['type'], 'http.response.start')
++        self.assertEqual(response_start['status'], 200)
++        response_body = await communicator.receive_output()
++        self.assertEqual(response_body['type'], 'http.response.body')
++        self.assertEqual(response_body['body'], b'Hello World!')
++        # Allow response.close() to finish.
++        await communicator.wait()
++        self.assertEqual(ResponseTypeMiddleware.response_types, [HttpResponse])
