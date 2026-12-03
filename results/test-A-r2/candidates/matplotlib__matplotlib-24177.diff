@@ -1,0 +1,52 @@
+diff --git a/lib/matplotlib/tests/test_hist_step_density_autoscale.py b/lib/matplotlib/tests/test_hist_step_density_autoscale.py
+new file mode 100644
+--- /dev/null
++++ b/lib/matplotlib/tests/test_hist_step_density_autoscale.py
+@@ -0,0 +1,47 @@
++"""Regression test for hist(density=True, histtype='step') not auto-scaling.
++
++https://github.com/matplotlib/matplotlib/issues/24309
++
++With histtype='step' the density axis was not automatically adjusted to
++fit the whole histogram: the top of the tallest bin could be cut off,
++and the visible densities depended on an arbitrary rescaling of the data.
++"""
++
++import numpy as np
++
++import matplotlib.pyplot as plt
++
++
++def test_hist_step_density_autoscale():
++    # Rescaling the data must only affect the x-axis; the density axis
++    # must still be auto-scaled to contain the whole histogram.
++    rng = np.random.RandomState(19680801)
++    for scale in (1.0, 1.2):
++        data = rng.standard_normal(100000) * scale
++        fig, ax = plt.subplots()
++        n, bins, patches = ax.hist(
++            data, bins=100, density=True, histtype="step")
++        fig.canvas.draw()
++        ylim = ax.get_ylim()
++        assert ylim[0] <= 0
++        # The upper y-limit must cover the tallest bin of the histogram.
++        assert ylim[1] >= n.max(), (
++            f"scale={scale}: ylim={ylim} does not contain max density "
++            f"{n.max()}")
++        plt.close(fig)
++
++
++def test_hist_step_density_autoscale_matches_bar():
++    # 'step' and 'bar' must auto-scale the density axis identically.
++    rng = np.random.RandomState(19680801)
++    data = rng.standard_normal(100000) * 1.2
++    ylims = {}
++    for histtype in ("bar", "step"):
++        fig, ax = plt.subplots()
++        n, bins, patches = ax.hist(
++            data, bins=100, density=True, histtype=histtype)
++        fig.canvas.draw()
++        ylims[histtype] = ax.get_ylim()
++        plt.close(fig)
++    assert ylims["step"][1] >= n.max()
++    np.testing.assert_allclose(ylims["step"], ylims["bar"], rtol=1e-6)
