@@ -1,0 +1,82 @@
+diff --git a/tests/servers/test_basehttp.py b/tests/servers/test_basehttp.py
+--- a/tests/servers/test_basehttp.py
++++ b/tests/servers/test_basehttp.py
+@@ -134,3 +134,78 @@
+                         self.assertEqual(cm.records[0].getMessage(), msg)
+                 finally:
+                     server.server_close()
++
++
++class WSGIRequestHandlerHeadTestCase(SimpleTestCase):
++    def test_head_request_has_no_body(self):
++        """runserver must not send a response body for HEAD requests (RFC 2616 4.3)."""
++
++        def test_app(environ, start_response):
++            start_response("200 OK", [("Content-Type", "text/html")])
++            yield b"<html>body</html>"
++
++        rfile = BytesIO()
++        rfile.write(b"HEAD / HTTP/1.0\r\n\r\n")
++        rfile.seek(0)
++
++        # WSGIRequestHandler closes the output file; we need to make this a
++        # no-op so we can still read its contents.
++        class UnclosableBytesIO(BytesIO):
++            def close(self):
++                pass
++
++        wfile = UnclosableBytesIO()
++
++        def makefile(mode, *a, **kw):
++            if mode == "rb":
++                return rfile
++            elif mode == "wb":
++                return wfile
++
++        request = Stub(makefile=makefile)
++        server = Stub(base_environ={}, get_app=lambda: test_app)
++
++        # Prevent logging from appearing in test output.
++        with self.assertLogs("django.server", "INFO"):
++            # instantiating a handler runs the request as side effect
++            WSGIRequestHandler(request, "192.168.0.2", server)
++
++        wfile.seek(0)
++        response = wfile.read()
++        headers, _, body = response.partition(b"\r\n\r\n")
++        self.assertIn(b"200 OK", headers.split(b"\r\n")[0])
++        self.assertEqual(body, b"")
++
++    def test_get_request_has_body(self):
++        """Sanity check: GET requests still send the response body."""
++
++        def test_app(environ, start_response):
++            start_response("200 OK", [("Content-Type", "text/html")])
++            yield b"<html>body</html>"
++
++        rfile = BytesIO()
++        rfile.write(b"GET / HTTP/1.0\r\n\r\n")
++        rfile.seek(0)
++
++        class UnclosableBytesIO(BytesIO):
++            def close(self):
++                pass
++
++        wfile = UnclosableBytesIO()
++
++        def makefile(mode, *a, **kw):
++            if mode == "rb":
++                return rfile
++            elif mode == "wb":
++                return wfile
++
++        request = Stub(makefile=makefile)
++        server = Stub(base_environ={}, get_app=lambda: test_app)
++
++        with self.assertLogs("django.server", "INFO"):
++            WSGIRequestHandler(request, "192.168.0.2", server)
++
++        wfile.seek(0)
++        response = wfile.read()
++        _, _, body = response.partition(b"\r\n\r\n")
++        self.assertEqual(body, b"<html>body</html>")
