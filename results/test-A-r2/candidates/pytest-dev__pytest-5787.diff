@@ -1,0 +1,62 @@
+diff --git a/testing/test_reports.py b/testing/test_reports.py
+--- a/testing/test_reports.py
++++ b/testing/test_reports.py
+@@ -311,3 +311,58 @@
+             _ = pytestconfig.hook.pytest_report_from_serializable(
+                 config=pytestconfig, data=data
+             )
++
++
++class TestReportSerializationChainedExceptions:
++    @pytest.mark.parametrize("use_from", [True, False])
++    def test_chained_exceptions_serialization(self, testdir, use_from):
++        """Chained exceptions (__cause__/__context__) must survive the
++        _to_json/_from_json round-trip used by pytest-xdist, so that all
++        exceptions in the chain are displayed, not just the last one.
++        """
++        testdir.makepyfile(
++            """
++            def test_chained_exception():
++                try:
++                    try:
++                        raise ValueError(11)
++                    except Exception as e1:
++                        raise ValueError(12) from e1
++                except Exception as e2:
++                    {raise_line}
++            """.format(
++                raise_line=(
++                    "raise ValueError(13) from e2"
++                    if use_from
++                    else "raise ValueError(13)"
++                )
++            )
++        )
++        reprec = testdir.inline_run()
++        reports = reprec.getreports("pytest_runtest_logreport")
++        rep = [r for r in reports if r.when == "call"][0]
++        assert rep.outcome == "failed"
++
++        # sanity check: the original report shows the whole chain
++        original = str(rep.longrepr)
++        assert "ValueError: 11" in original
++        assert "ValueError: 12" in original
++        assert "ValueError: 13" in original
++
++        d = rep._to_json()
++        a = TestReport._from_json(d)
++
++        deserialized = str(a.longrepr)
++        assert "ValueError: 11" in deserialized
++        assert "ValueError: 12" in deserialized
++        assert "ValueError: 13" in deserialized
++        if use_from:
++            assert (
++                "The above exception was the direct cause of the following exception:"
++                in deserialized
++            )
++        else:
++            assert (
++                "During handling of the above exception, another exception occurred:"
++                in deserialized
++            )
