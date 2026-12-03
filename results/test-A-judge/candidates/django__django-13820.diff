@@ -1,0 +1,33 @@
+diff --git a/tests/migrations/test_loader.py b/tests/migrations/test_loader.py
+--- a/tests/migrations/test_loader.py
++++ b/tests/migrations/test_loader.py
+@@ -545,3 +545,29 @@
+             )
+             with self.assertRaisesRegex(ImportError, msg):
+                 MigrationLoader(connection)
++
++
++class LoaderPackageWithoutFileTests(TestCase):
++    """
++    MigrationLoader should find migrations in regular packages that don't
++    have a __file__ attribute (e.g. in frozen Python environments), while
++    still rejecting namespace packages (whose __path__ is not a list).
++    """
++
++    def test_load_package_without_file(self):
++        from django.utils.module_loading import import_module
++        module = import_module("migrations.test_migrations")
++        module_file = module.__file__
++        # Simulate a frozen environment where __file__ is not set on
++        # regular packages, but __path__ remains a plain list.
++        del module.__file__
++        self.addCleanup(setattr, module, "__file__", module_file)
++        with override_settings(MIGRATION_MODULES={"migrations": "migrations.test_migrations"}):
++            loader = MigrationLoader(connection, load=False)
++            loader.load_disk()
++        self.assertNotIn("migrations", loader.unmigrated_apps)
++        self.assertIn("migrations", loader.migrated_apps)
++        self.assertEqual(
++            {name for app, name in loader.disk_migrations if app == "migrations"},
++            {"0001_initial", "0002_second"},
++        )
