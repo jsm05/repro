@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/serializers/test_natural_key_databases.py::NaturalKeyForeignKeyNonDefaultDatabaseTests::test_deserialize_natural_key_with_fk_on_non_default_database"]}
