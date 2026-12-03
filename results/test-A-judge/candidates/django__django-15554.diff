@@ -1,0 +1,58 @@
+diff --git a/tests/filtered_relation/test_multiple_same_relation.py b/tests/filtered_relation/test_multiple_same_relation.py
+new file mode 100644
+--- /dev/null
++++ b/tests/filtered_relation/test_multiple_same_relation.py
+@@ -0,0 +1,53 @@
++from django.db.models import F, FilteredRelation, Q
++from django.test import TestCase
++
++from .models import Author, Book, Editor
++
++
++class MultipleFilteredRelationSameRelationTests(TestCase):
++    """
++    Multiple FilteredRelation aliases on the same relation with different
++    conditions must each generate their own JOIN.
++    """
++
++    @classmethod
++    def setUpTestData(cls):
++        cls.editor_a = Editor.objects.create(name="a")
++        cls.editor_b = Editor.objects.create(name="b")
++        cls.author = Author.objects.create(name="Both")
++        Book.objects.create(
++            title="Poem by Alice", author=cls.author, editor=cls.editor_a
++        )
++        Book.objects.create(
++            title="Book by Jane", author=cls.author, editor=cls.editor_b
++        )
++
++    def test_multiple_filtered_relations_same_relation(self):
++        qs = Author.objects.alias(
++            book_alice=FilteredRelation(
++                "book", condition=Q(book__title__icontains="alice")
++            ),
++            book_jane=FilteredRelation(
++                "book", condition=Q(book__title__icontains="jane")
++            ),
++        ).annotate(
++            alice_title=F("book_alice__title"),
++            jane_title=F("book_jane__title"),
++        )
++        sql = str(qs.query)
++        # Each FilteredRelation alias must get its own JOIN with its own
++        # condition in the ON clause.
++        self.assertIn("book_alice", sql)
++        self.assertIn("book_jane", sql)
++        self.assertIn("book_alice.title LIKE", sql.replace('"', ""))
++        self.assertIn("book_jane.title LIKE", sql.replace('"', ""))
++        # The two aliases must not collapse into a single join.
++        self.assertEqual(
++            sql.count('JOIN "%s"' % Book._meta.db_table),
++            2,
++            "Expected two joins to the book table. SQL: %s" % sql,
++        )
++        # Functional check: both filtered relations resolve independently.
++        result = qs.get(name="Both")
++        self.assertEqual(result.alice_title, "Poem by Alice")
++        self.assertEqual(result.jane_title, "Book by Jane")
