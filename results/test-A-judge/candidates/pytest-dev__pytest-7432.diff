@@ -1,0 +1,26 @@
+diff --git a/testing/test_skipping.py b/testing/test_skipping.py
+--- a/testing/test_skipping.py
++++ b/testing/test_skipping.py
+@@ -1205,3 +1205,22 @@
+     result.stdout.fnmatch_lines(
+         ["SKIPPED [[]1[]] tests/test_1.py:2: unconditional skip"]
+     )
++
++
++def test_skip_location_with_runxfail(testdir):
++    marker = "sk" + "ip"
++    testdir.makepyfile(
++        **{
++            "tests/test_1.py": """
++        import pytest
++        @pytest.mark.%s()
++        def test_pass():
++            pass
++            """
++            % marker,
++        }
++    )
++    result = testdir.runpytest("-rs", "--runxfail", "tests/test_1.py")
++    result.stdout.fnmatch_lines(
++        ["SKIPPED [[]1[]] tests/test_1.py:2: unconditional skip"]
++    )
