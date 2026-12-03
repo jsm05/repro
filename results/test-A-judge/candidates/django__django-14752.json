@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/admin_views/test_autocomplete_view.py::AutocompleteJsonViewSerializeResultTests::test_serialize_result_extension_point"]}
