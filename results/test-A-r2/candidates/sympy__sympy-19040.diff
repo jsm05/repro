@@ -1,0 +1,40 @@
+diff --git a/sympy/polys/tests/test_factor_extension.py b/sympy/polys/tests/test_factor_extension.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/polys/tests/test_factor_extension.py
+@@ -0,0 +1,35 @@
++"""Tests for factoring multivariate polynomials with algebraic extensions.
++
++Regression test: ``factor`` with ``extension=[I]`` used to drop a factor
++of ``y - 1`` when factoring ``(x - 1)*(y - 1)``.
++"""
++
++from sympy import I, expand, factor, sqrt
++from sympy.abc import x, y
++from sympy.polys.polytools import factor_list
++
++
++def test_factor_multivariate_extension_I():
++    z = expand((x - 1)*(y - 1))
++    assert factor(z) == (x - 1)*(y - 1), "plain factor changed"
++    assert factor(z, extension=[I]) == (x - 1)*(y - 1), \
++        "factor with extension=[I] dropped a factor: %s" % factor(z, extension=[I])
++    assert factor(z, extension=I) == (x - 1)*(y - 1), \
++        "factor with extension=I dropped a factor: %s" % factor(z, extension=I)
++    assert factor(z, gaussian=True) == (x - 1)*(y - 1), \
++        "factor with gaussian=True dropped a factor: %s" % factor(z, gaussian=True)
++
++
++def test_factor_multivariate_extension_sqrt():
++    z = expand((x - sqrt(2))*(y - 1))
++    assert factor(z, extension=sqrt(2)) == (x - sqrt(2))*(y - 1), \
++        "factor with extension=sqrt(2) dropped a factor: %s" % factor(z, extension=sqrt(2))
++
++
++def test_factor_list_multivariate_extension_I():
++    z = expand((x - 1)*(y - 1))
++    coeff, factors = factor_list(z, extension=[I])
++    assert coeff == 1, "unexpected coefficient: %s" % coeff
++    assert sorted((f.as_expr(), k) for f, k in factors) == \
++        [(x - 1, 1), (y - 1, 1)], \
++        "factor_list with extension=[I] dropped a factor: %s" % (factors,)
