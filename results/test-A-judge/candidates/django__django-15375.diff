@@ -1,0 +1,22 @@
+diff --git a/tests/aggregation/tests.py b/tests/aggregation/tests.py
+--- a/tests/aggregation/tests.py
++++ b/tests/aggregation/tests.py
+@@ -1643,3 +1643,18 @@
+             exists=Exists(Author.objects.extra(where=['1=0'])),
+         )
+         self.assertEqual(len(qs), 6)
++
++
++    def test_aggregation_default_after_annotate(self):
++        # aggregate() with a default after annotate() must not produce an
++        # empty SELECT list in the outer query (e.g. "SELECT FROM (...)").
++        result = Book.objects.annotate(idx=F('id')).aggregate(
++            total=Sum('id', default=0),
++        )
++        self.assertEqual(result['total'], Book.objects.aggregate(Sum('id'))['id__sum'])
++
++    def test_aggregation_default_after_annotate_empty_result_set(self):
++        result = Book.objects.filter(name__iexact='nonexistent').annotate(
++            idx=F('id'),
++        ).aggregate(total=Sum('id', default=0))
++        self.assertEqual(result['total'], 0)
