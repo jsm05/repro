@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/test_util_inspect.py::test_object_description_enum", "tests/test_util_inspect.py::test_stringify_signature_enum_default"]}
