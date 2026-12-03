@@ -1,0 +1,37 @@
+diff --git a/tests/pagination/test_paginator_iter.py b/tests/pagination/test_paginator_iter.py
+new file mode 100644
+--- /dev/null
++++ b/tests/pagination/test_paginator_iter.py
+@@ -0,0 +1,32 @@
++from django.core.paginator import Page, Paginator
++from django.test import SimpleTestCase
++
++
++class PaginatorIterTests(SimpleTestCase):
++    def test_iter_yields_pages(self):
++        """Iterating over a Paginator yields its Page objects, one per page."""
++        paginator = Paginator([1, 2, 3, 4, 5], 2)
++        self.assertTrue(hasattr(paginator, '__iter__'))
++        pages = list(paginator)
++        self.assertEqual(len(pages), 3)
++        self.assertEqual([page.number for page in pages], [1, 2, 3])
++        self.assertEqual([list(page) for page in pages], [[1, 2], [3, 4], [5]])
++        for page in pages:
++            self.assertIsInstance(page, Page)
++            self.assertIs(page.paginator, paginator)
++
++    def test_iter_empty_object_list(self):
++        """
++        Iterating over a Paginator with an empty object list yields a single
++        (empty) page when allow_empty_first_page is True, and nothing when
++        it is False.
++        """
++        paginator = Paginator([], 2)
++        self.assertTrue(hasattr(paginator, '__iter__'))
++        pages = list(paginator)
++        self.assertEqual(len(pages), 1)
++        self.assertEqual(pages[0].number, 1)
++        self.assertEqual(list(pages[0]), [])
++
++        paginator = Paginator([], 2, allow_empty_first_page=False)
++        self.assertEqual(list(paginator), [])
