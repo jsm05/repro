@@ -1,0 +1,86 @@
+diff --git a/tests/serializers/test_natural_key_fk_database.py b/tests/serializers/test_natural_key_fk_database.py
+new file mode 100644
+--- /dev/null
++++ b/tests/serializers/test_natural_key_fk_database.py
+@@ -0,0 +1,81 @@
++"""
++Natural keys that traverse foreign keys must be resolved on the database
++being loaded into, not on the default database (loaddata --database other).
++"""
++from django.core import serializers
++from django.db import models
++from django.test import TestCase
++
++
++class NaturalKeyAuthorManager(models.Manager):
++    def get_by_natural_key(self, name):
++        return self.get(name=name)
++
++
++class NaturalKeyAuthor(models.Model):
++    name = models.CharField(max_length=100, unique=True)
++
++    objects = NaturalKeyAuthorManager()
++
++    class Meta:
++        app_label = "serializers"
++
++    def natural_key(self):
++        return (self.name,)
++
++
++class NaturalKeyBookManager(models.Manager):
++    def get_by_natural_key(self, title, author):
++        return self.get(title=title, author__name=author)
++
++
++class NaturalKeyBook(models.Model):
++    title = models.CharField(max_length=100)
++    author = models.ForeignKey(
++        NaturalKeyAuthor, models.CASCADE, related_name="books"
++    )
++
++    objects = NaturalKeyBookManager()
++
++    class Meta:
++        app_label = "serializers"
++        unique_together = [("title", "author")]
++
++    def natural_key(self):
++        return (self.title,) + self.author.natural_key()
++
++
++class NaturalKeyForeignKeyDatabaseTests(TestCase):
++    databases = {"default", "other"}
++
++    def test_deserialize_natural_key_using_fk_on_non_default_database(self):
++        """
++        Deserializing an object whose natural key traverses a foreign key
++        must look up the related object on the database passed via
++        ``using``, not on the default database.
++        """
++        using = "other"
++        author = NaturalKeyAuthor.objects.using(using).create(name="JR Tolkien")
++        book = NaturalKeyBook.objects.using(using).create(
++            title="The Ring", author=author
++        )
++        data = serializers.serialize(
++            "json",
++            [author, book],
++            use_natural_foreign_keys=True,
++            use_natural_primary_keys=True,
++        )
++        # Remove the rows so that build_instance() has to resolve the
++        # natural keys against the "other" database.
++        NaturalKeyBook.objects.using(using).delete()
++        NaturalKeyAuthor.objects.using(using).delete()
++
++        for obj in serializers.deserialize("json", data, using=using):
++            obj.save(using=using)
++
++        loaded_book = NaturalKeyBook.objects.using(using).get()
++        self.assertEqual(loaded_book.title, "The Ring")
++        self.assertEqual(loaded_book.author.name, "JR Tolkien")
++        # Nothing leaked onto the default database.
++        self.assertEqual(NaturalKeyAuthor.objects.using("default").count(), 0)
++        self.assertEqual(NaturalKeyBook.objects.using("default").count(), 0)
