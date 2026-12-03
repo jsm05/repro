@@ -1,0 +1,56 @@
+diff --git a/tests/schema/tests.py b/tests/schema/tests.py
+--- a/tests/schema/tests.py
++++ b/tests/schema/tests.py
+@@ -4736,3 +4736,52 @@
+             if connection.vendor == "postgresql":
+                 with connection.cursor() as cursor:
+                     cursor.execute("DROP COLLATION IF EXISTS case_insensitive")
++
++
++    @isolate_apps("schema")
++    def test_remove_unique_together_on_single_unique_field(self):
++        """
++        Removing a unique_together constraint on a single field that also has
++        its own unique=True constraint must not fail with "Found wrong number
++        of constraints" -- the field's own unique constraint must be left
++        intact.
++        """
++
++        class UniqueTogetherOnUniqueField(Model):
++            name = CharField(max_length=255, unique=True)
++
++            class Meta:
++                app_label = "schema"
++                unique_together = [["name"]]
++
++        with connection.schema_editor() as editor:
++            editor.create_model(UniqueTogetherOnUniqueField)
++        # Both the field's unique constraint and the unique_together
++        # constraint exist on the column.
++        constraints = self.get_constraints(UniqueTogetherOnUniqueField._meta.db_table)
++        unique_on_name = [
++            name
++            for name, details in constraints.items()
++            if details["columns"] == ["name"] and details["unique"]
++        ]
++        self.assertEqual(len(unique_on_name), 2)
++        # Drop the unique_together constraint; the field's own unique
++        # constraint must remain.
++        with connection.schema_editor() as editor:
++            editor.alter_unique_together(
++                UniqueTogetherOnUniqueField,
++                UniqueTogetherOnUniqueField._meta.unique_together,
++                [],
++            )
++        constraints = self.get_constraints(UniqueTogetherOnUniqueField._meta.db_table)
++        unique_on_name = [
++            name
++            for name, details in constraints.items()
++            if details["columns"] == ["name"] and details["unique"]
++        ]
++        self.assertEqual(len(unique_on_name), 1)
++        # The remaining unique constraint still enforces uniqueness.
++        UniqueTogetherOnUniqueField.objects.create(name="foo")
++        with self.assertRaises(IntegrityError):
++            UniqueTogetherOnUniqueField.objects.create(name="foo")
++        UniqueTogetherOnUniqueField.objects.all().delete()
