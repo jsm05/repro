@@ -1,0 +1,66 @@
+diff --git a/tests/bulk_create/test_db_column_conflict.py b/tests/bulk_create/test_db_column_conflict.py
+new file mode 100644
+--- /dev/null
++++ b/tests/bulk_create/test_db_column_conflict.py
+@@ -0,0 +1,61 @@
++from django.db import connection, models
++from django.test import TestCase, skipUnlessDBFeature
++from django.test.utils import CaptureQueriesContext
++
++
++class ActivityBlackListed(models.Model):
++    blacklistid = models.IntegerField(primary_key=True, db_column="BlacklistID")
++    sectorid = models.IntegerField(null=True, blank=True, db_column="SectorID")
++
++    class Meta:
++        app_label = "bulk_create"
++        db_table = "Activity_BlackListed"
++
++
++@skipUnlessDBFeature(
++    "supports_update_conflicts", "supports_update_conflicts_with_target"
++)
++class BulkCreateUpdateConflictsDbColumnTests(TestCase):
++    def setUp(self):
++        with connection.cursor() as cursor:
++            cursor.execute(
++                'CREATE TABLE "Activity_BlackListed" ('
++                '"BlacklistID" integer NOT NULL PRIMARY KEY, '
++                '"SectorID" integer NULL)'
++            )
++
++    def tearDown(self):
++        with connection.cursor() as cursor:
++            cursor.execute('DROP TABLE "Activity_BlackListed"')
++
++    def test_on_conflict_uses_db_column_names(self):
++        objs = [ActivityBlackListed(blacklistid=1, sectorid=2)]
++        with CaptureQueriesContext(connection) as captured:
++            ActivityBlackListed.objects.bulk_create(
++                objs,
++                update_conflicts=True,
++                update_fields=["sectorid"],
++                unique_fields=["blacklistid"],
++            )
++        insert_sql = captured.captured_queries[-1]["sql"]
++        self.assertIn('ON CONFLICT("BlacklistID")', insert_sql)
++        self.assertIn('"SectorID" = EXCLUDED."SectorID"', insert_sql)
++        self.assertNotIn('"blacklistid"', insert_sql)
++        self.assertNotIn('"sectorid"', insert_sql)
++
++    def test_on_conflict_upsert_executes_with_db_columns(self):
++        ActivityBlackListed.objects.bulk_create(
++            [ActivityBlackListed(blacklistid=1, sectorid=2)],
++            update_conflicts=True,
++            update_fields=["sectorid"],
++            unique_fields=["blacklistid"],
++        )
++        ActivityBlackListed.objects.bulk_create(
++            [ActivityBlackListed(blacklistid=1, sectorid=3)],
++            update_conflicts=True,
++            update_fields=["sectorid"],
++            unique_fields=["blacklistid"],
++        )
++        self.assertEqual(
++            ActivityBlackListed.objects.get(blacklistid=1).sectorid, 3
++        )
