@@ -1,0 +1,15 @@
+diff --git a/sympy/parsing/tests/test_parse_expr_evaluate_false_relational.py b/sympy/parsing/tests/test_parse_expr_evaluate_false_relational.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/parsing/tests/test_parse_expr_evaluate_false_relational.py
+@@ -0,0 +1,10 @@
++from sympy.core.relational import Lt
++from sympy.parsing.sympy_parser import parse_expr
++
++
++def test_parse_expr_inequality_evaluate_false():
++    result = parse_expr("1 < 2", evaluate=False)
++    expected = Lt(1, 2, evaluate=False)
++    assert isinstance(result, Lt)
++    assert result == expected
++    assert str(result) == "1 < 2"
