@@ -1,0 +1,23 @@
+diff --git a/tests/expressions/tests.py b/tests/expressions/tests.py
+--- a/tests/expressions/tests.py
++++ b/tests/expressions/tests.py
+@@ -2091,3 +2091,19 @@
+             hash(OrderBy(F('field'), nulls_last=True)),
+             hash(OrderBy(F('field'), nulls_last=False)),
+         )
++
++
++class ExistsEmptyQuerysetTests(TestCase):
++    def test_negated_exists_empty_queryset_keeps_where_clause(self):
++        # A negated Exists() on an empty queryset must not remove the whole
++        # WHERE block (the other filter conditions must remain).
++        from django.core.exceptions import EmptyResultSet
++        qs = Employee.objects.filter(~Exists(Employee.objects.none()), firstname='test')
++        try:
++            sql, params = qs.query.sql_with_params()
++        except EmptyResultSet:
++            self.fail('Compiling the query raised EmptyResultSet; the WHERE clause was dropped.')
++        self.assertIn('WHERE', sql)
++        self.assertIn('NOT (EXISTS', sql)
++        self.assertIn('firstname', sql)
++        self.assertEqual(list(qs), [])
