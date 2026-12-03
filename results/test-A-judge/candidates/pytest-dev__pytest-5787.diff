@@ -1,0 +1,108 @@
+diff --git a/testing/test_chained_exception_serialization.py b/testing/test_chained_exception_serialization.py
+new file mode 100644
+--- /dev/null
++++ b/testing/test_chained_exception_serialization.py
+@@ -0,0 +1,103 @@
++import py.io
++import pytest
++from _pytest._code.code import ExceptionChainRepr
++from _pytest._code.code import ReprExceptionInfo
++from _pytest.reports import TestReport
++
++
++class TestReportSerialization:
++    def test_chained_exception_serialization_with_from(self, testdir):
++        """Chained exceptions (raise ... from ...) must survive report
++        serialization (used by pytest-xdist), see pytest-dev/pytest#4221."""
++        reprec = testdir.inline_runsource(
++            """
++            def test_chained_exception_with_from():
++                try:
++                    try:
++                        raise ValueError(11)
++                    except Exception as e1:
++                        raise ValueError(12) from e1
++                except Exception as e2:
++                    raise ValueError(13) from e2
++            """
++        )
++        reports = reprec.getreports("pytest_runtest_logreport")
++        rep = reports[1]
++        assert rep.outcome == "failed"
++        assert isinstance(rep.longrepr, ExceptionChainRepr)
++        assert len(rep.longrepr.chain) == 3
++
++        d = rep._to_json()
++        newrep = TestReport._from_json(d)
++
++        assert isinstance(newrep.longrepr, ExceptionChainRepr)
++        assert len(newrep.longrepr.chain) == 3
++        # the whole chain must be displayed, not just the last exception
++        io = py.io.TextIO()
++        tw = py.io.TerminalWriter(file=io)
++        newrep.longrepr.toterminal(tw)
++        out = io.getvalue()
++        assert "ValueError: 11" in out
++        assert "ValueError: 12" in out
++        assert "ValueError: 13" in out
++        assert (
++            "The above exception was the direct cause of the following exception:"
++            in out
++        )
++
++    def test_chained_exception_serialization_without_from(self, testdir):
++        """Implicitly chained exceptions (__context__) must survive report
++        serialization (used by pytest-xdist), see pytest-dev/pytest#4221."""
++        reprec = testdir.inline_runsource(
++            """
++            def test_chained_exception_without_from():
++                try:
++                    try:
++                        raise ValueError(21)
++                    except Exception:
++                        raise ValueError(22)
++                except Exception:
++                    raise ValueError(23)
++            """
++        )
++        reports = reprec.getreports("pytest_runtest_logreport")
++        rep = reports[1]
++        assert rep.outcome == "failed"
++        assert isinstance(rep.longrepr, ExceptionChainRepr)
++        assert len(rep.longrepr.chain) == 3
++
++        d = rep._to_json()
++        newrep = TestReport._from_json(d)
++
++        assert isinstance(newrep.longrepr, ExceptionChainRepr)
++        assert len(newrep.longrepr.chain) == 3
++        io = py.io.TextIO()
++        tw = py.io.TerminalWriter(file=io)
++        newrep.longrepr.toterminal(tw)
++        out = io.getvalue()
++        assert "ValueError: 21" in out
++        assert "ValueError: 22" in out
++        assert "ValueError: 23" in out
++        assert (
++            "During handling of the above exception, another exception occurred:"
++            in out
++        )
++
++    def test_unchained_exception_serialization(self, testdir):
++        """A plain (non-chained) exception must still serialize to a
++        ReprExceptionInfo as before."""
++        reprec = testdir.inline_runsource(
++            """
++            def test_simple():
++                raise ValueError(42)
++            """
++        )
++        reports = reprec.getreports("pytest_runtest_logreport")
++        rep = reports[1]
++        assert rep.outcome == "failed"
++        assert isinstance(rep.longrepr, ReprExceptionInfo)
++
++        d = rep._to_json()
++        newrep = TestReport._from_json(d)
++        assert isinstance(newrep.longrepr, ReprExceptionInfo)
++        assert newrep.longrepr.reprcrash.message == rep.longrepr.reprcrash.message
