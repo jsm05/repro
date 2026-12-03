@@ -1,0 +1,34 @@
+diff --git a/tests/utils_tests/test_timesince_tz.py b/tests/utils_tests/test_timesince_tz.py
+new file mode 100644
+--- /dev/null
++++ b/tests/utils_tests/test_timesince_tz.py
+@@ -0,0 +1,29 @@
++import datetime
++
++from django.test import TestCase, override_settings
++from django.test.utils import requires_tz_support
++from django.utils import timezone
++from django.utils.timesince import timesince, timeuntil
++
++
++class TimesinceTzTests(TestCase):
++    @requires_tz_support
++    @override_settings(USE_TZ=True)
++    def test_long_interval_with_tz(self):
++        now = timezone.now()
++        d = now - datetime.timedelta(days=31)
++        self.assertEqual(timesince(d), "1\xa0month")
++
++    @requires_tz_support
++    @override_settings(USE_TZ=True)
++    def test_long_interval_with_tz_and_now(self):
++        now = timezone.now()
++        d = now - datetime.timedelta(days=366)
++        self.assertEqual(timesince(d, now), "1\xa0year")
++
++    @requires_tz_support
++    @override_settings(USE_TZ=True)
++    def test_long_interval_with_tz_reversed(self):
++        now = timezone.now()
++        d = now - datetime.timedelta(days=31)
++        self.assertEqual(timeuntil(now, d), "1\xa0month")
