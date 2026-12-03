@@ -1,0 +1,42 @@
+diff --git a/sklearn/linear_model/tests/test_least_angle.py b/sklearn/linear_model/tests/test_least_angle.py
+--- a/sklearn/linear_model/tests/test_least_angle.py
++++ b/sklearn/linear_model/tests/test_least_angle.py
+@@ -686,3 +686,38 @@
+ 
+     assert_array_almost_equal(r2, skl_betas2, decimal=12)
+     ###########################################################################
++
++
++def test_lasso_lars_ic_copy_X():
++    # Non-regression test: the copy_X parameter set in the constructor of
++    # LassoLarsIC must be respected by fit. In particular, fit should not
++    # silently override it with its own default value of True.
++    rng = np.random.RandomState(42)
++    X = np.c_[diabetes.data, rng.randn(diabetes.data.shape[0], 2),
++              diabetes.data[:, 0], diabetes.data[:, 0]]
++    y = diabetes.target
++    X = np.asfortranarray(X)
++    X_orig = X.copy()
++
++    # copy_X=False in the constructor: fit must not copy X, so that
++    # lars_path may overwrite it in place
++    lars_ic = linear_model.LassoLarsIC(copy_X=False, fit_intercept=False,
++                                       precompute=False)
++    with ignore_warnings(category=ConvergenceWarning):
++        lars_ic.fit(X, y)
++    assert not np.array_equal(X, X_orig)
++
++    # default copy_X=True: X must be left untouched
++    X = np.asfortranarray(X_orig)
++    lars_ic = linear_model.LassoLarsIC(fit_intercept=False, precompute=False)
++    with ignore_warnings(category=ConvergenceWarning):
++        lars_ic.fit(X, y)
++    assert np.array_equal(X, X_orig)
++
++    # an explicit copy_X=True passed to fit overrides the constructor value
++    X = np.asfortranarray(X_orig)
++    lars_ic = linear_model.LassoLarsIC(copy_X=False, fit_intercept=False,
++                                       precompute=False)
++    with ignore_warnings(category=ConvergenceWarning):
++        lars_ic.fit(X, y, copy_X=True)
++    assert np.array_equal(X, X_orig)
