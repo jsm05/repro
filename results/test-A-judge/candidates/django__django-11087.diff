@@ -1,0 +1,55 @@
+diff --git a/tests/delete/test_delete_only_fields.py b/tests/delete/test_delete_only_fields.py
+new file mode 100644
+--- /dev/null
++++ b/tests/delete/test_delete_only_fields.py
+@@ -0,0 +1,50 @@
++from django.db import connection
++from django.test import TestCase
++from django.test.utils import CaptureQueriesContext
++
++from .models import R, create_a
++
++
++def _selected_columns(sql):
++    """Return the column names selected by a SELECT query."""
++    select_part = sql.split(' FROM ', 1)[0]
++    select_part = select_part[len('SELECT '):]
++    columns = []
++    for part in select_part.split(','):
++        # Strip table prefix and backend quoting, e.g. '"delete_a"."id"' -> 'id'
++        column = part.strip().split('.')[-1].strip('"`[]')
++        columns.append(column)
++    return columns
++
++
++class DeleteOnlyRequiredFieldsTests(TestCase):
++    """
++    During a cascading .delete(), Django only needs the pk and the foreign
++    key column of related objects, so it shouldn't fetch every field of
++    those related models (see #29182).
++    """
++    def test_related_objects_are_fetched_with_only_required_fields(self):
++        a = create_a('only-fields')
++        r = a.cascade
++        with CaptureQueriesContext(connection) as ctx:
++            r.delete()
++        select_queries = [
++            q['sql'] for q in ctx.captured_queries
++            if q['sql'].lstrip().upper().startswith('SELECT')
++        ]
++        # Sanity check: the collector did query the related models.
++        self.assertTrue(select_queries)
++        for sql in select_queries:
++            columns = _selected_columns(sql)
++            # Only the pk and (at most) the FK column used for the cascade
++            # should be fetched, never unrelated fields of the model.
++            self.assertLessEqual(
++                len(columns), 2,
++                'Query fetched more than the required fields: %s' % sql
++            )
++            self.assertIn('id', columns,
++                          'Query did not fetch the pk: %s' % sql)
++        # The related A rows were actually deleted.
++        self.assertFalse(
++            type(a).objects.filter(pk=a.pk).exists()
++        )

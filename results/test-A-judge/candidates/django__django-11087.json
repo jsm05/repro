@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/delete/test_delete_only_fields.py::DeleteOnlyRequiredFieldsTests::test_related_objects_are_fetched_with_only_required_fields"]}
