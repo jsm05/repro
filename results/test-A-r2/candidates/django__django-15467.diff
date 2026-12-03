@@ -1,0 +1,49 @@
+diff --git a/tests/admin_widgets/test_radio_fields_empty_label.py b/tests/admin_widgets/test_radio_fields_empty_label.py
+new file mode 100644
+--- /dev/null
++++ b/tests/admin_widgets/test_radio_fields_empty_label.py
+@@ -0,0 +1,44 @@
++from django.contrib import admin
++from django.contrib.admin import widgets
++from django.test import SimpleTestCase
++
++from .models import Inventory
++
++
++class RadioFieldsEmptyLabelTests(SimpleTestCase):
++    def test_radio_fields_foreignkey_custom_empty_label(self):
++        """
++        A custom empty_label passed via formfield_for_foreignkey() is not
++        overridden when the field is in radio_fields.
++        """
++
++        class MyModelAdmin(admin.ModelAdmin):
++            radio_fields = {"parent": admin.VERTICAL}
++
++            def formfield_for_foreignkey(self, db_field, request, **kwargs):
++                if db_field.name == "parent":
++                    kwargs["empty_label"] = "I WANT TO SET MY OWN EMPTY LABEL"
++                return super().formfield_for_foreignkey(db_field, request, **kwargs)
++
++        ma = MyModelAdmin(Inventory, admin.site)
++        ff = ma.formfield_for_dbfield(
++            Inventory._meta.get_field("parent"), request=None
++        )
++        self.assertIsInstance(ff.widget, widgets.AdminRadioSelect)
++        self.assertEqual(ff.empty_label, "I WANT TO SET MY OWN EMPTY LABEL")
++
++    def test_radio_fields_foreignkey_default_empty_label(self):
++        """
++        Without a custom empty_label, a blank radio_fields ForeignKey still
++        gets the default "None" empty label.
++        """
++
++        class MyModelAdmin(admin.ModelAdmin):
++            radio_fields = {"parent": admin.VERTICAL}
++
++        ma = MyModelAdmin(Inventory, admin.site)
++        ff = ma.formfield_for_dbfield(
++            Inventory._meta.get_field("parent"), request=None
++        )
++        self.assertIsInstance(ff.widget, widgets.AdminRadioSelect)
++        self.assertEqual(ff.empty_label, "None")
