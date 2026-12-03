@@ -1,0 +1,1 @@
+{"origin": "b1-3", "test_ids": ["xarray/tests/test_where_preserve_attrs.py::test_where_preserves_dataarray_attrs_from_value_argument", "xarray/tests/test_where_preserve_attrs.py::test_where_preserves_multiple_dataarray_attrs"]}
