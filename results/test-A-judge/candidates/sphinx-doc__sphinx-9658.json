@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/test_repro_mocked_base.py::test_show_inheritance_for_mocked_base_class"]}

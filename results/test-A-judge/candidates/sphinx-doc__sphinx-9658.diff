@@ -1,0 +1,37 @@
+diff --git a/tests/test_repro_mocked_base.py b/tests/test_repro_mocked_base.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_repro_mocked_base.py
+@@ -0,0 +1,32 @@
++import sys
++
++import pytest
++
++from .test_ext_autodoc import do_autodoc
++
++
++@pytest.mark.sphinx('html', testroot='ext-autodoc')
++@pytest.mark.usefixtures("rollback_sysmodules")
++def test_show_inheritance_for_mocked_base_class(app):
++    sys.modules.pop('target', None)  # unload target module to clear the module cache
++
++    app.config.autodoc_mock_imports = [
++        'missing_module',
++        'missing_package1',
++        'missing_package2',
++        'missing_package3',
++        'sphinx.missing_module4',
++    ]
++
++    options = {'show-inheritance': None}
++    actual = do_autodoc(app, 'class', 'target.need_mocks.Inherited', options)
++    assert list(actual) == [
++        '',
++        '.. py:class:: Inherited(*args: Any, **kwargs: Any)',
++        '   :module: target.need_mocks',
++        '',
++        '   Bases: :py:class:`missing_module.Class`',
++        '',
++        '   docstring',
++        '',
++    ]
