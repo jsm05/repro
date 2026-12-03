@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/generic_views/test_base.py::TemplateViewURLKwargsTest::test_url_kwarg_usable_in_orm_filter"]}

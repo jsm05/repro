@@ -1,0 +1,41 @@
+diff --git a/tests/generic_views/test_base.py b/tests/generic_views/test_base.py
+--- a/tests/generic_views/test_base.py
++++ b/tests/generic_views/test_base.py
+@@ -603,3 +603,37 @@
+             str(response.context['foo2'])
+         self.assertEqual(response.context['key'], 'value')
+         self.assertIsInstance(response.context['view'], View)
++
++
++from django.shortcuts import get_object_or_404  # noqa: E402
++from django.test import TestCase  # noqa: E402
++
++from .models import Author  # noqa: E402
++
++
++@ignore_warnings(category=RemovedInDjango40Warning)
++class TemplateViewURLKwargsTest(TestCase):
++    """
++    URL kwargs passed to TemplateView.get_context_data() must be usable
++    directly (e.g. as ORM filter values) without explicit str() conversion.
++    """
++
++    rf = RequestFactory()
++
++    @classmethod
++    def setUpTestData(cls):
++        cls.author = Author.objects.create(name='Roberto Bolaño', slug='roberto-bolano')
++
++    def test_url_kwarg_usable_in_orm_filter(self):
++        class OfferView(TemplateView):
++            template_name = 'generic_views/about.html'
++
++            def get_context_data(self, **kwargs):
++                offer_slug = kwargs.get('offer_slug', '')
++                offer = get_object_or_404(Author, slug=offer_slug)
++                return {'offer': offer, 'offer_slug': offer_slug}
++
++        response = OfferView.as_view()(self.rf.get('/offers/roberto-bolano/'), offer_slug='roberto-bolano')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.context_data['offer'], self.author)
++        self.assertEqual(response.context_data['offer_slug'], 'roberto-bolano')
