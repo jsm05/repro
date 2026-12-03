@@ -1,0 +1,25 @@
+diff --git a/testing/test_skipping.py b/testing/test_skipping.py
+--- a/testing/test_skipping.py
++++ b/testing/test_skipping.py
+@@ -1205,3 +1205,21 @@
+     result.stdout.fnmatch_lines(
+         ["SKIPPED [[]1[]] tests/test_1.py:2: unconditional skip"]
+     )
++
++
++def test_skip_location_with_runxfail(testdir):
++    """The --runxfail option is only about xfail and must not affect the
++    reported skip location of skip marks: it should point to the item
++    itself, not to the skipping internals."""
++    testdir.makepyfile(
++        """
++        import pytest
++        skip_mark = getattr(pytest.mark, "skip")
++        @skip_mark
++        def test_skip_location():
++            assert 0
++        """
++    )
++    result = testdir.runpytest("-rs", "--runxfail")
++    result.stdout.fnmatch_lines(["SKIPPED [[]1[]] test_skip_location.py:4: unconditional skip"])
++    result.stdout.no_fnmatch_line("*skipping.py*unconditional skip*")
