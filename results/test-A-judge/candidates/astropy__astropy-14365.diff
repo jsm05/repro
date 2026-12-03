@@ -1,0 +1,37 @@
+diff --git a/astropy/io/ascii/tests/test_qdp.py b/astropy/io/ascii/tests/test_qdp.py
+--- a/astropy/io/ascii/tests/test_qdp.py
++++ b/astropy/io/ascii/tests/test_qdp.py
+@@ -245,3 +245,33 @@
+         assert file_output[i] == line
+         assert list_output[i] == line
+         assert text_output[i] == line
++
++
++def test_lowercase_commands(tmp_path):
++    """QDP commands should be case-insensitive (gh-14058)."""
++    example_qdp = """read serr 1 2
++1 0.5 1 0.5
++"""
++    path = tmp_path / "test.qdp"
++    with open(path, "w") as fp:
++        print(example_qdp, file=fp)
++
++    table = Table.read(str(path), format="ascii.qdp")
++    assert len(table) == 1
++    assert table.colnames == ["col1", "col1_perr", "col1_nerr"]
++    assert np.isclose(table["col1"][0], 1.0)
++    assert np.isclose(table["col1_perr"][0], 0.5)
++    assert np.isclose(table["col1_nerr"][0], 0.5)
++
++    # Mixed case should also work.
++    example_qdp_mixed = """Read Serr 1 2
++1 0.5 1 0.5
++"""
++    path2 = tmp_path / "test2.qdp"
++    with open(path2, "w") as fp:
++        print(example_qdp_mixed, file=fp)
++
++    table2 = Table.read(str(path2), format="ascii.qdp")
++    assert table2.colnames == ["col1", "col1_perr", "col1_nerr"]
++    assert np.isclose(table2["col1_perr"][0], 0.5)
++    assert np.isclose(table2["col1_nerr"][0], 0.5)
