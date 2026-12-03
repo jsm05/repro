@@ -1,0 +1,27 @@
+diff --git a/tests/aggregation/test_default_after_annotate.py b/tests/aggregation/test_default_after_annotate.py
+new file mode 100644
+--- /dev/null
++++ b/tests/aggregation/test_default_after_annotate.py
+@@ -0,0 +1,22 @@
++from django.db.models import F, Sum
++from django.test import TestCase
++
++from .models import Author
++
++
++class AggregateDefaultAfterAnnotateTestCase(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        Author.objects.create(name='Adrian Holovaty', age=34)
++
++    def test_aggregate_default_after_annotate(self):
++        result = Author.objects.annotate(idx=F('id')).aggregate(
++            total=Sum('age', default=0),
++        )
++        self.assertEqual(result['total'], 34)
++
++    def test_aggregate_default_after_annotate_empty_result_set(self):
++        result = Author.objects.filter(age__gt=100).annotate(idx=F('id')).aggregate(
++            total=Sum('age', default=0),
++        )
++        self.assertEqual(result['total'], 0)
