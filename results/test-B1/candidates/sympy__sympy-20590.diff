@@ -1,0 +1,12 @@
+diff --git a/sympy/core/tests/test_symbol_slots.py b/sympy/core/tests/test_symbol_slots.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/core/tests/test_symbol_slots.py
+@@ -0,0 +1,7 @@
++from sympy.core.symbol import Symbol
++
++
++def test_symbol_instances_have_no_dict():
++    # Symbol uses __slots__, so instances should not have a __dict__
++    # inherited from an intermediate base class.
++    assert not hasattr(Symbol('s'), '__dict__')
