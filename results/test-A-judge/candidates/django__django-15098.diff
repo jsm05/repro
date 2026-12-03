@@ -1,0 +1,41 @@
+diff --git a/tests/i18n/patterns/tests.py b/tests/i18n/patterns/tests.py
+--- a/tests/i18n/patterns/tests.py
++++ b/tests/i18n/patterns/tests.py
+@@ -393,3 +393,37 @@
+             {% language 'pt-br' %}{% url 'no-prefix-translated-slug' slug='apo' %}{% endlanguage %}""")
+         self.assertEqual(tpl.render(Context({})).strip().split(),
+                          ['/vertaald/apo/', '/traduzidos/apo/'])
++
++
++@override_settings(
++    LANGUAGES=[
++        ('en-us', 'English'),
++        ('en-latn-us', 'Latin English'),
++        ('en-Latn-US', 'BCP 47 case format'),
++    ],
++)
++class URLResponseWithScriptAndRegionTests(URLTestCaseBase):
++    """
++    i18n_patterns should support language locales containing both a script
++    and a region, e.g. 'en-latn-us' (RFC 5646 langtag).
++    """
++    def test_en_us_url(self):
++        response = self.client.get('/en-us/prefixed/')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.headers['content-language'], 'en-us')
++
++    def test_en_latn_us_url(self):
++        response = self.client.get('/en-latn-us/prefixed/')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.headers['content-language'], 'en-latn-us')
++
++    def test_en_latn_us_bcp47_case_url(self):
++        response = self.client.get('/en-Latn-US/prefixed/')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.headers['content-language'], 'en-Latn-US')
++
++    def test_reverse_with_script_and_region(self):
++        with translation.override('en-latn-us'):
++            self.assertEqual(reverse('prefixed'), '/en-latn-us/prefixed/')
++        with translation.override('en-Latn-US'):
++            self.assertEqual(reverse('prefixed'), '/en-Latn-US/prefixed/')
