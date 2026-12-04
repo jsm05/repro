@@ -1,0 +1,68 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/servers/test_basehttp.py::WSGIRequestHandlerTestCase::test_no_body_returned_for_head_requests": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/servers/test_basehttp.py::WSGIRequestHandlerTestCase::test_no_body_returned_for_head_requests": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-16502",
+ "repro": {
+  "buggy": {
+   "tests/builtin_server/tests.py::HeadRequestTests::test_head_request_has_no_body": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/builtin_server/tests.py::HeadRequestTests::test_head_request_has_no_body": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}

@@ -1,0 +1,116 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/model_fields/test_autofield.py::AutoFieldInheritanceTests::test_issubclass_of_autofield": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/model_options/test_default_pk.py::TestDefaultPK::test_default_auto_field_setting_bigautofield_subclass": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/model_fields/test_autofield.py::AutoFieldInheritanceTests::test_issubclass_of_autofield": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/model_options/test_default_pk.py::TestDefaultPK::test_default_auto_field_setting_bigautofield_subclass": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-14238",
+ "repro": {
+  "buggy": {
+   "tests/model_options/test_default_pk.py::TestDefaultPKSubclasses::test_default_auto_field_setting_big_auto_field_subclass": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/model_options/test_default_pk.py::TestDefaultPKSubclasses::test_default_auto_field_setting_small_auto_field_subclass": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/model_options/test_default_pk.py::TestDefaultPKSubclasses::test_default_auto_field_setting_big_auto_field_subclass": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/model_options/test_default_pk.py::TestDefaultPKSubclasses::test_default_auto_field_setting_small_auto_field_subclass": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}
