@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["xarray/tests/test_duck_array_ops.py::test_min_count_multiple_dims[1-sum-float]", "xarray/tests/test_duck_array_ops.py::test_min_count_multiple_dims[3-prod-float32]", "xarray/tests/test_duck_array_ops.py::test_min_count_multiple_dims[100-sum-bool_]", "xarray/tests/test_duck_array_ops.py::test_min_count_multiple_dims_all_nan"]}
