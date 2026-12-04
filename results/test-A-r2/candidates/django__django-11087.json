@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/delete/tests.py::FastDeleteTests::test_delete_cascade_selects_only_pk"]}
