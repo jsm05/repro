@@ -1,0 +1,36 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "sklearn/linear_model/least_angle.py:1503:11:comparison_swap:copy_X is not None": "killed",
+   "sklearn/linear_model/least_angle.py:1503:11:negate_condition:not (copy_X is None)": "killed",
+   "sklearn/linear_model/least_angle.py:1504:12:statement_deletion:pass": "survived",
+   "sklearn/linear_model/least_angle.py:1507:8:statement_deletion:pass": "killed"
+  },
+  "valid": 4
+ },
+ "instance_id": "scikit-learn__scikit-learn-12973",
+ "mutant_ids": [
+  "sklearn/linear_model/least_angle.py:1503:11:comparison_swap:copy_X is not None",
+  "sklearn/linear_model/least_angle.py:1503:11:negate_condition:not (copy_X is None)",
+  "sklearn/linear_model/least_angle.py:1504:12:statement_deletion:pass",
+  "sklearn/linear_model/least_angle.py:1507:8:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 4,
+  "outcomes": {
+   "sklearn/linear_model/least_angle.py:1503:11:comparison_swap:copy_X is not None": "killed",
+   "sklearn/linear_model/least_angle.py:1503:11:negate_condition:not (copy_X is None)": "killed",
+   "sklearn/linear_model/least_angle.py:1504:12:statement_deletion:pass": "killed",
+   "sklearn/linear_model/least_angle.py:1507:8:statement_deletion:pass": "killed"
+  },
+  "valid": 4
+ },
+ "score_gold": 0.75,
+ "score_repro": 1.0,
+ "seed": 0
+}
