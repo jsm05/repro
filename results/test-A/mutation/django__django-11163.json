@@ -1,0 +1,36 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 4,
+  "outcomes": {
+   "django/forms/models.py:86:11:boolean_swap:fields is not None or f.name not in fiel": "killed",
+   "django/forms/models.py:86:11:comparison_swap:fields is None": "killed",
+   "django/forms/models.py:86:11:negate_condition:not (fields is not None and f.name not i": "killed",
+   "django/forms/models.py:86:34:comparison_swap:f.name in fields": "killed"
+  },
+  "valid": 4
+ },
+ "instance_id": "django__django-11163",
+ "mutant_ids": [
+  "django/forms/models.py:86:11:boolean_swap:fields is not None or f.name not in fiel",
+  "django/forms/models.py:86:11:comparison_swap:fields is None",
+  "django/forms/models.py:86:11:negate_condition:not (fields is not None and f.name not i",
+  "django/forms/models.py:86:34:comparison_swap:f.name in fields"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "django/forms/models.py:86:11:boolean_swap:fields is not None or f.name not in fiel": "survived",
+   "django/forms/models.py:86:11:comparison_swap:fields is None": "killed",
+   "django/forms/models.py:86:11:negate_condition:not (fields is not None and f.name not i": "killed",
+   "django/forms/models.py:86:34:comparison_swap:f.name in fields": "killed"
+  },
+  "valid": 4
+ },
+ "score_gold": 1.0,
+ "score_repro": 0.75,
+ "seed": 0
+}

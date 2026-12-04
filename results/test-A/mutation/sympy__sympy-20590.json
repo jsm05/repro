@@ -1,0 +1,27 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 1,
+  "outcomes": {
+   "sympy/core/_print_helpers.py:23:4:statement_deletion:pass": "killed"
+  },
+  "valid": 1
+ },
+ "instance_id": "sympy__sympy-20590",
+ "mutant_ids": [
+  "sympy/core/_print_helpers.py:23:4:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 1,
+  "outcomes": {
+   "sympy/core/_print_helpers.py:23:4:statement_deletion:pass": "killed"
+  },
+  "valid": 1
+ },
+ "score_gold": 1.0,
+ "score_repro": 1.0,
+ "seed": 0
+}

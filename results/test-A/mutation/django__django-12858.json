@@ -1,0 +1,42 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 4,
+  "outcomes": {
+   "django/db/models/base.py:1750:23:boolean_swap:fld is None and (fld.get_transform(part)": "survived",
+   "django/db/models/base.py:1750:23:comparison_swap:fld is not None": "killed",
+   "django/db/models/base.py:1750:23:negate_condition:not (fld is None or (\n                  ": "killed",
+   "django/db/models/base.py:1751:24:boolean_swap:fld.get_transform(part) is None or fld.g": "killed",
+   "django/db/models/base.py:1751:24:comparison_swap:fld.get_transform(part) is not None": "survived",
+   "django/db/models/base.py:1751:60:comparison_swap:fld.get_lookup(part) is not None": "killed"
+  },
+  "valid": 6
+ },
+ "instance_id": "django__django-12858",
+ "mutant_ids": [
+  "django/db/models/base.py:1750:23:boolean_swap:fld is None and (fld.get_transform(part)",
+  "django/db/models/base.py:1750:23:comparison_swap:fld is not None",
+  "django/db/models/base.py:1750:23:negate_condition:not (fld is None or (\n                  ",
+  "django/db/models/base.py:1751:24:boolean_swap:fld.get_transform(part) is None or fld.g",
+  "django/db/models/base.py:1751:24:comparison_swap:fld.get_transform(part) is not None",
+  "django/db/models/base.py:1751:60:comparison_swap:fld.get_lookup(part) is not None"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 6,
+  "outcomes": {
+   "django/db/models/base.py:1750:23:boolean_swap:fld is None and (fld.get_transform(part)": "killed",
+   "django/db/models/base.py:1750:23:comparison_swap:fld is not None": "killed",
+   "django/db/models/base.py:1750:23:negate_condition:not (fld is None or (\n                  ": "killed",
+   "django/db/models/base.py:1751:24:boolean_swap:fld.get_transform(part) is None or fld.g": "killed",
+   "django/db/models/base.py:1751:24:comparison_swap:fld.get_transform(part) is not None": "killed",
+   "django/db/models/base.py:1751:60:comparison_swap:fld.get_lookup(part) is not None": "killed"
+  },
+  "valid": 6
+ },
+ "score_gold": 0.6666666666666666,
+ "score_repro": 1.0,
+ "seed": 0
+}
