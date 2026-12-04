@@ -1,0 +1,64 @@
+diff --git a/tests/modeladmin/test_radio_empty_label.py b/tests/modeladmin/test_radio_empty_label.py
+new file mode 100644
+--- /dev/null
++++ b/tests/modeladmin/test_radio_empty_label.py
+@@ -0,0 +1,59 @@
++from datetime import date
++
++from django.contrib.admin.options import HORIZONTAL, ModelAdmin
++from django.contrib.admin.sites import AdminSite
++from django.test import TestCase
++
++from .models import Band, Concert
++
++
++class MockRequest:
++    pass
++
++
++class MockSuperUser:
++    def has_perm(self, perm, obj=None):
++        return True
++
++
++class RadioFieldsEmptyLabelTest(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        cls.band = Band.objects.create(
++            name="The Doors",
++            bio="",
++            sign_date=date(1965, 1, 1),
++        )
++        cls.request = MockRequest()
++        cls.request.user = MockSuperUser()
++
++    def test_custom_empty_label_preserved_for_radio_foreign_key(self):
++        class ConcertAdmin(ModelAdmin):
++            radio_fields = {"opening_band": HORIZONTAL}
++
++            def formfield_for_foreignkey(self, db_field, request, **kwargs):
++                if db_field.name == "opening_band":
++                    kwargs["empty_label"] = "I WANT TO SET MY OWN EMPTY LABEL"
++                return super().formfield_for_foreignkey(db_field, request, **kwargs)
++
++        ma = ConcertAdmin(Concert, AdminSite())
++        form = ma.get_form(self.request)
++        field = form.base_fields["opening_band"]
++        self.assertEqual(field.empty_label, "I WANT TO SET MY OWN EMPTY LABEL")
++        self.assertEqual(
++            list(field.widget.choices),
++            [("", "I WANT TO SET MY OWN EMPTY LABEL"), (self.band.id, "The Doors")],
++        )
++
++    def test_default_empty_label_for_blank_radio_foreign_key(self):
++        class ConcertAdmin(ModelAdmin):
++            radio_fields = {"opening_band": HORIZONTAL}
++
++        ma = ConcertAdmin(Concert, AdminSite())
++        form = ma.get_form(self.request)
++        field = form.base_fields["opening_band"]
++        self.assertEqual(field.empty_label, "None")
++        self.assertEqual(
++            list(field.widget.choices),
++            [("", "None"), (self.band.id, "The Doors")],
++        )

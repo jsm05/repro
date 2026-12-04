@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/modeladmin/test_radio_empty_label.py::RadioFieldsEmptyLabelTest::test_custom_empty_label_preserved_for_radio_foreign_key", "tests/modeladmin/test_radio_empty_label.py::RadioFieldsEmptyLabelTest::test_default_empty_label_for_blank_radio_foreign_key"]}
