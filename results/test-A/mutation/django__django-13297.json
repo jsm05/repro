@@ -1,0 +1,42 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 5,
+  "outcomes": {
+   "django/views/generic/base.py:169:4:statement_deletion:pass": "killed",
+   "django/views/generic/base.py:173:12:statement_deletion:pass": "survived",
+   "django/views/generic/base.py:174:16:arithmetic_swap:'TemplateView passing URL kwargs to the ": "killed",
+   "django/views/generic/base.py:179:12:statement_deletion:pass": "killed",
+   "django/views/generic/base.py:180:8:statement_deletion:pass": "killed",
+   "django/views/generic/base.py:181:4:statement_deletion:pass": "killed"
+  },
+  "valid": 6
+ },
+ "instance_id": "django__django-13297",
+ "mutant_ids": [
+  "django/views/generic/base.py:169:4:statement_deletion:pass",
+  "django/views/generic/base.py:173:12:statement_deletion:pass",
+  "django/views/generic/base.py:174:16:arithmetic_swap:'TemplateView passing URL kwargs to the ",
+  "django/views/generic/base.py:179:12:statement_deletion:pass",
+  "django/views/generic/base.py:180:8:statement_deletion:pass",
+  "django/views/generic/base.py:181:4:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 5,
+  "outcomes": {
+   "django/views/generic/base.py:169:4:statement_deletion:pass": "killed",
+   "django/views/generic/base.py:173:12:statement_deletion:pass": "survived",
+   "django/views/generic/base.py:174:16:arithmetic_swap:'TemplateView passing URL kwargs to the ": "killed",
+   "django/views/generic/base.py:179:12:statement_deletion:pass": "killed",
+   "django/views/generic/base.py:180:8:statement_deletion:pass": "killed",
+   "django/views/generic/base.py:181:4:statement_deletion:pass": "killed"
+  },
+  "valid": 6
+ },
+ "score_gold": 0.8333333333333334,
+ "score_repro": 0.8333333333333334,
+ "seed": 0
+}
