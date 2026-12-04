@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["testing/test_reports.py::TestReportSerializationChainedExceptions::test_chained_exception_with_from_serialization", "testing/test_reports.py::TestReportSerializationChainedExceptions::test_chained_exception_without_from_serialization"]}

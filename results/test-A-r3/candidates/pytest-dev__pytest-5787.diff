@@ -1,0 +1,97 @@
+diff --git a/testing/test_reports.py b/testing/test_reports.py
+--- a/testing/test_reports.py
++++ b/testing/test_reports.py
+@@ -311,3 +311,93 @@
+             _ = pytestconfig.hook.pytest_report_from_serializable(
+                 config=pytestconfig, data=data
+             )
++
++
++class TestReportSerializationChainedExceptions:
++    """Serialization of reports whose longrepr is an ExceptionChainRepr
++    (chained exceptions) must preserve the whole chain, not just the
++    outermost exception (issue: xdist only displayed the last exception).
++    """
++
++    def test_chained_exception_with_from_serialization(self, testdir):
++        from _pytest._code.code import ExceptionChainRepr
++
++        reprec = testdir.inline_runsource(
++            """
++            def test_chained_exception_with_from():
++                try:
++                    try:
++                        raise ValueError(11)
++                    except Exception as e1:
++                        raise ValueError(12) from e1
++                except Exception as e2:
++                    raise ValueError(13) from e2
++            """
++        )
++        reports = reprec.getreports("pytest_runtest_logreport")
++        assert len(reports) == 3
++        rep = reports[1]
++        assert rep.when == "call"
++        assert rep.outcome == "failed"
++        assert isinstance(rep.longrepr, ExceptionChainRepr)
++        assert len(rep.longrepr.chain) == 3
++
++        d = rep._to_json()
++        a = TestReport._from_json(d)
++
++        assert isinstance(a.longrepr, ExceptionChainRepr)
++        assert len(a.longrepr.chain) == 3
++        # the whole chain must be rendered, not just the last exception
++        import io
++
++        from py.io import TerminalWriter
++
++        stream = io.StringIO()
++        tw = TerminalWriter(file=stream)
++        a.longrepr.toterminal(tw)
++        out = stream.getvalue()
++        assert "ValueError: 11" in out
++        assert "ValueError: 12" in out
++        assert "ValueError: 13" in out
++        assert "direct cause" in out
++
++    def test_chained_exception_without_from_serialization(self, testdir):
++        from _pytest._code.code import ExceptionChainRepr
++
++        reprec = testdir.inline_runsource(
++            """
++            def test_chained_exception_without_from():
++                try:
++                    try:
++                        raise ValueError(21)
++                    except Exception:
++                        raise ValueError(22)
++                except Exception:
++                    raise ValueError(23)
++            """
++        )
++        reports = reprec.getreports("pytest_runtest_logreport")
++        assert len(reports) == 3
++        rep = reports[1]
++        assert rep.when == "call"
++        assert rep.outcome == "failed"
++        assert isinstance(rep.longrepr, ExceptionChainRepr)
++        assert len(rep.longrepr.chain) == 3
++
++        d = rep._to_json()
++        a = TestReport._from_json(d)
++
++        assert isinstance(a.longrepr, ExceptionChainRepr)
++        assert len(a.longrepr.chain) == 3
++        import io
++
++        from py.io import TerminalWriter
++
++        stream = io.StringIO()
++        tw = TerminalWriter(file=stream)
++        a.longrepr.toterminal(tw)
++        out = stream.getvalue()
++        assert "ValueError: 21" in out
++        assert "ValueError: 22" in out
++        assert "ValueError: 23" in out
++        assert "During handling of the above exception" in out
