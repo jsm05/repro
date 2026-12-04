@@ -1,0 +1,52 @@
+diff --git a/tests/bulk_create/tests.py b/tests/bulk_create/tests.py
+--- a/tests/bulk_create/tests.py
++++ b/tests/bulk_create/tests.py
+@@ -772,3 +772,48 @@
+     @skipIfDBFeature("supports_update_conflicts_with_target")
+     def test_update_conflicts_no_unique_fields(self):
+         self._test_update_conflicts([])
++
++
++from django.db import models as db_models
++from django.test.utils import CaptureQueriesContext
++
++
++class DbColumnUpsert(db_models.Model):
++    blacklistid = db_models.IntegerField(primary_key=True, db_column="BlacklistID")
++    sectorid = db_models.IntegerField(null=True, db_column="SectorID")
++    name = db_models.CharField(max_length=15, null=True, db_column="Name")
++
++    class Meta:
++        app_label = "bulk_create"
++
++
++class BulkCreateDbColumnTests(TestCase):
++    @skipUnlessDBFeature(
++        "supports_update_conflicts", "supports_update_conflicts_with_target"
++    )
++    def test_update_conflicts_uses_db_column_names(self):
++        DbColumnUpsert.objects.bulk_create(
++            [DbColumnUpsert(blacklistid=1, sectorid=1, name="a")]
++        )
++        with CaptureQueriesContext(connection) as ctx:
++            DbColumnUpsert.objects.bulk_create(
++                [DbColumnUpsert(blacklistid=1, sectorid=2, name="b")],
++                update_conflicts=True,
++                update_fields=["sectorid", "name"],
++                unique_fields=["blacklistid"],
++            )
++        upsert_queries = [
++            q["sql"] for q in ctx.captured_queries if "ON CONFLICT" in q["sql"]
++        ]
++        self.assertEqual(len(upsert_queries), 1)
++        sql = upsert_queries[0]
++        # The ON CONFLICT target and the DO UPDATE SET clause must reference
++        # the database column names, not the field names.
++        self.assertIn('ON CONFLICT("BlacklistID")', sql)
++        self.assertIn('"SectorID" = EXCLUDED."SectorID"', sql)
++        self.assertIn('"Name" = EXCLUDED."Name"', sql)
++        self.assertNotIn('"blacklistid"', sql)
++        self.assertNotIn('"sectorid"', sql)
++        obj = DbColumnUpsert.objects.get(pk=1)
++        self.assertEqual(obj.sectorid, 2)
++        self.assertEqual(obj.name, "b")
