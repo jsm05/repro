@@ -1,0 +1,68 @@
+diff --git a/lib/matplotlib/tests/test_dates_usetex_spacing.py b/lib/matplotlib/tests/test_dates_usetex_spacing.py
+new file mode 100644
+--- /dev/null
++++ b/lib/matplotlib/tests/test_dates_usetex_spacing.py
+@@ -0,0 +1,63 @@
++"""Tests for TeX wrapping of datetime tick labels when usetex=True.
++
++In TeX math mode an unprotected ``:`` is typeset as a relation and gets
++extra space around it, which makes datetime labels such as ``00:00`` look
++badly spaced (gh-21429).  Braces around the colon (like the existing
++``{-}`` for dashes) keep it as ordinary punctuation.
++"""
++import datetime
++
++import matplotlib.dates as mdates
++from matplotlib.dates import _wrap_in_tex
++
++
++def test_wrap_in_tex_braces_colon():
++    assert _wrap_in_tex('00:00') == r'$\mathdefault{00{:}00}$'
++
++
++def test_wrap_in_tex_braces_colon_and_dash():
++    assert (_wrap_in_tex('2020-01-01 00:00')
++            == r'$\mathdefault{2020{-}01{-}01 00{:}00}$')
++
++
++def test_wrap_in_tex_letters_still_split():
++    # The pre-existing behaviour of splitting out alphabetic runs must be
++    # preserved.
++    assert _wrap_in_tex('Jan 05') == r'Jan$\mathdefault{ 05}$'
++
++
++def test_date_formatter_usetex_time_label():
++    formatter = mdates.DateFormatter('%H:%M', usetex=True)
++    x = mdates.date2num(datetime.datetime(2020, 1, 1, 0, 0))
++    assert formatter(x) == r'$\mathdefault{00{:}00}$'
++
++
++def test_concise_date_formatter_usetex_hour_ticks():
++    d1 = datetime.datetime(1997, 1, 1)
++    d2 = d1 + datetime.timedelta(hours=40)
++
++    locator = mdates.AutoDateLocator(interval_multiples=True)
++    locator.create_dummy_axis()
++    locator.axis.set_view_interval(mdates.date2num(d1), mdates.date2num(d2))
++
++    formatter = mdates.ConciseDateFormatter(locator, usetex=True)
++    labels = formatter.format_ticks(locator())
++    assert r'$\mathdefault{04{:}00}$' in labels
++    assert r'$\mathdefault{08{:}00}$' in labels
++    # No label may contain an unprotected colon inside math mode.
++    for label in labels:
++        if label.startswith('$'):
++            assert '{:}' in label or ':' not in label
++
++
++def test_auto_date_formatter_usetex_minute_label():
++    d1 = datetime.datetime(1990, 1, 1)
++    d2 = d1 + datetime.timedelta(hours=20)
++
++    locator = mdates.AutoDateLocator(interval_multiples=False)
++    locator.create_dummy_axis()
++    locator.axis.set_view_interval(mdates.date2num(d1), mdates.date2num(d2))
++
++    formatter = mdates.AutoDateFormatter(locator, usetex=True)
++    labels = [formatter(loc) for loc in locator()]
++    assert r'$\mathdefault{00{:}00{:}00}$' in labels
