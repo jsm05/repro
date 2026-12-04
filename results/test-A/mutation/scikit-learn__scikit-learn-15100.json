@@ -1,0 +1,36 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "sklearn/feature_extraction/text.py:135:8:statement_deletion:pass": "killed",
+   "sklearn/feature_extraction/text.py:136:8:statement_deletion:pass": "survived",
+   "sklearn/feature_extraction/text.py:138:8:statement_deletion:pass": "killed",
+   "sklearn/feature_extraction/text.py:139:8:statement_deletion:pass": "killed"
+  },
+  "valid": 4
+ },
+ "instance_id": "scikit-learn__scikit-learn-15100",
+ "mutant_ids": [
+  "sklearn/feature_extraction/text.py:135:8:statement_deletion:pass",
+  "sklearn/feature_extraction/text.py:136:8:statement_deletion:pass",
+  "sklearn/feature_extraction/text.py:138:8:statement_deletion:pass",
+  "sklearn/feature_extraction/text.py:139:8:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "sklearn/feature_extraction/text.py:135:8:statement_deletion:pass": "killed",
+   "sklearn/feature_extraction/text.py:136:8:statement_deletion:pass": "survived",
+   "sklearn/feature_extraction/text.py:138:8:statement_deletion:pass": "killed",
+   "sklearn/feature_extraction/text.py:139:8:statement_deletion:pass": "killed"
+  },
+  "valid": 4
+ },
+ "score_gold": 0.75,
+ "score_repro": 0.75,
+ "seed": 0
+}
