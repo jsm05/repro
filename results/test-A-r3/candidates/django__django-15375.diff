@@ -1,0 +1,24 @@
+diff --git a/tests/aggregation/tests.py b/tests/aggregation/tests.py
+--- a/tests/aggregation/tests.py
++++ b/tests/aggregation/tests.py
+@@ -1643,3 +1643,20 @@
+             exists=Exists(Author.objects.extra(where=['1=0'])),
+         )
+         self.assertEqual(len(qs), 6)
++
++
++    def test_aggregation_default_after_annotate(self):
++        # aggregate() with a default after annotate() must not crash with a
++        # malformed subquery (e.g. "SELECT FROM (...) subquery").
++        Author.objects.create(name='a1', age=30)
++        result = Author.objects.annotate(idx=F('id')).aggregate(
++            total=Sum('age', default=0),
++        )
++        self.assertEqual(result['total'], 30)
++
++    def test_aggregation_default_after_annotate_empty(self):
++        # The default must be applied when the annotated queryset is empty.
++        result = Author.objects.filter(age__gt=100).annotate(
++            idx=F('id'),
++        ).aggregate(total=Sum('age', default=0))
++        self.assertEqual(result['total'], 0)
