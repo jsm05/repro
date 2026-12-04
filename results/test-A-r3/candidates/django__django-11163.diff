@@ -1,0 +1,15 @@
+diff --git a/tests/model_forms/tests.py b/tests/model_forms/tests.py
+--- a/tests/model_forms/tests.py
++++ b/tests/model_forms/tests.py
+@@ -2912,3 +2912,11 @@
+         # If data were a QuerySet, it would be reevaluated here and give "red"
+         # instead of the original value.
+         self.assertEqual(data, [blue])
++
++
++    def test_empty_fields_list(self):
++        """model_to_dict() with fields=[] returns an empty dict."""
++        blue = Colour.objects.create(name='blue')
++        item = ColourfulItem.objects.create()
++        item.colours.set([blue])
++        self.assertEqual(model_to_dict(item, fields=[]), {})
