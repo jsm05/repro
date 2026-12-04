@@ -1,0 +1,68 @@
+{
+ "gold": {
+  "buggy": {
+   "sympy/parsing/tests/test_sympy_parser.py::test_issue_24288": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "sympy/parsing/tests/test_sympy_parser.py::test_issue_24288": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "sympy__sympy-24661",
+ "repro": {
+  "buggy": {
+   "sympy/parsing/tests/test_sympy_parser.py::test_relational_evaluate_false": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "sympy/parsing/tests/test_sympy_parser.py::test_relational_evaluate_false": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}
