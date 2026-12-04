@@ -1,0 +1,21 @@
+diff --git a/sympy/matrices/expressions/tests/test_indexing.py b/sympy/matrices/expressions/tests/test_indexing.py
+--- a/sympy/matrices/expressions/tests/test_indexing.py
++++ b/sympy/matrices/expressions/tests/test_indexing.py
+@@ -79,3 +79,17 @@
+ def test_errors():
+     raises(IndexError, lambda: Identity(2)[1, 2, 3, 4, 5])
+     raises(IndexError, lambda: Identity(2)[[1, 2, 3, 4, 5]])
++
++
++def test_Identity_symbolic_entry_sum():
++    # The sum of all elements of an n x n identity matrix must be n,
++    # not 0 (see the issue where Sum(Sum(I[i, j], ...), ...) gave 0).
++    n = symbols('n', integer=True, positive=True)
++    i, j = symbols('i j', integer=True)
++    I = Identity(n)
++    assert I[i, i] == 1
++    assert Sum(I[i, i], (i, 0, n - 1)).doit() == n
++    total = Sum(Sum(I[i, j], (i, 0, n - 1)), (j, 0, n - 1)).doit()
++    assert total == n, 'sum of all elements of Identity(n) should be n, got %s' % total
++    total_flat = Sum(I[i, j], (i, 0, n - 1), (j, 0, n - 1)).doit()
++    assert total_flat == n, 'flat sum of all elements of Identity(n) should be n, got %s' % total_flat
