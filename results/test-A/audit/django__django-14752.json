@@ -1,0 +1,68 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/admin_views/test_autocomplete_view.py::AutocompleteJsonViewTests::test_serialize_result": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/admin_views/test_autocomplete_view.py::AutocompleteJsonViewTests::test_serialize_result": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-14752",
+ "repro": {
+  "buggy": {
+   "tests/admin_views/test_autocomplete_view.py::AutocompleteJsonViewSerializeResultTests::test_serialize_result_extension_point": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/admin_views/test_autocomplete_view.py::AutocompleteJsonViewSerializeResultTests::test_serialize_result_extension_point": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}

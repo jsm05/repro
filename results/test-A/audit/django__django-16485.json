@@ -1,0 +1,68 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/template_tests/filter_tests/test_floatformat.py::FunctionTests::test_zero_values": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/template_tests/filter_tests/test_floatformat.py::FunctionTests::test_zero_values": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-16485",
+ "repro": {
+  "buggy": {
+   "tests/template_tests/filter_tests/test_floatformat.py::ZeroDecimalStringTests::test_zero_with_trailing_zeros_and_zero_precision": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/template_tests/filter_tests/test_floatformat.py::ZeroDecimalStringTests::test_zero_with_trailing_zeros_and_zero_precision": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}
