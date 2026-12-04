@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/expressions/test_exists_empty_queryset.py::ExistsEmptyQuerysetTests::test_negated_exists_with_empty_queryset_in_filter", "tests/expressions/test_exists_empty_queryset.py::ExistsEmptyQuerysetTests::test_exists_with_empty_queryset_in_filter"]}
