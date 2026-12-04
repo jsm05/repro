@@ -1,0 +1,30 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 2,
+  "outcomes": {
+   "sympy/codegen/ast.py:910:8:statement_deletion:pass": "killed",
+   "sympy/codegen/ast.py:915:8:statement_deletion:pass": "killed"
+  },
+  "valid": 2
+ },
+ "instance_id": "sympy__sympy-22456",
+ "mutant_ids": [
+  "sympy/codegen/ast.py:910:8:statement_deletion:pass",
+  "sympy/codegen/ast.py:915:8:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 1,
+  "outcomes": {
+   "sympy/codegen/ast.py:910:8:statement_deletion:pass": "survived",
+   "sympy/codegen/ast.py:915:8:statement_deletion:pass": "killed"
+  },
+  "valid": 2
+ },
+ "score_gold": 1.0,
+ "score_repro": 0.5,
+ "seed": 0
+}
