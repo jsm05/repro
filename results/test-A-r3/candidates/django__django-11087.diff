@@ -1,0 +1,41 @@
+diff --git a/tests/delete/test_delete_only_fields.py b/tests/delete/test_delete_only_fields.py
+new file mode 100644
+--- /dev/null
++++ b/tests/delete/test_delete_only_fields.py
+@@ -0,0 +1,36 @@
++from django.db import connection
++from django.test import TestCase
++from django.test.utils import CaptureQueriesContext
++
++from delete.models import A, create_a
++
++
++class DeleteOnlyRequiredFieldsTests(TestCase):
++    """
++    The deletion collector should only fetch the fields it actually needs
++    (the primary key and the foreign key used for the relation) when
++    collecting related objects to cascade-delete, not every column of the
++    related model.
++    """
++
++    def test_related_objects_select_only_required_fields(self):
++        a = create_a('only-fields')
++        r = a.auto
++        table = connection.ops.quote_name(A._meta.db_table)
++        name_column = '%s.%s' % (table, connection.ops.quote_name('name'))
++        pk_column = '%s.%s' % (
++            table, connection.ops.quote_name(A._meta.pk.column))
++        with CaptureQueriesContext(connection) as ctx:
++            r.delete()
++        selects = [
++            q['sql'] for q in ctx.captured_queries
++            if q['sql'].lstrip().upper().startswith('SELECT')
++            and 'FROM %s' % table in q['sql']
++        ]
++        # The collector must have queried the related model.
++        self.assertTrue(selects)
++        for sql in selects:
++            # The unneeded field must not be fetched...
++            self.assertNotIn(name_column, sql)
++            # ...while the pk (needed to delete) still is.
++            self.assertIn(pk_column, sql)
