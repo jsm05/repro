@@ -1,0 +1,48 @@
+diff --git a/tests/expressions/tests.py b/tests/expressions/tests.py
+--- a/tests/expressions/tests.py
++++ b/tests/expressions/tests.py
+@@ -2091,3 +2091,44 @@
+             hash(OrderBy(F('field'), nulls_last=True)),
+             hash(OrderBy(F('field'), nulls_last=False)),
+         )
++
++
++class ExistsEmptySubqueryTests(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        cls.experiment = Experiment.objects.create(
++            name='test',
++            assigned=datetime.date(2010, 6, 25),
++            completed=datetime.date(2010, 6, 27),
++            estimated_time=datetime.timedelta(2),
++            start=datetime.datetime(2010, 6, 25, 12, 15, 30, 747000),
++            end=datetime.datetime(2010, 6, 27, 12, 15, 30, 747000),
++        )
++
++    def test_negated_exists_with_empty_subquery_keeps_other_filters(self):
++        """
++        A negated Exists() over an empty queryset must not remove the rest
++        of the WHERE clause (e.g. name='test').
++        """
++        qs = Experiment.objects.filter(
++            ~Exists(Experiment.objects.none()), name='test',
++        )
++        self.assertSequenceEqual(qs, [self.experiment])
++        with CaptureQueriesContext(connection) as context:
++            list(qs)
++        self.assertEqual(len(context.captured_queries), 1)
++        sql = context.captured_queries[0]['sql']
++        self.assertIn('WHERE', sql)
++        self.assertIn('name', sql)
++
++    def test_exists_with_empty_subquery_keeps_other_filters(self):
++        qs = Experiment.objects.filter(
++            Exists(Experiment.objects.none()), name='test',
++        )
++        self.assertSequenceEqual(qs, [])
++        with CaptureQueriesContext(connection) as context:
++            list(qs)
++        self.assertEqual(len(context.captured_queries), 1)
++        sql = context.captured_queries[0]['sql']
++        self.assertIn('WHERE', sql)
++        self.assertIn('name', sql)
