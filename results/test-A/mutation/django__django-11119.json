@@ -1,0 +1,42 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 4,
+  "outcomes": {
+   "django/template/engine.py:154:11:negate_condition:not (isinstance(template_name, (list, tu": "killed",
+   "django/template/engine.py:155:12:statement_deletion:pass": "survived",
+   "django/template/engine.py:157:12:statement_deletion:pass": "killed",
+   "django/template/engine.py:160:11:negate_condition:not (isinstance(context, Context))": "killed",
+   "django/template/engine.py:161:12:statement_deletion:pass": "survived",
+   "django/template/engine.py:163:12:statement_deletion:pass": "killed"
+  },
+  "valid": 6
+ },
+ "instance_id": "django__django-11119",
+ "mutant_ids": [
+  "django/template/engine.py:154:11:negate_condition:not (isinstance(template_name, (list, tu",
+  "django/template/engine.py:155:12:statement_deletion:pass",
+  "django/template/engine.py:157:12:statement_deletion:pass",
+  "django/template/engine.py:160:11:negate_condition:not (isinstance(context, Context))",
+  "django/template/engine.py:161:12:statement_deletion:pass",
+  "django/template/engine.py:163:12:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 4,
+  "outcomes": {
+   "django/template/engine.py:154:11:negate_condition:not (isinstance(template_name, (list, tu": "killed",
+   "django/template/engine.py:155:12:statement_deletion:pass": "survived",
+   "django/template/engine.py:157:12:statement_deletion:pass": "killed",
+   "django/template/engine.py:160:11:negate_condition:not (isinstance(context, Context))": "killed",
+   "django/template/engine.py:161:12:statement_deletion:pass": "survived",
+   "django/template/engine.py:163:12:statement_deletion:pass": "killed"
+  },
+  "valid": 6
+ },
+ "score_gold": 0.6666666666666666,
+ "score_repro": 0.6666666666666666,
+ "seed": 0
+}
