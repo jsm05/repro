@@ -1,0 +1,29 @@
+diff --git a/astropy/modeling/tests/test_separable.py b/astropy/modeling/tests/test_separable.py
+--- a/astropy/modeling/tests/test_separable.py
++++ b/astropy/modeling/tests/test_separable.py
+@@ -148,3 +148,25 @@
+ 
+     assert not model_c().separable
+     assert np.all(separability_matrix(model_c()) == [True, True])
++
++
++def test_separability_matrix_nested_compound():
++    # Regression test: separability of a nested CompoundModel used as the
++    # right operand of "&" should match the equivalent flat compound model.
++    cm = models.Linear1D(10) & models.Linear1D(5)
++
++    expected = np.array([[True, True, False, False],
++                         [True, True, False, False],
++                         [False, False, True, False],
++                         [False, False, False, True]])
++
++    flat = models.Pix2Sky_TAN() & models.Linear1D(10) & models.Linear1D(5)
++    assert_allclose(separability_matrix(flat), expected)
++
++    nested = models.Pix2Sky_TAN() & cm
++    assert nested.n_inputs == 4
++    assert nested.n_outputs == 4
++    assert_allclose(separability_matrix(nested), expected)
++
++    # Also check is_separable agrees for the nested model
++    assert np.all(is_separable(nested) == [False, False, True, True])
