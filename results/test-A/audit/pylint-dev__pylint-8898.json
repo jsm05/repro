@@ -1,0 +1,116 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/config/test_config.py::test_csv_regex_error": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/config/test_config.py::test_csv_regex_error": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "pylint-dev__pylint-8898",
+ "repro": {
+  "buggy": {
+   "tests/config/test_argument.py::test_bad_names_rgxs_with_comma_in_regex": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/config/test_argument.py::test_regexp_csv_mixed_regexes_with_commas": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/config/test_argument.py::test_regexp_csv_single_regex_containing_comma": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/config/test_argument.py::test_bad_names_rgxs_with_comma_in_regex": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/config/test_argument.py::test_regexp_csv_mixed_regexes_with_commas": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/config/test_argument.py::test_regexp_csv_single_regex_containing_comma": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}
