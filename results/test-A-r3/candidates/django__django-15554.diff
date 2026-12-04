@@ -1,0 +1,50 @@
+diff --git a/tests/filtered_relation/test_multiple_same_relation.py b/tests/filtered_relation/test_multiple_same_relation.py
+new file mode 100644
+--- /dev/null
++++ b/tests/filtered_relation/test_multiple_same_relation.py
+@@ -0,0 +1,45 @@
++from django.db.models import F, FilteredRelation, Q
++from django.test import TestCase
++
++from .models import Author, Book, Editor
++
++
++class MultipleFilteredRelationSameRelationTests(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        cls.author1 = Author.objects.create(name="Alice")
++        cls.author2 = Author.objects.create(name="Jane")
++        editor = Editor.objects.create(name="a")
++        Book.objects.create(
++            title="Poem by Alice", editor=editor, author=cls.author1
++        )
++        Book.objects.create(
++            title="The book by Jane A", editor=editor, author=cls.author2
++        )
++
++    def test_multiple_filtered_relations_same_relation(self):
++        # Two FilteredRelations on the same relation with different
++        # conditions must each generate their own join.
++        qs = Author.objects.alias(
++            book_alice=FilteredRelation(
++                "book", condition=Q(book__title__iexact="poem by alice")
++            ),
++            book_jane=FilteredRelation(
++                "book", condition=Q(book__title__iexact="the book by jane a")
++            ),
++        ).annotate(
++            title_alice=F("book_alice__title"),
++            title_jane=F("book_jane__title"),
++        )
++        sql = str(qs.query)
++        self.assertIn("book_alice", sql)
++        self.assertIn("book_jane", sql)
++        self.assertEqual(
++            sorted(
++                (a.name, a.title_alice, a.title_jane) for a in qs.order_by("name")
++            ),
++            [
++                ("Alice", "Poem by Alice", None),
++                ("Jane", None, "The book by Jane A"),
++            ],
++        )
