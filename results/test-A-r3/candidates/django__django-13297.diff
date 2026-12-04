@@ -1,0 +1,36 @@
+diff --git a/tests/generic_views/test_template_kwargs.py b/tests/generic_views/test_template_kwargs.py
+new file mode 100644
+--- /dev/null
++++ b/tests/generic_views/test_template_kwargs.py
+@@ -0,0 +1,31 @@
++from django.test import TestCase, ignore_warnings, override_settings
++from django.urls import path
++from django.utils.deprecation import RemovedInDjango40Warning
++from django.views.generic import TemplateView
++
++from .models import Author
++
++
++class SlugFilteringTemplateView(TemplateView):
++    template_name = 'generic_views/about.html'
++
++    def get_context_data(self, **kwargs):
++        # URL kwargs must be usable directly, e.g. in a queryset filter,
++        # without an explicit str() conversion.
++        slug = kwargs.get('slug', '')
++        return {'author': Author.objects.filter(slug=slug).first()}
++
++
++urlpatterns = [
++    path('offer/<slug:slug>/', SlugFilteringTemplateView.as_view()),
++]
++
++
++@override_settings(ROOT_URLCONF='generic_views.test_template_kwargs')
++class TemplateViewURLKwargsTest(TestCase):
++    @ignore_warnings(category=RemovedInDjango40Warning)
++    def test_url_kwarg_usable_in_queryset_filter(self):
++        Author.objects.create(name='an author', slug='foo')
++        response = self.client.get('/offer/foo/')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.context['author'].slug, 'foo')
