@@ -1,0 +1,27 @@
+diff --git a/sympy/physics/quantum/tests/test_tensorproduct.py b/sympy/physics/quantum/tests/test_tensorproduct.py
+--- a/sympy/physics/quantum/tests/test_tensorproduct.py
++++ b/sympy/physics/quantum/tests/test_tensorproduct.py
+@@ -105,3 +105,23 @@
+                         1.0*A*Dagger(C)*Tr(B*Dagger(D)) +
+                         1.0*C*Dagger(A)*Tr(D*Dagger(B)) +
+                         1.0*C*Dagger(C)*Tr(D*Dagger(D)))
++
++
++def test_tensor_product_simp_pow():
++    # powers of TensorProducts should be evaluated, see issue about
++    # tp(1,1)*tp(1,1) not simplifying to tp(1,1)
++    from sympy import Symbol
++    from sympy.physics.paulialgebra import Pauli
++    a = Symbol('a', commutative=False)
++
++    t1 = TP(1, 1)*TP(1, 1)
++    assert t1 == TP(1, 1)**2, 't1 is not a Pow of TensorProduct'
++    assert tensor_product_simp(t1) == TP(1, 1), 'tensor_product_simp did not evaluate t1'
++    assert t1.expand(tensorproduct=True) == TP(1, 1), 'expand did not evaluate t1'
++    assert tensor_product_simp(TP(1, 1)*TP(1, a)).subs(a, 1) == TP(1, 1), 'reference case t1 failed'
++
++    t2 = TP(1, Pauli(3))*TP(1, Pauli(3))
++    assert t2 == TP(1, Pauli(3))**2, 't2 is not a Pow of TensorProduct'
++    assert tensor_product_simp(t2) == TP(1, 1), 'tensor_product_simp did not evaluate t2'
++    assert t2.expand(tensorproduct=True) == TP(1, 1), 'expand did not evaluate t2'
++    assert tensor_product_simp(TP(1, Pauli(3))*TP(1, a)).subs(a, Pauli(3)) == TP(1, 1), 'reference case t2 failed'
