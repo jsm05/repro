@@ -1,0 +1,19 @@
+diff --git a/sklearn/feature_extraction/tests/test_text.py b/sklearn/feature_extraction/tests/test_text.py
+--- a/sklearn/feature_extraction/tests/test_text.py
++++ b/sklearn/feature_extraction/tests/test_text.py
+@@ -1343,3 +1343,15 @@
+            )
+     with pytest.warns(UserWarning, match=msg):
+         vect.fit(train_data)
++
++
++def test_strip_accents_unicode_already_nfkd():
++    # check that strings already in NFKD form (base character followed by
++    # combining marks) still get their accents stripped
++    s1 = chr(241)  # LATIN SMALL LETTER N WITH TILDE (single code point)
++    s2 = chr(110) + chr(771)  # 'n' + COMBINING TILDE (already NFKD)
++
++    # both forms are visually identical and should normalize identically
++    assert strip_accents_unicode(s1) == 'n'
++    assert strip_accents_unicode(s2) == 'n'
++    assert strip_accents_unicode(s1) == strip_accents_unicode(s2)
