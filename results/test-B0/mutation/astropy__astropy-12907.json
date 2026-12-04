@@ -1,0 +1,36 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "astropy/modeling/separable.py:241:7:negate_condition:not (isinstance(right, Model))": "killed",
+   "astropy/modeling/separable.py:245:28:constant_change:1": "survived",
+   "astropy/modeling/separable.py:245:46:constant_change:2": "killed",
+   "astropy/modeling/separable.py:245:8:statement_deletion:pass": "killed"
+  },
+  "valid": 4
+ },
+ "instance_id": "astropy__astropy-12907",
+ "mutant_ids": [
+  "astropy/modeling/separable.py:241:7:negate_condition:not (isinstance(right, Model))",
+  "astropy/modeling/separable.py:245:28:constant_change:1",
+  "astropy/modeling/separable.py:245:46:constant_change:2",
+  "astropy/modeling/separable.py:245:8:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "astropy/modeling/separable.py:241:7:negate_condition:not (isinstance(right, Model))": "killed",
+   "astropy/modeling/separable.py:245:28:constant_change:1": "survived",
+   "astropy/modeling/separable.py:245:46:constant_change:2": "killed",
+   "astropy/modeling/separable.py:245:8:statement_deletion:pass": "killed"
+  },
+  "valid": 4
+ },
+ "score_gold": 0.75,
+ "score_repro": 0.75,
+ "seed": 0
+}
