@@ -1,0 +1,116 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/expressions/tests.py::ExistsTests::test_negated_empty_exists": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/expressions/tests.py::ExistsTests::test_negated_empty_exists": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-15382",
+ "repro": {
+  "buggy": {
+   "tests/expressions/test_exists_empty.py::ExistsEmptyQuerysetTests::test_exists_empty_queryset_with_other_filters": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/expressions/test_exists_empty.py::ExistsEmptyQuerysetTests::test_negated_exists_empty_queryset_alone": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/expressions/test_exists_empty.py::ExistsEmptyQuerysetTests::test_negated_exists_empty_queryset_keeps_other_filters": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/expressions/test_exists_empty.py::ExistsEmptyQuerysetTests::test_exists_empty_queryset_with_other_filters": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/expressions/test_exists_empty.py::ExistsEmptyQuerysetTests::test_negated_exists_empty_queryset_alone": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/expressions/test_exists_empty.py::ExistsEmptyQuerysetTests::test_negated_exists_empty_queryset_keeps_other_filters": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}
