@@ -1,0 +1,30 @@
+diff --git a/tests/admin_views/test_autocomplete_view.py b/tests/admin_views/test_autocomplete_view.py
+--- a/tests/admin_views/test_autocomplete_view.py
++++ b/tests/admin_views/test_autocomplete_view.py
+@@ -424,3 +424,26 @@
+         rows = self.selenium.find_elements_by_css_selector('.dynamic-authorship_set')
+         self.assertEqual(len(rows), 4)
+         assertNoResults(rows[-1])
++
++
++class CustomSerializeResultAutocompleteJsonView(AutocompleteJsonView):
++    def serialize_result(self, obj, to_field_name):
++        return super().serialize_result(obj, to_field_name) | {'text_upper': str(obj).upper()}
++
++
++class AutocompleteJsonViewSerializeResultTests(AutocompleteJsonViewTests):
++    def test_serialize_result_extension_point(self):
++        q = Question.objects.create(question='Is this a question?')
++        request = self.factory.get(self.url, {'term': 'is', **self.opts})
++        request.user = self.superuser
++        response = CustomSerializeResultAutocompleteJsonView.as_view(**self.as_view_args)(request)
++        self.assertEqual(response.status_code, 200)
++        data = json.loads(response.content.decode('utf-8'))
++        self.assertEqual(data, {
++            'results': [{
++                'id': str(q.pk),
++                'text': q.question,
++                'text_upper': q.question.upper(),
++            }],
++            'pagination': {'more': False},
++        })
