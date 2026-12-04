@@ -1,0 +1,92 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/template_tests/test_engine.py::RenderToStringTest::test_autoescape_off": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/template_tests/test_engine.py::RenderToStringTest::test_autoescape_off": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-11119",
+ "repro": {
+  "buggy": {
+   "tests/template_tests/test_engine.py::RenderToStringAutoescapeTest::test_autoescape_false": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/template_tests/test_engine.py::RenderToStringAutoescapeTest::test_autoescape_true": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "fixed": {
+   "tests/template_tests/test_engine.py::RenderToStringAutoescapeTest::test_autoescape_false": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/template_tests/test_engine.py::RenderToStringAutoescapeTest::test_autoescape_true": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}
