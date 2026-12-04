@@ -1,0 +1,57 @@
+diff --git a/tests/schema/tests.py b/tests/schema/tests.py
+--- a/tests/schema/tests.py
++++ b/tests/schema/tests.py
+@@ -4736,3 +4736,53 @@
+             if connection.vendor == "postgresql":
+                 with connection.cursor() as cursor:
+                     cursor.execute("DROP COLLATION IF EXISTS case_insensitive")
++
++
++    @isolate_apps("schema")
++    @skipUnlessDBFeature("allows_multiple_constraints_on_same_fields")
++    def test_remove_unique_together_on_field_with_own_unique_constraint(self):
++        """
++        Removing a unique_together constraint on a single field that also has
++        its own unique=True constraint must not fail even though more than one
++        unique constraint exists on the column.
++        """
++        class Foo(Model):
++            field = IntegerField(unique=True)
++
++            class Meta:
++                app_label = "schema"
++                unique_together = (("field",),)
++
++        self.isolated_local_models = [Foo]
++        with connection.schema_editor() as editor:
++            editor.create_model(Foo)
++        # Both the field's unique constraint and the unique_together
++        # constraint exist on the column.
++        constraints = self.get_constraints(Foo._meta.db_table)
++        unique_constraints = [
++            name
++            for name, details in constraints.items()
++            if details["columns"] == ["field"] and details["unique"]
++        ]
++        self.assertEqual(len(unique_constraints), 2)
++        # Dropping the unique_together constraint must succeed and leave the
++        # field's own unique constraint in place.
++        with connection.schema_editor() as editor:
++            editor.alter_unique_together(Foo, (("field",),), [])
++        constraints = self.get_constraints(Foo._meta.db_table)
++        unique_constraints = [
++            name
++            for name, details in constraints.items()
++            if details["columns"] == ["field"] and details["unique"]
++        ]
++        self.assertEqual(len(unique_constraints), 1)
++        # Re-adding the unique_together constraint must also work.
++        with connection.schema_editor() as editor:
++            editor.alter_unique_together(Foo, [], (("field",),))
++        constraints = self.get_constraints(Foo._meta.db_table)
++        unique_constraints = [
++            name
++            for name, details in constraints.items()
++            if details["columns"] == ["field"] and details["unique"]
++        ]
++        self.assertEqual(len(unique_constraints), 2)
