@@ -2,7 +2,7 @@
 
 **Bug report in, failing test out.** Repro reads a GitHub issue and a repo, and writes a test that fails on the buggy code and passes once the real fix lands. It runs entirely on free model tiers and free CI, at $0.
 
-> **Status:** the final benchmark run is done (M9) and the numbers below come from it. The product layer is done too (M10): `repro run` works on repos outside the benchmark, and there's a recorded demo.
+> **Status:** the final benchmark run is done (M9) and the numbers below come from it. The product layer is done too: `repro run` works on repos outside the benchmark, there's a recorded demo (M10), and a GitHub Action comments failing tests on bug issues (M11).
 > `repro report --readme README.md` generates every number in the blocks below from the result rows. None of them is typed by hand.
 
 ## Results
@@ -169,7 +169,7 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
 ```
 
-A run starts only when the `bug` label is applied by someone with triage rights, or by an owner, member or collaborator on their own issue. Issue text reaches the model, and the agent's commands run on the runner, so untrusted authors can't trigger it. Only public code belongs on free model routes. A full example repo: [examples/action-toy](examples/action-toy/).
+A run starts only when the `bug` label is applied by someone with triage rights, or by an owner, member or collaborator on their own issue. Issue text reaches the model, and the agent's commands run on the runner, so untrusted authors can't trigger it. Only public code belongs on free model routes. A full example: [examples/action-toy](examples/action-toy/), running live at [jsm05/repro-action-demo](https://github.com/jsm05/repro-action-demo): issue #1 got a comment with a failing test, and issue #2 (not actually a bug) got none.
 
 ## Who it is for and why
 
@@ -206,7 +206,7 @@ A chat prompt can write a test. It can't tell you whether that test fails for th
 - [x] M6 to M7: Docker, real benchmark instances, dev pilot, freeze
 - [x] M8 to M9: mutation score, flaky audit, final run
 - [x] M10: real-repo run, demo and write-up
-- [ ] M11 (stretch): GitHub Action that comments a failing test on new issues
+- [x] M11: GitHub Action that comments a failing test on bug issues ([demo repo](https://github.com/jsm05/repro-action-demo/issues/1))
 
 v2 idea: a hosted GitHub App with stronger isolation and private-code routes. The design is in [docs/V2_GITHUB_APP.md](docs/V2_GITHUB_APP.md).
 

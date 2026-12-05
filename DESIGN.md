@@ -30,7 +30,7 @@ In one sentence: "Repro is a small agent plus a verification harness that turns 
 | Origin | My own workflow at a fintech backend internship: write the failing test first, then fix. |
 | Why a tool and not just a chat prompt | A prompt gives you a test. It does not tell you whether the test fails for the right reason, whether it is flaky, or what it cost. The harness around the model is the product. |
 | v1 (this repo) | CLI plus eval harness. |
-| v2 (designed, not built) | GitHub App that comments a failing test on new issues. A GitHub Action version is the stretch milestone M11. |
+| v2 (designed, not built) | Hosted GitHub App that comments a failing test on new issues. The GitHub Action version is built (M11). |
 
 ### Product metrics
 
@@ -500,7 +500,7 @@ Assumptions: about 250K tokens and 25 requests per agent run (ceilings 600K and 
 - When a PR that references the issue opens: run the oracle with the PR's diff as the fix and comment whether the Repro test now passes.
 - **Model routes for private code:** free tiers that train on prompts are not allowed. The installation must configure a paid no-training tier or a self-hosted open-weights model. The router already supports that; v2 enforces it with a `private_code: true` flag that refuses any route marked `trains_on_data`.
 - New problems v2 would have to solve: stronger isolation than Docker for untrusted repos, prompt injection through issue text (the bot must treat issue text as data), per-installation budgets, and environment setup without a prebuilt image.
-- M11 (stretch) ships the cheap version of this: a GitHub Action that runs inside the repo's own CI environment, which sidesteps the isolation and environment problems.
+- M11 shipped the cheap version of this: a GitHub Action that runs inside the repo's own CI environment, which sidesteps the isolation and environment problems.
 
 ## 10. Open items from the plan, and how they were settled
 

@@ -410,3 +410,18 @@ pytest 9 reports each `subTest` as its own `call` report for the test's node id,
 **D-M10-5. The demo's verdict comes from exit codes, and every live run is disclosed.**
 The second demo recording (after the D-M10-4 fix) was a WRONG_TEST: the test's last assertion, `neg_literal.to_py() == neg`, still fails with the real fix, which is the over-specification seen on the benchmark. The demo script's narration was hardcoded, so it said "it passes" over a failing test. That was my bug. The narration now follows the exit codes of the two pytest runs (reproduced, WRONG_TEST, or "passes on the buggy code"), and a test forbids hardcoded verdicts in the script.
 Live runs vary, so the README demo is whichever recording comes next, and `examples/sqlglot-9490/README.md` lists every live run on the bug with its outcome. So far that's 2 reproduced and 1 WRONG_TEST. Picking a successful recording without the tally would be cherry-picking.
+
+**D-M11-1. The GitHub Action runs in the repo's own CI, comments only on a gate pass, and only trusted labels start it.**
+`action.yml` (composite) runs `repro action` in the caller's job, after the project's own install step, so there's no Docker build. `LocalSandbox` isn't a security boundary, and issue text reaches the model, so:
+- A run starts only on a `labeled` event with the configured label, applied by someone other than the issue's author (that takes triage rights) or by a trusted author (owner, member or collaborator). GitHub sends both `opened` and `labeled` for an issue created with a label, and listening to both would have started two runs (caught before the demo).
+- Model keys never reach the agent's commands (minimal exec environment). The action refuses to run if `actions/checkout` left a token in `.git/config`. The step that runs the agent gets no GitHub token.
+- The comment is built from verified fields only: the candidate diff, gate-verified test ids, and the failure output of a fresh rerun.
+- A monthly token budget per repository is stored on a `repro-state` branch. It's checked before any model call and caps the run.
+
+**D-M11-2. The agent's wall clock is capped inside the job timeout.**
+The first run on the demo repo's non-bug issue hit the 60-minute job timeout (the agent's own hard cap is 120 minutes). The job was killed before the agent could record its tokens, so that run's spend is missing from the demo repo's usage file. The Action now caps the agent at `max-minutes` (default 40). The cap is checked between steps, so a call in flight can run past it, and the template keeps a 20-minute margin. The rerun stopped at its cap after about 42 minutes and recorded 107,094 tokens.
+
+**D-M11-3. M11 demo: jsm05/repro-action-demo.**
+Toy package `textstats` with a planted bug (`word_count` splits on single spaces):
+- Issue #1 (double spaces and newlines miscounted): commented, with three tests failing for the right reason, in 9,509 tokens.
+- Issue #2 (claims `average_word_length("")` crashes, but the code already returns 0.0): no comment. The agent couldn't write a test that fails and stopped at its cap.

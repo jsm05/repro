@@ -383,8 +383,8 @@ Fallback if Actions is not usable: the same `repro eval` command on my own x86_6
 Workflow on `issues: opened` with a `bug` label. Runs `repro run` inside the repo's own CI environment using the free routes, comments the test only if the gate passes, respects a per-repo monthly token budget. Demo on a public toy repo of mine.
 
 **Done when**
-- [ ] Opening a labelled issue on the toy repo produces a comment with a failing test within the budget
-- [ ] An issue the gate cannot confirm produces no comment
+- [x] Opening a labelled issue on the toy repo produces a comment with a failing test within the budget ([jsm05/repro-action-demo#1](https://github.com/jsm05/repro-action-demo/issues/1), 9,509 tokens)
+- [x] An issue the gate cannot confirm produces no comment ([jsm05/repro-action-demo#2](https://github.com/jsm05/repro-action-demo/issues/2): the code already handles it; the agent stopped at its cap and posted nothing)
 
 ---
 
