@@ -20,7 +20,7 @@ import yaml
 
 ALLOWED_TRIGGERS = {"push", "schedule", "workflow_dispatch"}
 SECRET = re.compile(r"\$\{\{\s*secrets\.")
-MODEL_STEP = re.compile(r"repro (eval|llm|run)\b|pytest -m live_llm|docker login")
+MODEL_STEP = re.compile(r"repro (eval|llm|run)\b|scripts/demo\.sh|pytest -m live_llm|docker login")
 
 
 def _triggers(doc: dict[Any, Any]) -> set[str]:
