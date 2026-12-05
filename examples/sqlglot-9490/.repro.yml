@@ -1,0 +1,7 @@
+# Test environment for tobymao/sqlglot (pure Python). Installs run once, at image build,
+# the only time the network is on.
+python: "3.11"
+install:
+  - pip install -e .
+  - pip install pytest
+test_dirs: [tests]
