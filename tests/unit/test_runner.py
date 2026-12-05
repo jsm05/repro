@@ -164,3 +164,50 @@ def test_timeout_marks_tests_timeout(tmp_path: Path) -> None:
         res = run_tests(sb, ["tests/test_hang.py::test_hang"], timeout_s=2)
     assert res.timed_out
     assert res.outcomes["tests/test_hang.py::test_hang"].status is TestStatus.TIMEOUT
+
+
+SUBTESTS = """
+import unittest
+
+
+class T(unittest.TestCase):
+    def test_sub(self):
+        for x in (1, 2):
+            with self.subTest(x=x):
+                self.assertEqual(x, 1)
+"""
+
+
+def test_a_failing_subtest_fails_its_test(tmp_path: Path) -> None:
+    """Found by the M10 demo: pytest 9 reports each unittest subTest as its own `call` report
+    for the same node id, then a final passing one for the test. A failed subtest must fail
+    the test, or the gate and oracle see P where the run printed "failed"."""
+    repo = write_tree(tmp_path / "repo", {"tests/test_sub.py": SUBTESTS})
+    sb = LocalSandbox(repo, Limits(memory_bytes=1024 * 1024 * 1024))
+    sb.start()
+    try:
+        res = run_tests(sb, ["tests/test_sub.py"], timeout_s=60)
+    finally:
+        sb.close()
+    out = res.outcomes["tests/test_sub.py::T::test_sub"]
+    assert out.status is TestStatus.FAILED
+    assert out.failure is not None and out.failure.exc_type == "AssertionError"
+
+
+def test_report_keeps_the_worst_call_outcome() -> None:
+    import json
+
+    from repro.runner.pytest_runner import parse_report
+
+    def rec(when: str, outcome: str, exc: dict[str, object] | None = None) -> str:
+        return json.dumps({"kind": "test", "nodeid": "t.py::T::x", "when": when,
+                           "outcome": outcome, "wasxfail": False, "duration": 0.0,
+                           "exc": exc, "longrepr": "", "repo_calls": None})
+
+    exc = {"type": "AssertionError", "message": "1 != 2", "frames": []}
+    report = "\n".join([rec("setup", "passed"), rec("call", "passed"),
+                        rec("call", "failed", exc), rec("call", "passed"),
+                        rec("teardown", "passed")])
+    out = parse_report(report, "/w", ["t.py::T::x"])["t.py::T::x"]
+    assert out.status is TestStatus.FAILED and out.failure is not None
+    assert out.failure.exc_type == "AssertionError"
