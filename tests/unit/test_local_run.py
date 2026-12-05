@@ -113,3 +113,16 @@ def test_the_shipped_run_config_resolves_against_the_shipped_routes() -> None:
     cfg = EvalConfig.from_yaml(ROOT / "config" / "run.yaml")
     logicals = chain_logicals(cfg, Registry.from_yaml(ROOT / "config" / "routes.yaml"))
     assert logicals[0] == "primary" and len(logicals) > 1
+
+
+def test_run_finds_its_own_configs_from_any_folder(tmp_path: Path, monkeypatch: Any) -> None:
+    """`repro run` is used from the target's folder, not Repro's, so its default configs
+    fall back to the ones shipped with Repro."""
+    from repro.cli import shipped_file
+
+    monkeypatch.chdir(tmp_path)
+    assert shipped_file("config/run.yaml").is_file()
+    assert shipped_file("config/routes.yaml").is_file()
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "run.yaml").write_text("x")
+    assert shipped_file("config/run.yaml") == Path("config/run.yaml")  # a local one wins
