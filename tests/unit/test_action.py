@@ -27,25 +27,28 @@ DEC = dt.date(2026, 12, 5)
 
 
 def event(action: str = "labeled", labels: tuple[str, ...] = ("bug",), assoc: str = "NONE",
-          title: str = "paginate returns one item too few") -> dict[str, Any]:
+          title: str = "paginate returns one item too few", author: str = "someone",
+          sender: str = "maintainer") -> dict[str, Any]:
     return {"action": action, "label": {"name": "bug"} if action == "labeled" else None,
+            "sender": {"login": sender},
             "issue": {"number": 7, "title": title, "body": (F01 / "issue.md").read_text(),
-                      "author_association": assoc,
+                      "author_association": assoc, "user": {"login": author},
                       "labels": [{"name": n} for n in labels]}}
 
 
 def test_only_trusted_bug_issues_trigger() -> None:
-    """Anyone can open an issue on a public repo, and issue text reaches the model. So a run
-    starts only when someone with triage rights applies the label, or a trusted author
-    opens the issue already labelled."""
-    assert trigger_ok(parse_event(event("labeled")), "bug") == (True, "")
-    assert trigger_ok(parse_event(event("opened", assoc="OWNER")), "bug")[0]
-    assert trigger_ok(parse_event(event("opened", assoc="COLLABORATOR")), "bug")[0]
-    ok, why = trigger_ok(parse_event(event("opened", assoc="NONE")), "bug")
+    """Anyone can open an issue on a public repo, and issue text reaches the model. GitHub
+    sends `labeled` (and `opened`) when an issue is created with labels, so only `labeled`
+    starts a run, once. It counts if someone other than the author applied the label (they
+    need triage rights to), or if the author is an owner, member or collaborator. An issue
+    template that auto-labels an outsider's issue doesn't start a run."""
+    assert trigger_ok(parse_event(event()), "bug") == (True, "")
+    assert trigger_ok(parse_event(event(author="me", sender="me", assoc="OWNER")), "bug")[0]
+    ok, why = trigger_ok(parse_event(event(author="rando", sender="rando")), "bug")
     assert not ok and "trusted" in why
-    ok, why = trigger_ok(parse_event(event("opened", labels=(), assoc="OWNER")), "bug")
-    assert not ok and "label" in why
-    lab = event("labeled")
+    ok, why = trigger_ok(parse_event(event("opened", assoc="OWNER")), "bug")
+    assert not ok and "labeled" in why  # the matching `labeled` event does the work
+    lab = event()
     lab["label"] = {"name": "docs"}
     assert not trigger_ok(parse_event(lab), "bug")[0]  # some other label was added
     with pytest.raises(ActionError, match="issue"):
@@ -141,7 +144,7 @@ def test_action_cli_skips_untrusted_issues_and_says_so(tmp_path: Path) -> None:
     from repro.cli import main
 
     ev = tmp_path / "event.json"
-    ev.write_text(json.dumps(event("opened", assoc="NONE")))
+    ev.write_text(json.dumps(event(author="rando", sender="rando")))
     gh_out = tmp_path / "gh_output"
     out = CliRunner().invoke(main, ["action", "--event", str(ev), "--repo", str(_repo(tmp_path)),
                                     "--usage", str(tmp_path / "u.json"),

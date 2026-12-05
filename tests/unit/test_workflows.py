@@ -199,7 +199,7 @@ def test_action_is_injection_safe_and_keeps_tokens_away_from_the_agent() -> None
     assert "GH_TOKEN" not in (agent.get("env") or {})
     example = (root / "examples" / "action-toy" / ".github" / "workflows" / "repro.yml")
     wf = yaml.safe_load(example.read_text())
-    assert wf.get("on", wf.get(True)) == {"issues": {"types": ["opened", "labeled"]}}
+    assert wf.get("on", wf.get(True)) == {"issues": {"types": ["labeled"]}}
     job = next(iter(wf["jobs"].values()))
     checkout = next(s for s in job["steps"] if str(s.get("uses", "")).startswith(
         "actions/checkout"))
