@@ -1,0 +1,63 @@
+name: report
+
+# Manual. Runs `repro report --check` over finished runs on the `results` branch, with the
+# sealed SWT-bench records exported first, so the leak canary and memorisation checks can
+# run (they need the records, which only Actions can download). No API keys, no model calls.
+# The report is printed to the job summary and uploaded as an artifact; nothing is committed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Run ids, space separated (one run per config)"
+        default: "test-A test-B0 test-B1 test-A-judge"
+        required: true
+      title:
+        description: "Report title"
+        default: "Results (Test)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RUNS: ${{ inputs.runs }}
+      TITLE: ${{ inputs.title }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -e . datasets
+      - name: Export instance records (sealed; never committed)
+        run: python scripts/export_instances.py --config eval/configs/main.yaml --out eval/data/swt_records.jsonl
+      - name: Fetch the runs from the results branch
+        run: |
+          git fetch -q origin results
+          mkdir -p /tmp/results
+          for r in $RUNS; do git archive origin/results "results/$r" | tar -x -C /tmp/results; done
+      - name: Report with checks
+        run: |
+          args=""
+          for r in $RUNS; do args="$args --run $r"; done
+          set +e
+          repro report $args --results-dir /tmp/results/results --check --title "$TITLE" --out /tmp/report/report.md
+          status=$?
+          set -e
+          cat /tmp/report/report.md >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/^## Checks on the eval/,$p' /tmp/report/report.md
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report
+          path: /tmp/report/
