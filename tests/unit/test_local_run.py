@@ -101,3 +101,15 @@ def test_run_cli_needs_a_repro_yml(tmp_path: Path) -> None:
     out = CliRunner().invoke(main, ["run", "--repo", str(tmp_path / "repo"),
                                     "--issue", str(tmp_path / "issue.md")])
     assert out.exit_code == 2 and ".repro.yml" in out.output
+
+
+def test_the_shipped_run_config_resolves_against_the_shipped_routes() -> None:
+    """The first real `repro run` died here: config/run.yaml named a chain that didn't exist.
+    The product config must resolve to the primary model first, then its fallbacks."""
+    from repro.eval.llm_setup import chain_logicals
+    from repro.llm.registry import Registry
+    from tests.helpers import ROOT
+
+    cfg = EvalConfig.from_yaml(ROOT / "config" / "run.yaml")
+    logicals = chain_logicals(cfg, Registry.from_yaml(ROOT / "config" / "routes.yaml"))
+    assert logicals[0] == "primary" and len(logicals) > 1
