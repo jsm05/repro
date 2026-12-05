@@ -15,6 +15,9 @@ inputs:
   test-dirs:
     description: Space-separated test folders
     default: tests
+  max-minutes:
+    description: Wall-clock cap for the agent; keep it at least 15 minutes inside the job timeout
+    default: "40"
   state-branch:
     description: Branch that stores this month's token use (created if missing)
     default: repro-state
@@ -51,9 +54,10 @@ runs:
         LABEL: ${{ inputs.label }}
         BUDGET: ${{ inputs.budget-tokens }}
         TEST_DIRS: ${{ inputs.test-dirs }}
+        MAX_MINUTES: ${{ inputs.max-minutes }}
       run: |
         repro action --event "$GITHUB_EVENT_PATH" --repo . --label "$LABEL" \
-          --budget-tokens "$BUDGET" --test-dirs "$TEST_DIRS" \
+          --budget-tokens "$BUDGET" --test-dirs "$TEST_DIRS" --max-minutes "$MAX_MINUTES" \
           --usage "$RUNNER_TEMP/repro-state/usage.json" --out "$RUNNER_TEMP/repro-out"
     - name: Comment
       if: steps.run.outputs.comment == 'true'

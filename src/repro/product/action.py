@@ -103,9 +103,16 @@ class Usage:
         path.write_text(json.dumps({"month": self.month, "tokens": self.tokens}) + "\n")
 
 
-def capped_config(cfg: EvalConfig, *, budget_tokens: int, used: int) -> EvalConfig:
+def capped_config(cfg: EvalConfig, *, budget_tokens: int, used: int,
+                  max_minutes: float | None = None) -> EvalConfig:
+    """Cap the run by what's left of the monthly budget, and its wall clock by `max_minutes`
+    so the agent stops on its own (and records its tokens) before the job timeout."""
     left = max(0, budget_tokens - used)
-    return cfg.model_copy(update={"per_bug_tokens": min(cfg.per_bug_tokens, left)})
+    upd: dict[str, Any] = {"per_bug_tokens": min(cfg.per_bug_tokens, left)}
+    if max_minutes is not None:
+        upd["hard_cap_minutes"] = min(cfg.hard_cap_minutes, max_minutes)
+        upd["active_minutes"] = min(cfg.active_minutes, max_minutes)
+    return cfg.model_copy(update=upd)
 
 
 @dataclass
@@ -160,7 +167,7 @@ def comment_text(res: LocalRunResult, failure: str, head: str) -> str:
 
 def run_action(event: dict[str, Any], repo_dir: Path, *, label: str, budget_tokens: int,
                usage_path: Path, out_dir: Path, cfg: EvalConfig, llm_factory: LLMFactory,
-               test_dirs: list[str], today: dt.date,
+               test_dirs: list[str], today: dt.date, max_minutes: float | None = None,
                prices: dict[str, tuple[float, float] | None] | None = None) -> ActionResult:
     if _persisted_credentials(repo_dir):
         raise ActionError("actions/checkout left a token in .git/config; the agent's commands "
@@ -173,7 +180,8 @@ def run_action(event: dict[str, Any], repo_dir: Path, *, label: str, budget_toke
     if usage.tokens >= budget_tokens:
         return ActionResult(False, f"skipped: the monthly budget is spent ({usage.tokens:,} of "
                                    f"{budget_tokens:,} tokens in {usage.month})")
-    run_cfg = capped_config(cfg, budget_tokens=budget_tokens, used=usage.tokens)
+    run_cfg = capped_config(cfg, budget_tokens=budget_tokens, used=usage.tokens,
+                            max_minutes=max_minutes)
     issue_text = f"# {trig.title}\n\n{trig.body}"
     inst = local_instance(repo_dir.resolve().name, issue_text,
                           RepoConfig(install=["true"], test_dirs=test_dirs))

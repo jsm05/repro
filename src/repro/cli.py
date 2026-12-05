@@ -849,6 +849,8 @@ def run_cmd(repo_dir: Path, issue_path: Path, repo_config: Path | None, fix_path
               required=True, help="JSON file holding this month's token use.")
 @click.option("--test-dirs", default="tests", show_default=True,
               help="Space-separated test folders.")
+@click.option("--max-minutes", type=float, default=40.0, show_default=True,
+              help="Wall-clock cap for the agent; keep it inside the job's timeout.")
 @click.option("--out", "out_dir", type=click.Path(file_okay=False, path_type=Path),
               default=Path("repro-out"), show_default=True)
 @click.option("--agent-config", type=click.Path(dir_okay=False, path_type=Path), default=None)
@@ -856,7 +858,8 @@ def run_cmd(repo_dir: Path, issue_path: Path, repo_config: Path | None, fix_path
 @click.option("--github-output", type=click.Path(dir_okay=False, path_type=Path), default=None,
               envvar="GITHUB_OUTPUT", help="Where to write `comment=` and `comment_path=`.")
 def action_cmd(event_path: Path, repo_dir: Path, label: str, budget_tokens: int,
-               usage_path: Path, test_dirs: str, out_dir: Path, agent_config: Path | None,
+               usage_path: Path, test_dirs: str, max_minutes: float, out_dir: Path,
+               agent_config: Path | None,
                routes_path: Path | None, github_output: Path | None) -> None:
     """GitHub Action step: on a trusted bug issue, write a test; comment only if the gate passed."""
     import datetime as dt
@@ -888,7 +891,8 @@ def action_cmd(event_path: Path, repo_dir: Path, label: str, budget_tokens: int,
         res = run_action(json.loads(event_path.read_text()), repo_dir, label=label,
                          budget_tokens=budget_tokens, usage_path=usage_path, out_dir=out_dir,
                          cfg=cfg, llm_factory=llm_factory, test_dirs=test_dirs.split(),
-                         today=dt.datetime.now(dt.UTC).date(), prices=load_list_prices())
+                         today=dt.datetime.now(dt.UTC).date(), max_minutes=max_minutes,
+                         prices=load_list_prices())
     except ActionError as exc:
         click.echo(f"error: {exc}", err=True)
         emit(False, None)
