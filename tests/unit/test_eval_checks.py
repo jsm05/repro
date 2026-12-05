@@ -159,7 +159,7 @@ FIX = """\
 diff --git a/pkg/m.py b/pkg/m.py
 --- a/pkg/m.py
 +++ b/pkg/m.py
-@@ -1,4 +1,5 @@
+@@ -1,3 +1,4 @@
  def keep_attrs_default(x):
      if keep_attrs is None:
 -        return compute(x, flag=False)
@@ -205,7 +205,9 @@ def test_repo_texts_fetch_the_files_both_gold_patches_touch(tmp_path: Path) -> N
         return f"<{path}>"
 
     records = {"i00": {"repo": "o/r", "base_commit": "abc", "patch": FIX,
-                       "test_patch": FIX.replace("pkg/m.py", "tests/test_m.py")}}
+                       "test_patch": FIX.replace("pkg/m.py", "tests/test_m.py"),
+                       "problem_statement": "the issue names `flag=keep_attrs_flag_value`"}}
     texts = repo_texts(records, ["i00"], fetch)
     assert sorted(p for _, _, p in got) == ["pkg/m.py", "tests/test_m.py"]
     assert "<pkg/m.py>" in texts["i00"] and "<tests/test_m.py>" in texts["i00"]
+    assert "flag=keep_attrs_flag_value" in texts["i00"]  # the issue is public, not sealed
