@@ -3,7 +3,7 @@ name: demo
 # Manual. Records the README demo: a live `repro run` on tobymao/sqlglot#9490 (fixed on
 # 2026-12-03, after the model's release), the agent's steps, the test failing on the buggy
 # code, the real fix applied, the test passing, and the cost. scripts/demo.sh drives it.
-# asciinema compresses every pause over 1.5 s (model calls, builds, test runs), and the
+# Playback compresses every pause over 2.5 s (model calls, builds, test runs), and the
 # recording says so. The cast, a GIF and the run output go to the results branch, demo/.
 
 on:
@@ -52,16 +52,16 @@ jobs:
         run: |
           cd /tmp/demo
           export REPRO_ROOT="$GITHUB_WORKSPACE"
-          script -qec "asciinema rec --quiet --overwrite --cols 130 --rows 36 --idle-time-limit 1.5 --command 'bash $GITHUB_WORKSPACE/scripts/demo.sh' demo.cast" /dev/null
+          script -qec "asciinema rec --quiet --overwrite --cols 130 --rows 36 --idle-time-limit 2.5 --command 'bash $GITHUB_WORKSPACE/scripts/demo.sh' demo.cast" /dev/null
           test -s runs/demo/summary.md
           cat runs/demo/summary.md
       - name: Render a GIF
         run: |
           cd /tmp/demo
           curl -fsSL -o /tmp/agg "$AGG_URL" && chmod +x /tmp/agg
-          /tmp/agg --font-size 14 demo.cast demo.gif
+          /tmp/agg --font-size 14 --idle-time-limit 2.5 demo.cast demo.gif
           ls -la demo.cast demo.gif
-          python -c "import json,sys; lines=open('demo.cast').read().splitlines(); print('duration s:', round(json.loads(lines[-1])[0], 1))"
+          python -c "import json; ev=[json.loads(x) for x in open('demo.cast').read().splitlines()[1:]]; print('played length s:', round(sum(min(b[0]-a[0], 2.5) for a, b in zip([[0]] + ev, ev)), 1))"
       - name: Push to the results branch
         env:
           RESULTS_REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
