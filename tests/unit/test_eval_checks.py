@@ -183,12 +183,11 @@ def test_leak_scan_leaves_out_markers_already_in_the_repo(tmp_path: Path) -> Non
     (tmp_path / "traces").mkdir()
     (tmp_path / "traces" / "i00.jsonl").write_text(json.dumps(
         {"seq": 0, "type": "llm_call", "payload": {"raw_note":
-         "if keep_attrs is None: and flag=keep_attrs_flag_value and test_depth_invalid_value"}})
+         "if keep_attrs is None: then return compute(x, flag=keep_attrs_flag_value) and "
+         "test_depth_invalid_value"}})
         + "\n")
     leaks, _ = leak_scan(tmp_path, sealed)
     assert leaks == ["i00: fail_to_pass in llm_call", "i00: fix_line in llm_call"]
-    kinds = [k for k in leaks]
-    assert all("context" not in k for k in kinds)
     # The kept line (`if keep_attrs is None:`) is context in the fix: never a marker. The new
     # line `return compute(...)` is, until the base files show it was already there.
     leaks, _ = leak_scan(tmp_path, sealed, repo_texts={
