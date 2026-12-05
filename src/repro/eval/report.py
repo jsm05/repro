@@ -278,3 +278,198 @@ def build_report(rows: Sequence[ResultRow], title: str = "Results",
     lines += _table(["Instance"] + [f"`{c}`" for c in groups], body)
     lines.append("")
     return "\n".join(lines), {"token_ceiling.svg": ceiling_svg(curves)}
+
+
+# -- README blocks (M10): every number in the README comes from here ------------------
+
+FAILURE_LABELS = (
+    "could not find the relevant code",
+    "reproduced the wrong behaviour (misread the issue)",
+    "test fails for the wrong reason and the gate passed it (gate miss)",
+    "right idea, gate rejected it (gate false reject)",
+    "test placement or runner problem (wrong file, wrong framework conventions)",
+    "ran out of token or step budget while converging",
+    "lost track after context trimming (repeated work, forgot an earlier finding)",
+    "slowed by rate limits until the hard cap ran out",
+    "issue needs something the sandbox does not have (network, GPU, external service)",
+    "infra error",
+)
+
+
+def fill_list_prices(rows: Sequence[ResultRow],
+                     prices: dict[str, tuple[float, float] | None]) -> list[ResultRow]:
+    """Rows whose paid list-price equivalent wasn't recorded get one from their token counts
+    and the price table (USD per million input and output tokens). A recorded price is kept;
+    a row whose model has no known price stays None."""
+    out = []
+    for r in rows:
+        price = prices.get(r.model)
+        if r.list_price_usd is None and price is not None:
+            r = r.model_copy(update={"list_price_usd": r.tokens_in / 1e6 * price[0]
+                                     + r.tokens_out / 1e6 * price[1]})
+        out.append(r)
+    return out
+
+
+def failure_counts(failures_md: str) -> dict[str, int]:
+    """Label counts from a filled-in `repro failures` sheet (its first table)."""
+    counts = dict.fromkeys(FAILURE_LABELS, 0)
+    for line in failures_md.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 4 or not cells[0].startswith("`") or not cells[3]:
+            continue
+        label = cells[3]
+        match = [k for k in FAILURE_LABELS if k == label or k.startswith(label + " (")]
+        if len(match) != 1:
+            raise ReportError(f"unknown failure label {label!r} for {cells[0]}")
+        counts[match[0]] += 1
+    return counts
+
+
+def _audit_rate(q: dict[str, Any] | None) -> float | None:
+    a = (q or {}).get("audit") or {}
+    counted = [p for p in a.values() if p["verdict"] not in ("unstable_environment",
+                                                              "infra_error")]
+    return flaky_rate([p["verdict"] == "flaky" for p in counted])[2] if counted else None
+
+
+def _mutation(q: dict[str, Any] | None) -> tuple[float | None, float | None]:
+    m = [p for p in ((q or {}).get("mutation") or {}).values()
+         if p.get("score_repro") is not None and p.get("score_gold") is not None]
+    if not m:
+        return None, None
+    return (mutation_summary([p["score_repro"] for p in m])[0],
+            mutation_summary([p["score_gold"] for p in m])[0])
+
+
+def readme_blocks(rows: Sequence[ResultRow], quality: dict[str, dict[str, Any]] | None, *,
+                  a: str, b0: str, b1: str, failures_md: str | None = None,
+                  spread: Sequence[tuple[str, int, int]] = ()) -> dict[str, str]:
+    """The README's generated blocks (name -> markdown): RESULTS, FAILURES, COST.
+    `spread`: (run id, reproduced, N) for reruns of config `a`."""
+    groups = group_rows(rows)
+    for cid in (a, b0, b1):
+        if cid not in groups:
+            raise ReportError(f"no rows for config {cid!r}")
+    quality = quality or {}
+    names = {b0: "Single prompt (B0)", b1: "Sample 5 + gate (B1)", a: "Repro agent"}
+    order = [b0, b1, a] + sorted(c for c in groups if c not in names)
+    for c in order[3:]:
+        names[c] = f"`{c}`"
+
+    def s_of(cid: str, mode: Any = "always") -> tuple[int, int]:
+        return success(groups[cid], mode)
+
+    ka, na = s_of(a)
+    kb, nb = s_of(b0)
+    ga = gate_stats(groups[a])
+    ta = token_stats(groups[a])
+    lo_hi = wilson(ka, na)
+    flaky = _audit_rate(quality.get(a))
+    mut_r, mut_g = _mutation(quality.get(a))
+    head = (f"> On a free-tier model at $0, Repro reproduces **{_pct(ka / na)}** (95% CI "
+            f"{_pct(lo_hi[0] if lo_hi else None)} to {_pct(lo_hi[1] if lo_hi else None)}) of "
+            f"**{na}** real bugs from SWT-bench Verified using a median **{_num(ta.median)}** "
+            f"tokens per bug, against **{_pct(kb / nb)}** for a single prompt with the same "
+            f"model. When it says \"reproduced\", it is right **{_pct(ga.precision)}** of the "
+            f"time. **{_pct(flaky)}** of its tests are flaky. Its tests kill "
+            f"**{_pct(mut_r)}** of mutants in the fixed lines (human-written tests: "
+            f"**{_pct(mut_g)}**). On a paid tier the same run would have cost about "
+            f"**{_usd(ta.list_price_per_bug_usd)}** per bug.")
+
+    def cells(f: Any) -> list[str]:
+        return [f(c) for c in order]
+
+    def s_cell(cid: str, mode: str) -> str:
+        k, n = s_of(cid, mode)
+        return f"{_pct(k / n if n else None)} ({k}/{n})"
+
+    def ci_cell(cid: str) -> str:
+        k, n = s_of(cid)
+        return _ci(wilson(k, n))
+
+    def gated_cell(cid: str) -> str:
+        return "n/a" if groups[cid][0].kind == "B0" else s_cell(cid, "gated")
+
+    def prec_cell(cid: str) -> str:
+        return "n/a" if groups[cid][0].kind == "B0" else _pct(gate_stats(groups[cid]).precision)
+
+    def models(cid: str) -> str:
+        return ", ".join(f"`{m}`" for m in sorted({r.model for r in groups[cid]}))
+
+    def flaky_cell(cid: str) -> str:
+        rate = _audit_rate(quality.get(cid))
+        return _pct(rate) if rate is not None else "not audited"
+
+    def mut_cell(cid: str) -> str:
+        r, g = _mutation(quality.get(cid))
+        return f"{_pct(r)} (gold {_pct(g)})" if r is not None else "not run"
+
+    table = _table([""] + [names[c] for c in order], [
+        ["Model"] + cells(models),
+        ["Success rate S, always-emit"] + cells(lambda c: s_cell(c, "always")),
+        ["95% CI"] + cells(ci_cell),
+        ["Success rate S, gated"] + cells(gated_cell),
+        ["Gate precision"] + cells(prec_cell),
+        ["Median tokens per bug"] + cells(lambda c: _num(token_stats(groups[c]).median)),
+        ["Tokens per reproduced bug"] + cells(
+            lambda c: _num(token_stats(groups[c]).per_reproduced)),
+        ["Paid list-price equivalent per bug"] + cells(
+            lambda c: _usd(token_stats(groups[c]).list_price_per_bug_usd)),
+        ["Actual spend"] + cells(lambda c: _usd(0.0)),
+        ["Flaky rate (10x audit)"] + cells(flaky_cell),
+        ["Mutation score, mean"] + cells(mut_cell),
+    ])
+    p = paired(groups[a], groups[b0])
+    common = p.a_only + p.b_only + p.both + p.neither
+    lines = [head, "", *table, "",
+             f"Agent vs single prompt, paired on the same {common}"
+             f" bugs and the same model: agent-only wins {p.a_only}, baseline-only wins "
+             f"{p.b_only}, exact McNemar p = {_p(p.p_value)}."]
+    if spread:
+        all_s = sorted([ka / na] + [k / n for _, k, n in spread if n])
+        listed = ", ".join(_pct(s) for s in all_s[:-1]) + f" and {_pct(all_s[-1])}"
+        lines += ["", f"Run-to-run spread: the agent config was run {len(all_s)} times on the "
+                  f"same bugs and frozen code, scoring {listed}. The headline is the "
+                  "pre-registered first run."]
+    blocks = {"RESULTS": "\n".join(lines)}
+
+    wrong_passed = sum(1 for r in groups[a] if r.outcome_gated is InstanceOutcome.WRONG_TEST)
+    fl = [f"{wrong_passed} WRONG_TEST passed the gate in `{a}` (gated mode)."]
+    if failures_md is not None:
+        counts = failure_counts(failures_md)
+        fl = (_table(["Cause (hand-labelled)", "Count"],
+                     [[k, str(v)] for k, v in counts.items()])
+              + ["", f"{sum(counts.values())} hand-read failures from `{a}`. " + fl[0]])
+    blocks["FAILURES"] = "\n".join(fl)
+
+    body = []
+    for cid in order:
+        t = token_stats(groups[cid])
+        body.append([names[cid], _num(t.total), _num(sum(r.requests for r in groups[cid])),
+                     _usd(t.list_price_total_usd)])
+    total_tokens = sum(r.tokens for r in rows)
+    prices = [r.list_price_usd for r in rows]
+    price_total = None if any(x is None for x in prices) else sum(x or 0.0 for x in prices)
+    body.append(["Total", _num(total_tokens), _num(sum(r.requests for r in rows)),
+                 _usd(price_total)])
+    blocks["COST"] = "\n".join(
+        _table(["Config", "Model tokens", "Model requests", "Paid list-price equivalent"], body)
+        + ["", f"Actual spend: {_usd(0.0)}. Every call went to a free tier."])
+    return blocks
+
+
+def fill_readme(text: str, blocks: dict[str, str]) -> str:
+    """Replace what sits between `<!-- NAME:START ... -->` and `<!-- NAME:END -->` for each
+    block. A block without its markers is an error."""
+    import re
+
+    for name, body in blocks.items():
+        pat = re.compile(rf"(<!-- {name}:START[^>]*-->\n)(.*?)(<!-- {name}:END -->)", re.S)
+        if not pat.search(text):
+            raise ReportError(f"README has no {name}:START / {name}:END markers")
+        new = body.rstrip("\n") + "\n"
+        m = pat.search(text)
+        assert m is not None
+        text = text[:m.start(2)] + new + text[m.end(2):]
+    return text

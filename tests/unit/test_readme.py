@@ -7,8 +7,13 @@ from typing import Any
 import pytest
 from click.testing import CliRunner
 
-from repro.eval.report import (ReportError, failure_counts, fill_list_prices, fill_readme,
-                               readme_blocks)
+from repro.eval.report import (
+    ReportError,
+    failure_counts,
+    fill_list_prices,
+    fill_readme,
+    readme_blocks,
+)
 from repro.eval.rows import ResultRow
 from repro.models import InstanceOutcome as O
 

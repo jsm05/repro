@@ -517,16 +517,35 @@ def status_cmd(run_id: str, results_dir: Path, fixtures_root: Path, shards: int)
               show_default=True, help="Sealed records for the leak and memorisation checks.")
 @click.option("--routes", "routes_path", type=click.Path(path_type=Path),
               default=Path("config/routes.yaml"), show_default=True)
+@click.option("--b1-config", default="B1-main", show_default=True)
+@click.option("--readme", type=click.Path(exists=True, dir_okay=False, path_type=Path),
+              default=None, help="Fill this README's generated blocks (RESULTS, FAILURES, COST).")
+@click.option("--failures", "failures_path",
+              type=click.Path(exists=True, dir_okay=False, path_type=Path), default=None,
+              help="Filled-in `repro failures` sheet, for the README's failure counts.")
+@click.option("--spread-run", "spread_runs", multiple=True,
+              help="A rerun of the A config, for the README's run-to-run spread (repeatable).")
 def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, title: str,
                do_check: bool, a_config: str, b0_config: str, fixtures_root: Path,
-               swt_records: Path, routes_path: Path) -> None:
+               swt_records: Path, routes_path: Path, b1_config: str, readme: Path | None,
+               failures_path: Path | None, spread_runs: tuple[str, ...]) -> None:
     """Results tables and plots from result rows only."""
+    from repro.eval.metrics import success
     from repro.eval.quality import load_quality
-    from repro.eval.report import ReportError, build_report
+    from repro.eval.report import (
+        ReportError,
+        build_report,
+        fill_list_prices,
+        fill_readme,
+        readme_blocks,
+    )
     from repro.eval.rows import read_rows
     from repro.eval.store import shard_files
+    from repro.llm.budget import load_list_prices
 
-    rows = [r for rid in run_ids for r in read_rows(shard_files(results_dir / rid))]
+    prices = load_list_prices()
+    rows = fill_list_prices(
+        [r for rid in run_ids for r in read_rows(shard_files(results_dir / rid))], prices)
     quality: dict[str, Any] = {}
     for rid in run_ids:
         q = load_quality(results_dir / rid)
@@ -558,6 +577,24 @@ def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, ti
         for c in checks:
             if c.passed is False:
                 click.echo(f"check failed: {c.name}: {c.detail}", err=True)
+    if readme is not None:
+        spread = []
+        for rid in spread_runs:
+            extra = [r for r in read_rows(shard_files(results_dir / rid))
+                     if r.config_id == a_config]
+            spread.append((rid, *success(extra, "always")))
+        try:
+            blocks = readme_blocks(
+                rows, quality or None, a=a_config, b0=b0_config, b1=b1_config,
+                failures_md=failures_path.read_text() if failures_path else None,
+                spread=spread)
+            readme.write_text(fill_readme(readme.read_text(), blocks))
+        except ReportError as exc:
+            click.echo(f"error: {exc}", err=True)
+            raise SystemExit(2) from exc
+        click.echo(f"filled {readme}")
+        if out is None:
+            raise SystemExit(1 if failed else 0)
     if out is None:
         click.echo(text, nl=False)
         if failed:
@@ -573,18 +610,7 @@ def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, ti
         raise SystemExit(1)
 
 
-FAILURE_LABELS = (
-    "could not find the relevant code",
-    "reproduced the wrong behaviour (misread the issue)",
-    "test fails for the wrong reason and the gate passed it (gate miss)",
-    "right idea, gate rejected it (gate false reject)",
-    "test placement or runner problem (wrong file, wrong framework conventions)",
-    "ran out of token or step budget while converging",
-    "lost track after context trimming (repeated work, forgot an earlier finding)",
-    "slowed by rate limits until the hard cap ran out",
-    "issue needs something the sandbox does not have (network, GPU, external service)",
-    "infra error",
-)
+from repro.eval.report import FAILURE_LABELS  # noqa: E402
 
 
 @main.command("failures")
