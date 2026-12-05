@@ -1,0 +1,27 @@
+diff --git a/tests/test_literal_number_precision.py b/tests/test_literal_number_precision.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_literal_number_precision.py
+@@ -0,0 +1,22 @@
++from decimal import Decimal
++
++from sqlglot import exp
++
++
++def test_literal_number_negative_decimal_precision():
++    # Negative Decimals must not be truncated to the default Decimal context
++    # precision (28 digits) when Literal.number wraps them in a Neg node.
++    pos = Decimal("1.123456789012345678901234567890")
++    neg = Decimal("-1.123456789012345678901234567890")
++
++    pos_lit = exp.Literal.number(pos)
++    assert isinstance(pos_lit, exp.Literal)
++    assert pos_lit.this == str(pos)
++    assert pos_lit.sql(dialect="duckdb") == "1.123456789012345678901234567890"
++
++    neg_lit = exp.Literal.number(neg)
++    assert isinstance(neg_lit, exp.Neg)
++    assert isinstance(neg_lit.this, exp.Literal)
++    assert neg_lit.this.this == str(pos)
++    assert neg_lit.sql(dialect="duckdb") == "-1.123456789012345678901234567890"
++    assert neg_lit.sql() == "-1.123456789012345678901234567890"
