@@ -375,13 +375,13 @@ Fallback if Actions is not usable: the same `repro eval` command on my own x86_6
 - List every gate-passing WRONG_TEST.
 
 **Done when**
-- [ ] All configs have a row for every unit; infra errors counted, not dropped
-- [ ] Model purity check passes: no `mixed` rows in headline configs
-- [ ] Harness agreement computed and every disagreement listed
-- [ ] Leak canary and memorisation check run over all traces
-- [ ] `report.md` generated; targets table marked hit or miss
-- [ ] Failure notes written with counts and examples
-- [ ] Nightly schedule turned off
+- [x] All configs have a row for every unit; infra errors counted, not dropped (six runs, 47 of 47 each; D-M9-4)
+- [x] Model purity check passes: no `mixed` rows in headline configs
+- [x] Harness agreement computed and every disagreement listed (44 of 46, 95.7%; the two are in D-M9-4)
+- [x] Leak canary and memorisation check run over all traces (canary FAIL by its own rule, every hit explained in `eval/reports/test/leak-canary.md`; memorisation 0% above 0.8)
+- [x] `report.md` generated; targets table marked hit or miss (`eval/reports/test/report.md`: 7 hit, gate precision missed)
+- [x] Failure notes written with counts and examples (`eval/reports/test/failures.md`)
+- [x] Nightly schedule turned off (never turned on: no `eval/active_run.yaml` was committed, so every nightly run exited)
 
 **Explain it:** Every headline number, its denominator, and its CI. Where the agent fails and why. What N=50 lets me claim and what it does not. What I would do next with a paid model.
 
