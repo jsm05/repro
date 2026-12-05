@@ -31,13 +31,18 @@ jobs:
     env:
       RUNS: ${{ inputs.runs }}
       TITLE: ${{ inputs.title }}
+      REPRO_SWT_BENCH: /tmp/swt-bench
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install
-        run: pip install -e . datasets
+      - name: Install Repro and the SWT-bench harness
+        run: |
+          pip install -e .
+          git clone -q https://github.com/logic-star-ai/swt-bench.git "$REPRO_SWT_BENCH"
+          git -C "$REPRO_SWT_BENCH" checkout -q be12d4c8e7a5315a6bd60b0cad72736e96a4af3e
+          pip install -e "$REPRO_SWT_BENCH"
       - name: Export instance records (sealed; never committed)
         run: python scripts/export_instances.py --config eval/configs/main.yaml --out eval/data/swt_records.jsonl
       - name: Fetch the runs from the results branch
