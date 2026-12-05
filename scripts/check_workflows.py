@@ -3,8 +3,8 @@
 Rules, because the repo goes public and holds free-tier API keys:
 - no `pull_request_target`, and triggers only `push`, `schedule`, `workflow_dispatch`;
 - secrets are referenced only in the `env` of a single step, never at workflow or job
-  level, and only in steps that call models (`repro eval`, `repro llm`, live tests) or
-  log in to Docker Hub;
+  level, and only in steps that call models (`repro eval`, `repro llm`, `repro run`, live
+  tests) or log in to Docker Hub;
 - a scheduled workflow does nothing unless `eval/active_run.yaml` exists on main;
 - every workflow has a `concurrency` group.
 """
@@ -20,7 +20,7 @@ import yaml
 
 ALLOWED_TRIGGERS = {"push", "schedule", "workflow_dispatch"}
 SECRET = re.compile(r"\$\{\{\s*secrets\.")
-MODEL_STEP = re.compile(r"repro (eval|llm)\b|pytest -m live_llm|docker login")
+MODEL_STEP = re.compile(r"repro (eval|llm|run)\b|pytest -m live_llm|docker login")
 
 
 def _triggers(doc: dict[Any, Any]) -> set[str]:
