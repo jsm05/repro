@@ -129,3 +129,6 @@ def test_report_workflow_runs_the_checks_with_sealed_records() -> None:
     assert "scripts/export_instances.py --config eval/configs/main.yaml" in text
     assert "repro report" in text and "--check" in text
     assert "GITHUB_STEP_SUMMARY" in text  # the checks are readable without downloading
+    # Turning records into instances needs the pinned harness checkout (first run failed
+    # without it).
+    assert "REPRO_SWT_BENCH" in text and "git clone -q https://github.com/logic-star-ai/swt-bench" in text
