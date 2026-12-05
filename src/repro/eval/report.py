@@ -304,7 +304,9 @@ def fill_list_prices(rows: Sequence[ResultRow],
     out = []
     for r in rows:
         price = prices.get(r.model)
-        if r.list_price_usd is None and price is not None:
+        if r.list_price_usd is None and r.tokens_in == 0 and r.tokens_out == 0:
+            r = r.model_copy(update={"list_price_usd": 0.0})  # no model calls, nothing spent
+        elif r.list_price_usd is None and price is not None:
             r = r.model_copy(update={"list_price_usd": r.tokens_in / 1e6 * price[0]
                                      + r.tokens_out / 1e6 * price[1]})
         out.append(r)
@@ -344,9 +346,18 @@ def _mutation(q: dict[str, Any] | None) -> tuple[float | None, float | None]:
 
 def readme_blocks(rows: Sequence[ResultRow], quality: dict[str, dict[str, Any]] | None, *,
                   a: str, b0: str, b1: str, failures_md: str | None = None,
-                  spread: Sequence[tuple[str, int, int]] = ()) -> dict[str, str]:
+                  spread: Sequence[tuple[str, int, int]] = (),
+                  spend: dict[str, tuple[int, int, float | None]] | None = None,
+                  extra_spend: Sequence[tuple[str, int, int, float | None]] = (),
+                  ) -> dict[str, str]:
     """The README's generated blocks (name -> markdown): RESULTS, FAILURES, COST.
-    `spread`: (run id, reproduced, N) for reruns of config `a`."""
+    `spread`: (run id, reproduced, N) for reruns of config `a`. `spend`: config id ->
+    (tokens, requests, list price) over every call in its ledgers; without it the cost block
+    falls back to the result rows."""
+
+    def usd(x: float | None) -> str:
+        return "n/a" if x is None else f"${x:,.2f}"
+
     groups = group_rows(rows)
     for cid in (a, b0, b1):
         if cid not in groups:
@@ -375,7 +386,7 @@ def readme_blocks(rows: Sequence[ResultRow], quality: dict[str, dict[str, Any]] 
             f"time. **{_pct(flaky)}** of its tests are flaky. Its tests kill "
             f"**{_pct(mut_r)}** of mutants in the fixed lines (human-written tests: "
             f"**{_pct(mut_g)}**). On a paid tier the same run would have cost about "
-            f"**{_usd(ta.list_price_per_bug_usd)}** per bug.")
+            f"**{usd(ta.list_price_per_bug_usd)}** per bug.")
 
     def cells(f: Any) -> list[str]:
         return [f(c) for c in order]
@@ -395,7 +406,7 @@ def readme_blocks(rows: Sequence[ResultRow], quality: dict[str, dict[str, Any]] 
         return "n/a" if groups[cid][0].kind == "B0" else _pct(gate_stats(groups[cid]).precision)
 
     def models(cid: str) -> str:
-        return ", ".join(f"`{m}`" for m in sorted({r.model for r in groups[cid]}))
+        return ", ".join(f"`{m}`" for m in sorted({r.model for r in groups[cid] if r.model}))
 
     def flaky_cell(cid: str) -> str:
         rate = _audit_rate(quality.get(cid))
@@ -415,8 +426,8 @@ def readme_blocks(rows: Sequence[ResultRow], quality: dict[str, dict[str, Any]] 
         ["Tokens per reproduced bug"] + cells(
             lambda c: _num(token_stats(groups[c]).per_reproduced)),
         ["Paid list-price equivalent per bug"] + cells(
-            lambda c: _usd(token_stats(groups[c]).list_price_per_bug_usd)),
-        ["Actual spend"] + cells(lambda c: _usd(0.0)),
+            lambda c: usd(token_stats(groups[c]).list_price_per_bug_usd)),
+        ["Actual spend"] + cells(lambda c: usd(0.0)),
         ["Flaky rate (10x audit)"] + cells(flaky_cell),
         ["Mutation score, mean"] + cells(mut_cell),
     ])
@@ -443,19 +454,26 @@ def readme_blocks(rows: Sequence[ResultRow], quality: dict[str, dict[str, Any]] 
               + ["", f"{sum(counts.values())} hand-read failures from `{a}`. " + fl[0]])
     blocks["FAILURES"] = "\n".join(fl)
 
-    body = []
+    cost: list[tuple[str, int, int, float | None]] = []
     for cid in order:
-        t = token_stats(groups[cid])
-        body.append([names[cid], _num(t.total), _num(sum(r.requests for r in groups[cid])),
-                     _usd(t.list_price_total_usd)])
-    total_tokens = sum(r.tokens for r in rows)
-    prices = [r.list_price_usd for r in rows]
-    price_total = None if any(x is None for x in prices) else sum(x or 0.0 for x in prices)
-    body.append(["Total", _num(total_tokens), _num(sum(r.requests for r in rows)),
-                 _usd(price_total)])
+        if spend is not None and cid in spend:
+            cost.append((names[cid], *spend[cid]))
+        else:
+            t = token_stats(groups[cid])
+            cost.append((names[cid], t.total, sum(r.requests for r in groups[cid]),
+                         t.list_price_total_usd))
+    cost += list(extra_spend)
+    prices = [c[3] for c in cost]
+    total_price = None if any(x is None for x in prices) else sum(x or 0.0 for x in prices)
+    body = [[n, _num(t), _num(q), usd(pr)] for n, t, q, pr in cost]
+    body.append(["Total", _num(sum(c[1] for c in cost)), _num(sum(c[2] for c in cost)),
+                 usd(total_price)])
+    source = ("every call in the run ledgers, including attempts that crashed or were rerun"
+              if spend is not None else "the result rows")
     blocks["COST"] = "\n".join(
         _table(["Config", "Model tokens", "Model requests", "Paid list-price equivalent"], body)
-        + ["", f"Actual spend: {_usd(0.0)}. Every call went to a free tier."])
+        + ["", f"Counted from {source}. Actual spend: {usd(0.0)}. Every call went to a free "
+           "tier."])
     return blocks
 
 

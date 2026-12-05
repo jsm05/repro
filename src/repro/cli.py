@@ -583,11 +583,30 @@ def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, ti
             extra = [r for r in read_rows(shard_files(results_dir / rid))
                      if r.config_id == a_config]
             spread.append((rid, *success(extra, "always")))
+        from repro.llm.budget import LedgerEntry, list_price_usd
+
+        def ledger(rid: str) -> tuple[int, int, float | None] | None:
+            entries = [LedgerEntry.model_validate_json(line)
+                       for f in sorted((results_dir / rid).glob("ledger-*.jsonl"))
+                       for line in f.read_text().splitlines() if line.strip()]
+            if not entries:
+                return None
+            return (sum(e.prompt_tokens + e.completion_tokens for e in entries), len(entries),
+                    list_price_usd(entries, prices))
+
+        spend: dict[str, tuple[int, int, float | None]] = {}
+        for rid in run_ids:
+            cids = {r.config_id for r in read_rows(shard_files(results_dir / rid))}
+            got = ledger(rid)
+            if len(cids) == 1 and got is not None:
+                spend[cids.pop()] = got
+        rerun_spend = [(f"Agent rerun (`{rid}`)", *got) for rid in spread_runs
+                 if (got := ledger(rid)) is not None]
         try:
             blocks = readme_blocks(
                 rows, quality or None, a=a_config, b0=b0_config, b1=b1_config,
                 failures_md=failures_path.read_text() if failures_path else None,
-                spread=spread)
+                spread=spread, spend=spend or None, extra_spend=rerun_spend)
             readme.write_text(fill_readme(readme.read_text(), blocks))
         except ReportError as exc:
             click.echo(f"error: {exc}", err=True)
