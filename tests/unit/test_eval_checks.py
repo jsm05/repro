@@ -153,3 +153,60 @@ def test_leak_scan_skips_post_run_events_and_separates_model_authored_text(
     assert leaks == [] and authored == ["i00: fail_to_pass in gate_check"]
     leaks, _ = write([("tool_call", "output mentions test_gold_name_here")])
     assert leaks == ["i00: fail_to_pass in tool_call"]
+
+
+FIX = """\
+diff --git a/pkg/m.py b/pkg/m.py
+--- a/pkg/m.py
++++ b/pkg/m.py
+@@ -1,4 +1,5 @@
+ def keep_attrs_default(x):
+     if keep_attrs is None:
+-        return compute(x, flag=False)
++        if keep_attrs is None:
++        return compute(x, flag=keep_attrs_flag_value)
+"""
+
+
+def test_leak_scan_leaves_out_markers_already_in_the_repo(tmp_path: Path) -> None:
+    """D-M9-4: markers already in the repo at the base commit aren't sealed, so finding them
+    isn't a leak. Lines the gold fix keeps or removes are in the repo by definition, and
+    fetched base files (when given) rule out the rest."""
+    import json
+
+    from repro.eval.checks import leak_scan
+    from repro.models import SealedView
+
+    sealed = {"i00": SealedView(gold_fix_patch=FIX, gold_test_patch="",
+                                fail_to_pass=["t.py::test_depth_invalid_value"],
+                                pass_to_pass=[])}
+    (tmp_path / "traces").mkdir()
+    (tmp_path / "traces" / "i00.jsonl").write_text(json.dumps(
+        {"seq": 0, "type": "llm_call", "payload": {"raw_note":
+         "if keep_attrs is None: and flag=keep_attrs_flag_value and test_depth_invalid_value"}})
+        + "\n")
+    leaks, _ = leak_scan(tmp_path, sealed)
+    assert leaks == ["i00: fail_to_pass in llm_call", "i00: fix_line in llm_call"]
+    kinds = [k for k in leaks]
+    assert all("context" not in k for k in kinds)
+    # The kept line (`if keep_attrs is None:`) is context in the fix: never a marker. The new
+    # line `return compute(...)` is, until the base files show it was already there.
+    leaks, _ = leak_scan(tmp_path, sealed, repo_texts={
+        "i00": "return compute(x, flag=keep_attrs_flag_value)\ndef test_depth_invalid_value():"})
+    assert leaks == []
+
+
+def test_repo_texts_fetch_the_files_both_gold_patches_touch(tmp_path: Path) -> None:
+    from repro.eval.checks import repo_texts
+
+    got: list[tuple[str, str, str]] = []
+
+    def fetch(repo: str, commit: str, path: str) -> str:
+        got.append((repo, commit, path))
+        return f"<{path}>"
+
+    records = {"i00": {"repo": "o/r", "base_commit": "abc", "patch": FIX,
+                       "test_patch": FIX.replace("pkg/m.py", "tests/test_m.py")}}
+    texts = repo_texts(records, ["i00"], fetch)
+    assert sorted(p for _, _, p in got) == ["pkg/m.py", "tests/test_m.py"]
+    assert "<pkg/m.py>" in texts["i00"] and "<tests/test_m.py>" in texts["i00"]
