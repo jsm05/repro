@@ -1,10 +1,11 @@
 # Agent settings for `repro run` on a repo outside the benchmark (M10). Same agent, gate
 # and budgets as the benchmark config A-main (eval/configs/main.yaml), with one change:
-# cross-model failover is allowed (policy: chain), since a product run cares about getting
-# an answer, not about one pinned model. Not used for any reported number.
+# cross-model failover is allowed (policy: chain over the `dev` chain in routes.yaml, which
+# starts with the primary model), since a product run cares about getting an answer, not
+# about one pinned model. Not used for any reported number.
 config_id: run
 kind: agent
-logical_model: primary
+logical_model: dev
 policy: chain
 llm: live
 max_output_tokens: 8000
