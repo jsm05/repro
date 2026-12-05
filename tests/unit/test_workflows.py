@@ -113,3 +113,19 @@ def test_dispatch_uses_the_inputs(tmp_path: Path) -> None:
                          "IN_SHARDS": "2", "IN_REF": "eval-freeze-v1", "IN_PHASE": "mutate"})
     assert (p["config"], p["run_id"], p["ref"], p["phase"], p["matrix"]) == (
         "c.yaml", "r", "eval-freeze-v1", "mutate", "[1, 2]")
+
+
+def test_report_workflow_runs_the_checks_with_sealed_records() -> None:
+    """M9: the leak canary and memorisation checks need the sealed SWT-bench records, which
+    only Actions can download. report.yml is manual, holds no secrets, exports the records
+    for the Test config and runs `repro report --check` over the given runs."""
+    import yaml
+
+    text = (WF / "report.yml").read_text()
+    wf = yaml.safe_load(text)
+    triggers = wf.get("on", wf.get(True))
+    assert list(triggers) == ["workflow_dispatch"]
+    assert "secrets." not in text
+    assert "scripts/export_instances.py --config eval/configs/main.yaml" in text
+    assert "repro report" in text and "--check" in text
+    assert "GITHUB_STEP_SUMMARY" in text  # the checks are readable without downloading
