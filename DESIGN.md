@@ -12,7 +12,7 @@ Repro takes a bug report (a GitHub issue) and a repository, and writes a test th
 
 It automates the test-first habit: before touching a fix, pin the bug down with a failing test.
 
-One sentence for interviews: "Repro is a small agent plus a verification harness that turns a bug report into a failing test you can trust. It runs entirely on free model tiers, and I can tell you exactly how often it is right and how many tokens each test takes."
+In one sentence: "Repro is a small agent plus a verification harness that turns a bug report into a failing test you can trust. It runs entirely on free model tiers, and I can tell you exactly how often it is right and how many tokens each test takes."
 
 ### What it is not
 
@@ -502,10 +502,10 @@ Assumptions: about 250K tokens and 25 requests per agent run (ceilings 600K and 
 - New problems v2 would have to solve: stronger isolation than Docker for untrusted repos, prompt injection through issue text (the bot must treat issue text as data), per-installation budgets, and environment setup without a prebuilt image.
 - M11 (stretch) ships the cheap version of this: a GitHub Action that runs inside the repo's own CI environment, which sidesteps the isolation and environment problems.
 
-## 10. Open items to settle in the first sessions
+## 10. Open items from the plan, and how they were settled
 
-- Whether NVIDIA's free endpoint has a hidden daily cap, and how stable Mistral Large 4's latency is over a whole night. Settled by M3's soak test before any eval run.
-- How to handle Mistral Large 4's reasoning tokens: 8K output cap, or lower reasoning effort if the API supports it. Settled in M3.
-- Real Gemini free limits for this project, read from AI Studio in M3. If Flash-Lite is well under about 400 requests/day, the cross-model ablation is dropped.
-- Repo visibility: public before M6 (default), or private with a cut eval. My call.
-- Settled in E0 (2026-11-19): the SWT-bench harness builds its images on a free runner (DECISIONS D-E0-1).
+- NVIDIA's free endpoint: latency varied a lot under load, and it closed silent connections at about 340 seconds. Settled with streaming and a retry for long calls (DECISIONS D-M7-17, D-M7-19).
+- Mistral Large 4's reasoning tokens: an 8K output cap per call (DECISIONS D-M3-6).
+- The optional cross-model run (`A-gemini`) was not run, so every headline number uses one model.
+- Repo visibility: public before M6, for unlimited Actions minutes.
+- The SWT-bench harness builds its images on a free runner (DECISIONS D-E0-1).

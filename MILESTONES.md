@@ -35,23 +35,7 @@ M6 can be pulled forward to right after M2 if I want the Docker risk retired ear
 
 **Repo visibility decision, needed before M6.** The plan needs about 13,500 Actions minutes (EVAL section 5). Public repos get unlimited free minutes on standard runners; private repos get 2,000 per month. Default: make the repo public before M6. Until then everything fits in the private allowance.
 
-## How every session runs
-
-Kickoff prompt (copy, change the number):
-
-```
-Project: Repro, milestone M<k>.
-Clone github.com/jsm05/repro. Read DESIGN.md, then the M<k> sections of MILESTONES.md and TEST_SPEC.md. Read DECISIONS.md (if it exists) for anything that changed since the plan.
-Build at most 2 milestones this session, starting at M<k>. Do not start a third. Write each milestone's tests from TEST_SPEC.md first, then the code.
-If something in the plan looks wrong, stop and ask me before changing it.
-Before finishing: run the full test suite, ruff and mypy. Append any deviation from DESIGN.md to DECISIONS.md. Tick the done criteria in MILESTONES.md.
-Commit with: git -c commit.gpgsign=false commit --author="Jashan Singh Mehta <71641689+jsm05@users.noreply.github.com>" (set user.name and user.email to the same so the committer matches). One commit per logical step (tests, implementation, docs). No Co-Authored-By or Claude-Session lines. Real timestamps only.
-If main was rewritten since your last fetch, rebase unpushed work onto origin/main; never force-push old history. Push to main.
-If this milestone has an Actions step, start it with the GitHub REST API and report the result, or tell me the exact gh command if you can't.
-End the session with a study list: the "Explain it" points for each milestone built, plus the key files to read. Also tell me what deviates from the plan and what I need to do, if anything.
-```
-
-Definition of done for every milestone:
+## Definition of done for every milestone
 
 - [ ] All tests listed for this milestone in TEST_SPEC.md exist and pass
 - [ ] Whole suite green: `pytest -m "not docker and not live_llm"`
@@ -59,8 +43,6 @@ Definition of done for every milestone:
 - [ ] CI green on GitHub
 - [ ] `DECISIONS.md` updated (date, decision, why) for anything that differs from DESIGN.md
 - [ ] Done criteria below ticked, pushed to `main`
-
-After each session, my own part: read the code, and be able to answer the "explain it" questions listed under that milestone without looking.
 
 ---
 
@@ -99,7 +81,6 @@ After each session, my own part: read the code, and be able to answer the "expla
 - [x] CI is green on the first push
 - [x] `bootstrap.yml` passes `actionlint` (it first runs for real in E0)
 
-**Explain it:** Why is `AgentView` a separate type instead of a flag? What does the runner count as "failed" and why are errors excluded? What can `LocalSandbox` not protect against?
 
 ---
 
@@ -171,7 +152,6 @@ gh repo edit jsm05/repro --visibility public --accept-visibility-change-conseque
 - [x] The two oracle-only cases (T2.B) pass the gate and are caught by the oracle, and the test says so explicitly
 - [x] Verification provably never touches the workspace it was given (T2.9)
 
-**Explain it:** Walk through G0 to G5 from memory. Which cheats can only the oracle catch, and what metric does that create? Why additions-only?
 
 ---
 
@@ -210,7 +190,6 @@ If this session runs long, B1 moves to M4. Nothing else moves.
 - [x] `live-smoke.yml` run green in Actions: every enabled route answered, and the ledger's token counts match what each provider reported (T3.L1)
 - [x] `soak.yml` run for one night: no hidden daily cap on the primary, or the plan adjusted and recorded (T3.L2)
 
-**Explain it:** Why check the budget before the call instead of after? Why may the eval never fail over to a different model? How does the router tell a per-minute limit from a daily quota, and why does it matter? Why a text action protocol instead of native tool calls?
 
 ---
 
@@ -236,7 +215,6 @@ If this session runs long, B1 moves to M4. Nothing else moves.
 - [x] `repro report` output is byte-identical across two runs on the same input
 - [x] B0 and B1 numbers on fixtures appear in a generated report
 
-**Explain it:** What is in the denominator of S, and why does a deferred unit not count yet? Why McNemar and not a plain difference of two percentages? How does resume avoid redoing work? What happens to a unit when the Actions job is killed at 6 hours?
 
 ---
 
@@ -260,7 +238,6 @@ If this session runs long, B1 moves to M4. Nothing else moves.
 - [x] Agent config plugs into `repro eval` on fixtures and shows up in the report next to B0 and B1
 - [x] Live fixture run in Actions completed, cassettes committed, and the hermetic suite replays them
 
-**Explain it:** List the stop conditions and what each protects against. What does the state card contain and why does trimming need it? What happens when quota runs out halfway through an agent run? Why a shell tool?
 
 ---
 
@@ -293,7 +270,6 @@ gh run watch --repo jsm05/repro
 - [x] No containers left after a killed run; disk is reclaimed between instances (T6.D7; `SWTBenchDataset.release` logs free disk after each instance, about 106 GB after matplotlib in the gold run)
 - [x] A static check confirms no workflow uses `pull_request_target` and secrets appear only in steps that need them (T6.10)
 
-**Explain it:** What does each Docker flag defend against? What is the threat model and where does it stop? How could the fix leak into the agent's view, and what blocks each path? Why can't a fork's pull request read the API keys?
 
 ---
 
@@ -323,7 +299,6 @@ If a round does not finish in one go (quota or the 6-hour limit), run the same c
 - [x] Model decision recorded (D-M7-10: Mistral Large 4 kept, 9/13 vs a floor of 3/15)
 - [x] Tag `eval-freeze-v1` pushed (on `9c14483`, D-M7-19)
 
-**Explain it:** Why is tuning on Test a problem even if I do not mean to cheat? What changed between rounds and what did each change buy? Why 50 and not 433, and what does 50 cost in precision?
 
 ---
 
@@ -344,7 +319,6 @@ If a round does not finish in one go (quota or the 6-hour limit), run the same c
 - [x] The audit flags the hash-order fixture's careless test and passes its careful test (T8.6)
 - [x] Report shows mutation and flaky sections populated from fixture data (`tests/e2e/test_quality_report.py`)
 
-**Explain it:** What does mutation score tell me that fail-before/pass-after does not? Why compare against gold tests instead of quoting the raw score? What flip rate can 10 runs realistically detect?
 
 ---
 
@@ -383,7 +357,6 @@ Fallback if Actions is not usable: the same `repro eval` command on my own x86_6
 - [x] Failure notes written with counts and examples (`eval/reports/test/failures.md`)
 - [x] Nightly schedule turned off (never turned on: no `eval/active_run.yaml` was committed, so every nightly run exited)
 
-**Explain it:** Every headline number, its denominator, and its CI. Where the agent fails and why. What N=50 lets me claim and what it does not. What I would do next with a paid model.
 
 ---
 
@@ -396,7 +369,6 @@ Fallback if Actions is not usable: the same `repro eval` command on my own x86_6
 - `repro run` on one real open-source repo outside SWE-bench, with a `.repro.yml`, documented start to finish. Public repo only, since the free routes may train on prompts.
 - 90-second demo: issue text, `repro run`, `repro show` timeline, test fails, apply fix, test passes, token and list-price line.
 - `docs/V2_GITHUB_APP.md` expanded from DESIGN section 9, including the no-training-routes rule for private code.
-- `docs/DEFENSE.md`: the 15 questions an interviewer would ask, with my answers.
 
 **Done when**
 - [x] README opens with the generated results table and headline sentence (`repro report --readme`; T10.1 regenerates it in CI)
