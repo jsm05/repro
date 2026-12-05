@@ -42,15 +42,24 @@ sleep 5
 
 ids=$(python -c "import json; print(' '.join(json.load(open('runs/demo/candidates/sqlglot__local.json'))['test_ids']))")
 files=$(python -c "import json; print(' '.join(sorted({t.split('::')[0] for t in json.load(open('runs/demo/candidates/sqlglot__local.json'))['test_ids']})))")
-say "Run it on the buggy code: it fails."
+say "Run it on the buggy code:"
 show "git -C sqlglot apply ../runs/demo/candidates/sqlglot__local.diff"
-show "pytest -q $files" "(cd sqlglot && python -m pytest -q -p no:cacheprovider $ids 2>&1 | tail -5)"
+show "pytest -q $files" "(cd sqlglot && python -m pytest -q -p no:cacheprovider $ids > /tmp/before.txt 2>&1); before=\$?; tail -5 /tmp/before.txt"
 sleep 4
 
-say "Apply the real fix (source only, its tests left out) and run it again: it passes."
+say "Apply the real fix (source only, its tests left out) and run it again:"
 show "git -C sqlglot apply ../fix.patch"
-show "pytest -q $files" "(cd sqlglot && python -m pytest -q -p no:cacheprovider $ids 2>&1 | tail -2)"
-sleep 4
+show "pytest -q $files" "(cd sqlglot && python -m pytest -q -p no:cacheprovider $ids > /tmp/after.txt 2>&1); after=\$?; tail -3 /tmp/after.txt"
+sleep 3
+# The verdict comes from the exit codes above, never from this script's expectations.
+if [ "$before" -ne 0 ] && [ "$after" -eq 0 ]; then
+  say "Fails on the bug, passes with the fix: reproduced."
+elif [ "$before" -ne 0 ]; then
+  say "Still fails with the fix: the test asserts more than the fix does (WRONG_TEST)."
+else
+  say "Passes on the buggy code: not a reproduction."
+fi
+sleep 2
 
 say "Cost:"
 show "grep -E 'tokens|list-price' runs/demo/summary.md"
