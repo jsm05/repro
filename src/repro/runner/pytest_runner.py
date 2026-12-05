@@ -192,7 +192,12 @@ def parse_report(report: str, workdir: str, requested: Sequence[str]) -> dict[st
         if rec.get("kind") == "collect":
             collect_errors[str(rec.get("nodeid", ""))] = str(rec.get("longrepr", ""))
         elif rec.get("kind") == "test":
-            tests.setdefault(str(rec["nodeid"]), {})[str(rec["when"])] = rec
+            phases = tests.setdefault(str(rec["nodeid"]), {})
+            prev = phases.get(str(rec["when"]))
+            # pytest 9 reports each unittest subTest as its own `call` report for the same
+            # node id, then a final one for the test itself: a failed subtest must win.
+            if prev is None or prev["outcome"] != "failed":
+                phases[str(rec["when"])] = rec
 
     outcomes = {nid: _classify(nid, phases, workdir) for nid, phases in tests.items()}
     for cid, longrepr in collect_errors.items():
