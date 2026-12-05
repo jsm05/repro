@@ -52,10 +52,10 @@ jobs:
           for r in $RUNS; do git archive origin/results "results/$r" | tar -x -C /tmp/results; done
       - name: Report with checks
         run: |
-          args=""
-          for r in $RUNS; do args="$args --run $r"; done
+          args=()
+          for r in $RUNS; do args+=(--run "$r"); done
           set +e
-          repro report $args --results-dir /tmp/results/results --check --title "$TITLE" --out /tmp/report/report.md
+          repro report "${args[@]}" --results-dir /tmp/results/results --check --title "$TITLE" --out /tmp/report/report.md
           status=$?
           set -e
           cat /tmp/report/report.md >> "$GITHUB_STEP_SUMMARY"
