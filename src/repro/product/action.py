@@ -6,8 +6,9 @@ A monthly token budget per repository is checked before any model call and caps 
 
 Safety, because issue text reaches the model and the agent's commands run on the CI runner
 (`LocalSandbox` is not a security boundary):
-- A run starts only when someone with triage rights applies the label, or when a trusted
-  author (owner, member, collaborator) opens the issue already labelled.
+- A run starts only on a `labeled` event: someone with triage rights applied the label to
+  another person's issue, or a trusted author (owner, member, collaborator) labelled their
+  own. One event, one run.
 - The model keys are never passed to the agent's commands (`LocalSandbox.exec` uses a
   minimal environment), and the action refuses to run if `actions/checkout` left a token
   in `.git/config` (use `persist-credentials: false`).
@@ -48,6 +49,8 @@ class Trigger:
     labels: tuple[str, ...]
     added_label: str | None
     author_association: str
+    author: str
+    sender: str
 
 
 def parse_event(event: dict[str, Any]) -> Trigger:
@@ -59,22 +62,26 @@ def parse_event(event: dict[str, Any]) -> Trigger:
                    title=str(issue.get("title") or ""), body=str(issue.get("body") or ""),
                    labels=tuple(str(lab.get("name", "")) for lab in issue.get("labels") or []),
                    added_label=added,
-                   author_association=str(issue.get("author_association") or "NONE"))
+                   author_association=str(issue.get("author_association") or "NONE"),
+                   author=str((issue.get("user") or {}).get("login", "")),
+                   sender=str((event.get("sender") or {}).get("login", "")))
 
 
 def trigger_ok(t: Trigger, label: str) -> tuple[bool, str]:
-    if t.action == "labeled":
-        if t.added_label != label:
-            return False, f"the label added was not `{label}`"
-        return True, ""  # only people with triage rights can label
-    if t.action == "opened":
-        if label not in t.labels:
-            return False, f"the issue has no `{label}` label"
-        if t.author_association not in TRUSTED_AUTHORS:
-            return False, ("the author is not trusted (owner, member or collaborator); "
-                           f"a maintainer can apply `{label}` to start a run")
+    """GitHub sends `labeled` (as well as `opened`) when an issue is created with labels, so
+    only `labeled` starts a run, and it starts exactly one. The label counts if someone other
+    than the author applied it (that takes triage rights), or if the author is trusted. An
+    issue template that labels an outsider's issue on creation doesn't start a run."""
+    if t.action != "labeled":
+        return False, f"ignored issue action `{t.action}` (runs start on `labeled`)"
+    if t.added_label != label:
+        return False, f"the label added was not `{label}`"
+    if t.sender and t.sender != t.author:
         return True, ""
-    return False, f"ignored issue action `{t.action}`"
+    if t.author_association in TRUSTED_AUTHORS:
+        return True, ""
+    return False, ("the author is not trusted (owner, member or collaborator) and labelled "
+                   f"the issue themselves; a maintainer can apply `{label}` to start a run")
 
 
 @dataclass

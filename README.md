@@ -147,7 +147,7 @@ Repro builds a Docker image from `.repro.yml` (installs at build time, no networ
 # .github/workflows/repro.yml
 on:
   issues:
-    types: [opened, labeled]
+    types: [labeled]
 permissions:
   contents: write   # stores this month's token use on a repro-state branch
   issues: write
@@ -169,7 +169,7 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
 ```
 
-A run starts only when someone with triage rights applies the `bug` label, or when an owner, member or collaborator opens an issue with it. Issue text reaches the model, and the agent's commands run on the runner, so untrusted authors can't trigger it. Only public code belongs on free model routes. A full example repo: [examples/action-toy](examples/action-toy/).
+A run starts only when the `bug` label is applied by someone with triage rights, or by an owner, member or collaborator on their own issue. Issue text reaches the model, and the agent's commands run on the runner, so untrusted authors can't trigger it. Only public code belongs on free model routes. A full example repo: [examples/action-toy](examples/action-toy/).
 
 ## Who it is for and why
 

@@ -2,11 +2,11 @@ name: repro
 
 # Repro on bug issues: writes a test that fails on the current code for the issue's reason
 # and comments it, only if Repro's gate confirms it. Runs when a maintainer applies the
-# `bug` label, or when a trusted author opens an issue with it.
+# `bug` label (also when they pick it while opening the issue).
 
 on:
   issues:
-    types: [opened, labeled]
+    types: [labeled]
 
 permissions:
   contents: write   # stores this month's token use on the repro-state branch
