@@ -387,3 +387,22 @@ Two disagreements with the official harness, both listed:
 - `django__django-14752`: ours is WRONG_TEST. The candidate test uses `dict | dict` (Python 3.9+), and the Django 4.0 environment runs Python 3.8 (SWT-bench constants). So the test errors after the fix, and our verdict is right. The official "resolved" is probably its Django parser misreading a test with a docstring (seen before, D-M6-17). Not traced, because the official-score workflow keeps only the summary.
 - `django__django-14238`: ours is REPRODUCED (two clean F→P tests), and the official verdict is unresolved. Undiagnosed, for the same reason.
 Agreement is still 44 of 46 (95.7%), so the target is hit.
+
+**D-M10-1. The README's numbers are generated, and list prices are filled at report time.**
+`repro report --readme README.md` fills the RESULTS, FAILURES and COST blocks between markers, and T10.1 regenerates the README from `eval/results` in CI and fails on any difference.
+- Result numbers are generated. The published reference scores and design constants ("3 of 3 runs") are quoted, not generated.
+- The paid list prices were never filled before Test, so every row recorded `list_price_usd: null`. Rows do record their exact input and output tokens and their one model, so the report now prices a row from those tokens and `src/repro/llm/list_prices.yaml`: Mistral Large 4 at $0.70 in and $2.10 out per million tokens (docs.mistral.ai, 2026-12-05). A recorded price is never overwritten, and a row with no model calls costs $0.
+- The cost block counts every call in the run ledgers, including attempts that crashed, were deferred or were killed and rerun. Result rows leave those out: `test-A` rows hold 5.2M tokens, its ledgers 6.6M. The two agent reruns are included.
+
+**D-M10-2. `repro run`: one issue on a repo outside the benchmark.**
+A `.repro.yml` gives the Python version, any system packages, the install commands and the test folders. Repro builds `python:<v>-slim` with the repo at `/testbed` and the installs run at build time (network on), then hardens it the same way as benchmark images (single-commit `.git`, no network after). It runs the same agent and online gate. With `--fix`, it also runs the oracle. Output goes in the results layout, so `repro show` reads it.
+- Product config `config/run.yaml` is the A-main agent with failover along the `dev` chain. It isn't used for any reported number.
+- The first real run died before any model call because `run.yaml` named a chain that didn't exist. Unit tests used a fake model, so they never loaded the real config. A test now resolves the shipped config against the shipped routes.
+
+**D-M10-3. Real-repo run: tobymao/sqlglot#9490, reproduced.**
+Chosen because sqlglot isn't in SWE-bench, and the fix (c4f748e, 2026-12-03, one line) landed two months after the model's release. The issue names the cause, so it's an easy bug, and this checks the product path, not hard-case skill. Result: the gate passed on the first check, the two bug tests went F→P, and a guard test stayed P→P, with 7 calls and 20,821 tokens. Write-up and output: `examples/sqlglot-9490/`.
+
+**D-M10-4. Bug found by the demo: a failed unittest `subTest` didn't fail its test.**
+pytest 9 reports each `subTest` as its own `call` report for the test's node id, then a final passing one, and the parser kept the last. In the demo run, the agent's main test had a failing subtest on the buggy code. The recording showed pytest printing "failed", while the gate and oracle recorded P→P for that test. The run still counted as reproduced, through its other test. The parser now keeps a failed `call` report over later ones.
+- The benchmark is unaffected: SWT-bench environments run older pytest without built-in subtests, and Test ran on the freeze.
+- The demo is re-recorded after the fix.
