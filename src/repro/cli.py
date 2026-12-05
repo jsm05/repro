@@ -831,6 +831,66 @@ def run_cmd(repo_dir: Path, issue_path: Path, repo_config: Path | None, fix_path
         click.echo(f"\n{res.candidate.diff}", nl=False)
 
 
+@main.command("action")
+@click.option("--event", "event_path", type=click.Path(exists=True, dir_okay=False, path_type=Path),
+              required=True, help="The webhook payload ($GITHUB_EVENT_PATH).")
+@click.option("--repo", "repo_dir", type=click.Path(exists=True, file_okay=False, path_type=Path),
+              default=Path("."), show_default=True)
+@click.option("--label", default="bug", show_default=True)
+@click.option("--budget-tokens", type=int, default=1_000_000, show_default=True,
+              help="Monthly token budget for this repository.")
+@click.option("--usage", "usage_path", type=click.Path(dir_okay=False, path_type=Path),
+              required=True, help="JSON file holding this month's token use.")
+@click.option("--test-dirs", default="tests", show_default=True,
+              help="Space-separated test folders.")
+@click.option("--out", "out_dir", type=click.Path(file_okay=False, path_type=Path),
+              default=Path("repro-out"), show_default=True)
+@click.option("--agent-config", type=click.Path(dir_okay=False, path_type=Path), default=None)
+@click.option("--routes", "routes_path", type=click.Path(path_type=Path), default=None)
+@click.option("--github-output", type=click.Path(dir_okay=False, path_type=Path), default=None,
+              envvar="GITHUB_OUTPUT", help="Where to write `comment=` and `comment_path=`.")
+def action_cmd(event_path: Path, repo_dir: Path, label: str, budget_tokens: int,
+               usage_path: Path, test_dirs: str, out_dir: Path, agent_config: Path | None,
+               routes_path: Path | None, github_output: Path | None) -> None:
+    """GitHub Action step: on a trusted bug issue, write a test; comment only if the gate passed."""
+    import datetime as dt
+    import json
+
+    from repro.config import EvalConfig
+    from repro.eval.execute import LLMHandle
+    from repro.llm.budget import load_list_prices
+    from repro.product.action import ActionError, run_action
+
+    def emit(comment: bool, path: Path | None) -> None:
+        if github_output is not None:
+            with github_output.open("a") as f:
+                f.write(f"comment={'true' if comment else 'false'}\n")
+                f.write(f"comment_path={path or ''}\n")
+
+    cfg = EvalConfig.from_yaml(agent_config or shipped_file("config/run.yaml"))
+    routes = routes_path or shipped_file("config/routes.yaml")
+
+    def llm_factory(iid: str) -> LLMHandle:
+        from repro.eval.llm_setup import live_factory
+        from repro.llm.registry import Registry
+
+        out_dir.mkdir(parents=True, exist_ok=True)
+        make, _ = live_factory(cfg, Registry.from_yaml(routes), out_dir, "action", 1, 1)
+        return make(iid)
+
+    try:
+        res = run_action(json.loads(event_path.read_text()), repo_dir, label=label,
+                         budget_tokens=budget_tokens, usage_path=usage_path, out_dir=out_dir,
+                         cfg=cfg, llm_factory=llm_factory, test_dirs=test_dirs.split(),
+                         today=dt.datetime.now(dt.UTC).date(), prices=load_list_prices())
+    except ActionError as exc:
+        click.echo(f"error: {exc}", err=True)
+        emit(False, None)
+        raise SystemExit(2) from exc
+    click.echo(f"repro action: {res.reason}; tokens this run: {res.tokens:,}")
+    emit(res.comment, res.comment_path)
+
+
 @main.command("show")
 @click.argument("run_id")
 @click.argument("instance_id")

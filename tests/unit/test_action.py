@@ -94,7 +94,7 @@ def test_gate_fail_posts_nothing(tmp_path: Path) -> None:
     repo = _repo(tmp_path)
     passing = ("from pager.pages import paginate\n\n\ndef test_ok():\n"
                "    assert paginate([1, 2, 3], 0, 1) is not None\n")
-    script = [write(passing), act("check"), act("submit")]
+    script = [write(passing), act("check"), act("abstain", reason="cannot reproduce")]
     res = run_action(event(), repo, label="bug", budget_tokens=1_000_000,
                      usage_path=tmp_path / "usage.json", out_dir=tmp_path / "out", cfg=CFG,
                      llm_factory=_factory(script, Ledger(tmp_path / "l.jsonl")),
