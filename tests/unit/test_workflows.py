@@ -182,3 +182,26 @@ def test_demo_workflow_records_a_real_run_and_says_waits_are_compressed() -> Non
     assert "it passes" not in script and "it fails" not in script
     assert '"$after" -eq 0' in script
     assert check_workflows.check(WF / "demo.yml") == []
+
+
+def test_action_is_injection_safe_and_keeps_tokens_away_from_the_agent() -> None:
+    """M11: action.yml never puts `${{ }}` inside `run:`, the step that runs the agent gets
+    no GitHub token, and the example workflow checks out without persisted credentials."""
+    import yaml
+
+    root = WF.parent.parent
+    action = yaml.safe_load((root / "action.yml").read_text())
+    steps = action["runs"]["steps"]
+    for step in steps:
+        assert "${{" not in step.get("run", ""), step.get("name")
+    agent = next(s for s in steps if "repro action" in s.get("run", ""))
+    assert "github-token" not in yaml.safe_dump(agent.get("env") or {})
+    assert "GH_TOKEN" not in (agent.get("env") or {})
+    example = (root / "examples" / "action-toy" / ".github" / "workflows" / "repro.yml")
+    wf = yaml.safe_load(example.read_text())
+    assert wf.get("on", wf.get(True)) == {"issues": {"types": ["opened", "labeled"]}}
+    job = next(iter(wf["jobs"].values()))
+    checkout = next(s for s in job["steps"] if str(s.get("uses", "")).startswith(
+        "actions/checkout"))
+    assert checkout["with"]["persist-credentials"] is False
+    assert any(str(s.get("uses", "")).startswith("jsm05/repro@") for s in job["steps"])
