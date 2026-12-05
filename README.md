@@ -130,6 +130,47 @@ repro report --run test-A --run test-B0 --run test-B1 --results-dir eval/results
 
 The benchmark runs in GitHub Actions as resumable batches (free on public repos): the **eval** workflow, then **report** for the checks. The steps are in [MILESTONES.md](MILESTONES.md) under M9.
 
+## Use it on your own repo
+
+**One issue, from the command line.** Add a `.repro.yml` describing the test environment, then run:
+
+```bash
+repro run --repo path/to/repo --issue issue.md            # agent + gate
+repro run --repo path/to/repo --issue issue.md --fix fix.patch   # also check against a fix
+```
+
+Repro builds a Docker image from `.repro.yml` (installs at build time, no network after), runs the agent and the gate, and writes the test, a summary and a trace (`repro show`). A worked example on a bug outside the benchmark: [examples/sqlglot-9490](examples/sqlglot-9490/README.md).
+
+**On every bug issue, as a GitHub Action.** Repro runs in your repository's own CI job, writes a test, and comments it on the issue only if the gate confirms it. It never comments otherwise.
+
+```yaml
+# .github/workflows/repro.yml
+on:
+  issues:
+    types: [opened, labeled]
+permissions:
+  contents: write   # stores this month's token use on a repro-state branch
+  issues: write
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[test]"        # your project's own setup
+      - uses: jsm05/repro@main
+        with:
+          budget-tokens: "500000"            # per month, checked before every call
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+```
+
+A run starts only when someone with triage rights applies the `bug` label, or when an owner, member or collaborator opens an issue with it. Issue text reaches the model, and the agent's commands run on the runner, so untrusted authors can't trigger it. Only public code belongs on free model routes. A full example repo: [examples/action-toy](examples/action-toy/).
+
 ## Who it is for and why
 
 At my backend internship I write the failing test first, then the fix. Most of the time goes into the first half. Small teams without QA often skip it, so fixes ship unverified.
@@ -154,6 +195,9 @@ A chat prompt can write a test. It can't tell you whether that test fails for th
 | [RISKS.md](RISKS.md) | What can go wrong and what the plan does about it |
 | [DECISIONS.md](DECISIONS.md) | Every change from the plan and why |
 | [eval/reports/test/](eval/reports/test/) | The final report, failure notes, leak canary hits, run-to-run spread |
+| [examples/](examples/) | A real-repo run (sqlglot) and the GitHub Action's demo repo |
+| [action.yml](action.yml) | The GitHub Action |
+| [docs/V2_GITHUB_APP.md](docs/V2_GITHUB_APP.md) | Design for a hosted GitHub App version |
 
 ## Roadmap
 
@@ -164,7 +208,7 @@ A chat prompt can write a test. It can't tell you whether that test fails for th
 - [x] M10: real-repo run, demo and write-up
 - [ ] M11 (stretch): GitHub Action that comments a failing test on new issues
 
-v2 idea: a GitHub App that does this on every new bug issue and stays silent unless the gate passes. Design notes are in [DESIGN.md](DESIGN.md#9-v2-github-app-design-only).
+v2 idea: a hosted GitHub App with stronger isolation and private-code routes. The design is in [docs/V2_GITHUB_APP.md](docs/V2_GITHUB_APP.md).
 
 ## Limitations
 

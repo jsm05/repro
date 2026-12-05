@@ -1,6 +1,6 @@
 # v2: Repro as a GitHub App (design only)
 
-This expands [DESIGN.md section 9](../DESIGN.md#9-v2-github-app-design-only) using what the benchmark taught. Nothing here is built. M11 (stretch) is the cheap version: a GitHub Action that runs in the repo's own CI.
+This expands [DESIGN.md section 9](../DESIGN.md#9-v2-github-app-design-only) using what the benchmark taught. Nothing here is built yet. The cheap version already exists: the [GitHub Action](../action.yml) runs in the repository's own CI, which sidesteps the isolation and environment problems below.
 
 ## What it does
 
