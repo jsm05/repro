@@ -1,32 +1,55 @@
 building the test environment for target from .repro.yml ...
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/repro", line 6, in <module>
-    sys.exit(main())
-             ^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/click/core.py", line 1653, in __call__
-    return self.main(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/click/core.py", line 1560, in main
-    rv = self.invoke(ctx)
-         ^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/click/core.py", line 2054, in invoke
-    return _process_result(sub_ctx.command.invoke(sub_ctx))
-                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/click/core.py", line 1414, in invoke
-    return ctx.invoke(self.callback, **ctx.params)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/click/core.py", line 911, in invoke
-    return callback(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/repro/repro/src/repro/cli.py", line 813, in run_cmd
-    llm_factory, _ = live_factory(cfg, Registry.from_yaml(routes_path), run_dir, rid, 1, 1)
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/repro/repro/src/repro/eval/llm_setup.py", line 72, in live_factory
-    logicals = chain_logicals(cfg, registry)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/repro/repro/src/repro/eval/llm_setup.py", line 52, in chain_logicals
-    usable = [m for m in registry.chain(cfg.logical_model) if registry.enabled_routes(m)]
-                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/repro/repro/src/repro/llm/registry.py", line 140, in chain
-    raise ConfigError(f"unknown chain {name!r}")
-repro.llm.registry.ConfigError: unknown chain 'primary'
+route gemini/flash-lite: limits never verified
+route nvidia/nemotron-3-ultra: limits never verified
+repro run: target__local
+  test: tests/test_literal_number_precision.py::TestLiteralNumberPrecision::test_negative_decimal_not_truncated, tests/test_literal_number_precision.py::TestLiteralNumberPrecision::test_negative_decimal_high_precision_roundtrip, tests/test_literal_number_precision.py::TestLiteralNumberPrecision::test_negative_int_and_float_still_work
+  gate: passed (fails on the buggy code for the issue's reason, 3 of 3 runs); stop: SUBMITTED
+  oracle (with the fix): test_negative_decimal_not_truncated F→P, test_negative_decimal_high_precision_roundtrip F→P, test_negative_int_and_float_still_work P→P
+  model: mistralai/mistral-large-4-1t-a52b; requests: 7; tokens: 20,821 (19,863 in, 958 out)
+  paid list-price equivalent: $0.0159; actual spend: $0.00
+  trace: repro show sqlglot-9490 target__local --results-dir /tmp/runs
+
+diff --git a/tests/test_literal_number_precision.py b/tests/test_literal_number_precision.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_literal_number_precision.py
+@@ -0,0 +1,39 @@
++import unittest
++from decimal import Decimal
++
++from sqlglot import exp
++
++
++class TestLiteralNumberPrecision(unittest.TestCase):
++    def test_negative_decimal_not_truncated(self):
++        # Negative Decimals with more than 28 significant digits must not be
++        # truncated by the default Decimal context precision (28) when
++        # Literal.number applies abs() and wraps the literal in a Neg.
++        pos = Decimal("1.123456789012345678901234567890")
++        neg = Decimal("-1.123456789012345678901234567890")
++
++        pos_lit = exp.Literal.number(pos)
++        neg_lit = exp.Literal.number(neg)
++
++        self.assertIsInstance(pos_lit, exp.Literal)
++        self.assertEqual(pos_lit.this, str(pos))
++        self.assertEqual(pos_lit.sql(dialect="duckdb"), "1.123456789012345678901234567890")
++
++        self.assertIsInstance(neg_lit, exp.Neg)
++        self.assertIsInstance(neg_lit.this, exp.Literal)
++        self.assertEqual(neg_lit.this.this, str(pos))
++        self.assertEqual(
++            neg_lit.sql(dialect="duckdb"), "-1.123456789012345678901234567890"
++        )
++
++    def test_negative_decimal_high_precision_roundtrip(self):
++        neg = Decimal("-123456789012345678901234567890123456789.987654321")
++        lit = exp.Literal.number(neg)
++        self.assertIsInstance(lit, exp.Neg)
++        self.assertEqual(lit.sql(), f"-{Decimal('-123456789012345678901234567890123456789.987654321').copy_abs()}")
++        self.assertEqual(lit.sql(), "-123456789012345678901234567890123456789.987654321")
++
++    def test_negative_int_and_float_still_work(self):
++        self.assertEqual(exp.Literal.number(-5).sql(), "-5")
++        self.assertEqual(exp.Literal.number(-1.5).sql(), "-1.5")
++        self.assertEqual(exp.Literal.number(5).sql(), "5")
