@@ -185,8 +185,9 @@ def test_demo_workflow_records_a_real_run_and_says_waits_are_compressed() -> Non
 
 
 def test_action_is_injection_safe_and_keeps_tokens_away_from_the_agent() -> None:
-    """M11: action.yml never puts `${{ }}` inside `run:`, the step that runs the agent gets
-    no GitHub token, and the example workflow checks out without persisted credentials."""
+    """T11.3 (injection): action.yml never puts `${{ }}`, so never issue text, inside `run:`.
+    The step that runs the agent gets no GitHub token, and the example workflow checks out
+    without persisted credentials."""
     import yaml
 
     root = WF.parent.parent

@@ -77,6 +77,7 @@ def _factory(script: list[str], ledger: Ledger) -> Any:
 
 
 def test_gate_pass_writes_a_comment_and_counts_tokens(tmp_path: Path) -> None:
+    """T11.3: the comment carries the test, the failure output and the token count."""
     repo = _repo(tmp_path)
     usage = tmp_path / "usage.json"
     script = [act("view", path="pager/pages.py"), write(), act("check"), act("submit")]
@@ -90,10 +91,12 @@ def test_gate_pass_writes_a_comment_and_counts_tokens(tmp_path: Path) -> None:
     assert "test_full_page_has_size_items" in text and "AssertionError" in text
     assert "```diff" in text and "pytest" in text
     assert "suggestion" in text.lower()  # never presented as verified against a fix
+    assert "Tokens:" in text
     assert Usage.load(usage, DEC).tokens == res.tokens > 0
 
 
 def test_gate_fail_posts_nothing(tmp_path: Path) -> None:
+    """T11.1: the gate fails, so no comment."""
     repo = _repo(tmp_path)
     passing = ("from pager.pages import paginate\n\n\ndef test_ok():\n"
                "    assert paginate([1, 2, 3], 0, 1) is not None\n")
@@ -107,6 +110,7 @@ def test_gate_fail_posts_nothing(tmp_path: Path) -> None:
 
 
 def test_exhausted_budget_skips_before_any_model_call(tmp_path: Path) -> None:
+    """T11.2: the monthly budget is spent: no run, no comment."""
     repo = _repo(tmp_path)
     usage = tmp_path / "usage.json"
     Usage(month="2026-12", tokens=1000).save(usage)
