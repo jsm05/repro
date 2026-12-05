@@ -124,3 +124,21 @@ def test_report_cli_writes_the_readme(tmp_path: Any) -> None:
     assert out.exit_code == 0, out.output
     text = readme.read_text()
     assert "reproduces **50.0%**" in text and "| slowed by rate limits" in text
+
+
+def test_cost_block_uses_the_ledgers_and_rows_with_no_calls_cost_nothing() -> None:
+    """The cost block counts every call made (ledgers), including attempts that crashed or
+    were deferred and rerun, which result rows don't carry. A row with no model calls (an
+    infra error before the first call) costs $0, not "unknown"."""
+    priced = fill_list_prices(rows() + [row(5, O.INFRA_ERROR, "A", "agent", model="",
+                                           tokens_in=0, tokens_out=0)],
+                              {"vendor/model-x": (1.0, 2.0)})
+    assert priced[-1].list_price_usd == 0.0
+    blocks = readme_blocks(priced, None, a="A", b0="B0", b1="B1",
+                           spend={"A": (123_456, 78, 1.5), "B0": (10, 1, 0.25),
+                                  "B1": (20, 2, None)})
+    cost = blocks["COST"]
+    assert "| Repro agent | 123,456 | 78 | $1.50 |" in cost
+    assert "| Total | 123,486 | 81 | n/a |" in cost
+    assert "Actual spend: $0.00." in cost
+    assert "``" not in blocks["RESULTS"]  # no empty model name from a call-less row
