@@ -14,6 +14,7 @@ import statistics
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 from repro.eval.metrics import mcnemar_exact
 from repro.eval.rows import ResultRow
@@ -249,10 +250,70 @@ def render(checks: Sequence[Check], target_rows: Sequence[tuple[str, str, bool |
 POST_RUN_EVENTS = frozenset({"freeze", "oracle", "disk"})
 
 
-def leak_scan(run_dir: object, sealed: Mapping[str, SealedView]) -> tuple[list[str], list[str]]:
+def base_text(sealed: SealedView) -> str:
+    """Lines the gold patches keep or remove: in the repo at the base commit by definition."""
+    out = []
+    for patch in (sealed.gold_fix_patch, sealed.gold_test_patch):
+        for line in patch.splitlines():
+            if line[:1] in (" ", "-") and not line.startswith("---"):
+                out.append(line[1:].strip())
+    return "\n".join(out)
+
+
+def repo_texts(records: Mapping[str, Mapping[str, Any]], ids: Sequence[str],
+               fetch: Callable[[str, str, str], str]) -> dict[str, str]:
+    """Per instance, the issue text plus the base-commit text of every file either gold
+    patch touches, from `fetch(repo, commit, path)`. Neither is sealed (D-M9-4)."""
+    from repro.gate.scope import parse_diff
+
+    out: dict[str, str] = {}
+    for iid in ids:
+        rec = records.get(iid)
+        if rec is None:
+            continue
+        paths = sorted({f.path for p in (rec["patch"], rec["test_patch"])
+                        for f in parse_diff(str(p))})
+        files = [fetch(str(rec["repo"]), str(rec["base_commit"]), p) for p in paths]
+        out[iid] = "\n".join([str(rec.get("problem_statement", "")), *files])
+    return out
+
+
+def github_fetch(cache_dir: object) -> Callable[[str, str, str], str]:
+    """Fetch a file at a commit from raw.githubusercontent.com, cached on disk. A file
+    missing at the base commit (added by the patch) reads as empty."""
+    import hashlib
+    import urllib.error
+    import urllib.request
+    from pathlib import Path
+
+    cache = Path(str(cache_dir))
+
+    def fetch(repo: str, commit: str, path: str) -> str:
+        key = cache / hashlib.sha256(f"{repo}@{commit}:{path}".encode()).hexdigest()
+        if key.exists():
+            return key.read_text(errors="replace")
+        url = f"https://raw.githubusercontent.com/{repo}/{commit}/{path}"
+        try:
+            with urllib.request.urlopen(url, timeout=60) as resp:
+                text = str(resp.read().decode("utf-8", errors="replace"))
+        except urllib.error.HTTPError as exc:
+            if exc.code != 404:
+                raise
+            text = ""
+        cache.mkdir(parents=True, exist_ok=True)
+        key.write_text(text)
+        return text
+
+    return fetch
+
+
+def leak_scan(run_dir: object, sealed: Mapping[str, SealedView],
+              repo_texts: Mapping[str, str] | None = None) -> tuple[list[str], list[str]]:
     """(leaks, model-authored) hits of sealed markers in a run's traces. Post-run events are
     skipped. A marker that also appears in the instance's own candidate diff is something
-    the model wrote (a test named like the gold one, say): listed apart, not a leak."""
+    the model wrote (a test named like the gold one, say): listed apart, not a leak.
+    Markers already in the repo are left out: lines the gold patches keep or remove always,
+    and the fetched base files when `repo_texts` has them (D-M9-4)."""
     import json
     from pathlib import Path
 
@@ -267,7 +328,7 @@ def leak_scan(run_dir: object, sealed: Mapping[str, SealedView]) -> tuple[list[s
             continue
         cand = root / "candidates" / f"{iid}.diff"
         own = cand.read_text(errors="replace") if cand.exists() else ""
-        marks = markers(s)
+        marks = markers(s, base_text(s) + "\n" + (repo_texts or {}).get(iid, ""))
         seen: set[str] = set()
         for line in trace.read_text(errors="replace").splitlines():
             event = json.loads(line)
@@ -310,7 +371,8 @@ def run_checks(results_dir: object, run_ids: Sequence[str], rows: Sequence[Resul
                quality: Mapping[str, Mapping[str, Mapping[str, dict[str, object]]]],
                build_text: Callable[[], str], *, a_config: str, b0_config: str,
                fixtures_root: str, swt_records: str,
-               exceptions: Mapping[str, Mapping[str, str]], free_routes: set[str]
+               exceptions: Mapping[str, Mapping[str, str]], free_routes: set[str],
+               fetch: Callable[[str, str, str], str] | None = None,
                ) -> tuple[list[Check], list[tuple[str, str, bool | None]]]:
     """Every EVAL section 6 check and the section 9 targets for these runs."""
     import json
@@ -341,7 +403,12 @@ def run_checks(results_dir: object, run_ids: Sequence[str], rows: Sequence[Resul
         sealed = sealed_views(cfg.dataset, expected, fixtures_root, swt_records)
         if sealed is not None:
             leak_ran = True
-            leaks, authored = leak_scan(run_dir, sealed)
+            texts: dict[str, str] | None = None
+            if fetch is not None and cfg.dataset == "swtbench":
+                from repro.datasets.swtbench import SWTBenchDataset
+
+                texts = repo_texts(SWTBenchDataset(swt_records).records, expected, fetch)
+            leaks, authored = leak_scan(run_dir, sealed, texts)
             leak_hits += [f"{rid}/{h}" for h in leaks]
             leak_authored += [f"{rid}/{h}" for h in authored]
         if cfg.config_id == a_config:

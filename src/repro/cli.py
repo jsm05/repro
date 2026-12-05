@@ -523,13 +523,18 @@ def status_cmd(run_id: str, results_dir: Path, fixtures_root: Path, shards: int)
 @click.option("--failures", "failures_path",
               type=click.Path(exists=True, dir_okay=False, path_type=Path), default=None,
               help="Filled-in `repro failures` sheet, for the README's failure counts.")
+@click.option("--fetch-repo-files", is_flag=True,
+              help="For the leak canary: fetch each instance's base files from GitHub, so "
+                   "markers already in the repo are left out (D-M9-4).")
 @click.option("--spread-run", "spread_runs", multiple=True,
               help="A rerun of the A config, for the README's run-to-run spread (repeatable).")
 def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, title: str,
                do_check: bool, a_config: str, b0_config: str, fixtures_root: Path,
                swt_records: Path, routes_path: Path, b1_config: str, readme: Path | None,
-               failures_path: Path | None, spread_runs: tuple[str, ...]) -> None:
+               failures_path: Path | None, fetch_repo_files: bool,
+               spread_runs: tuple[str, ...]) -> None:
     """Results tables and plots from result rows only."""
+    from repro.eval.checks import github_fetch
     from repro.eval.metrics import success
     from repro.eval.quality import load_quality
     from repro.eval.report import (
@@ -571,7 +576,8 @@ def report_cmd(run_ids: tuple[str, ...], results_dir: Path, out: Path | None, ti
             results_dir, run_ids, rows, quality,
             lambda: build_report(rows, title, quality=quality or None)[0],
             a_config=a_config, b0_config=b0_config, fixtures_root=str(fixtures_root),
-            swt_records=str(swt_records), exceptions=exceptions, free_routes=free)
+            swt_records=str(swt_records), exceptions=exceptions, free_routes=free,
+            fetch=github_fetch(Path(".repro-cache/base-files")) if fetch_repo_files else None)
         text = text.rstrip("\n") + "\n\n" + "\n".join(render(checks, target_rows))
         failed = any(c.passed is False for c in checks)
         for c in checks:

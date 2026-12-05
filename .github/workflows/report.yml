@@ -55,7 +55,7 @@ jobs:
           args=()
           for r in $RUNS; do args+=(--run "$r"); done
           set +e
-          repro report "${args[@]}" --results-dir /tmp/results/results --check --title "$TITLE" --out /tmp/report/report.md
+          repro report "${args[@]}" --results-dir /tmp/results/results --check --fetch-repo-files --title "$TITLE" --out /tmp/report/report.md
           status=$?
           set -e
           cat /tmp/report/report.md >> "$GITHUB_STEP_SUMMARY"
