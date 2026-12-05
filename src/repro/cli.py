@@ -748,6 +748,12 @@ def export_cmd(run_id: str, results_dir: Path) -> None:
     click.echo(f"wrote {run_dir / 'predictions.jsonl'} ({len(rows)} instances)")
 
 
+def shipped_file(rel: str) -> Path:
+    """`rel` in the current folder if it exists, else the copy shipped with Repro."""
+    here = Path(rel)
+    return here if here.exists() else Path(__file__).resolve().parents[2] / rel
+
+
 @main.command("run")
 @click.option("--repo", "repo_dir", required=True,
               type=click.Path(exists=True, file_okay=False, path_type=Path))
@@ -758,19 +764,21 @@ def export_cmd(run_id: str, results_dir: Path) -> None:
               help="Test environment config. Default: <repo>/.repro.yml.")
 @click.option("--fix", "fix_path", type=click.Path(exists=True, dir_okay=False, path_type=Path),
               default=None, help="The real fix as a diff: also run the oracle.")
-@click.option("--agent-config", type=click.Path(exists=True, dir_okay=False, path_type=Path),
-              default=Path("config/run.yaml"), show_default=True)
-@click.option("--routes", "routes_path", type=click.Path(path_type=Path),
-              default=Path("config/routes.yaml"), show_default=True)
+@click.option("--agent-config", type=click.Path(dir_okay=False, path_type=Path), default=None,
+              help="Default: config/run.yaml here, else the one shipped with Repro.")
+@click.option("--routes", "routes_path", type=click.Path(path_type=Path), default=None,
+              help="Default: config/routes.yaml here, else the one shipped with Repro.")
 @click.option("--out", "out_dir", type=click.Path(file_okay=False, path_type=Path),
               default=Path("runs"), show_default=True)
 @click.option("--run-id", default=None, help="Default: the repo folder name.")
 @click.option("--local", "use_local", is_flag=True,
               help="Run tests on this machine instead of Docker (toy repos only).")
 def run_cmd(repo_dir: Path, issue_path: Path, repo_config: Path | None, fix_path: Path | None,
-            agent_config: Path, routes_path: Path, out_dir: Path, run_id: str | None,
-            use_local: bool) -> None:
+            agent_config: Path | None, routes_path: Path | None, out_dir: Path,
+            run_id: str | None, use_local: bool) -> None:
     """Write a failing test for one issue on one repo outside the benchmark."""
+    agent_config = agent_config or shipped_file("config/run.yaml")
+    routes_path = routes_path or shipped_file("config/routes.yaml")
     from repro.baseline.retrieval import DirRepo
     from repro.config import EvalConfig
     from repro.eval.llm_setup import live_factory
