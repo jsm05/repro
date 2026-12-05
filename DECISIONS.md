@@ -406,3 +406,7 @@ Chosen because sqlglot isn't in SWE-bench, and the fix (c4f748e, 2026-12-03, one
 pytest 9 reports each `subTest` as its own `call` report for the test's node id, then a final passing one, and the parser kept the last. In the demo run, the agent's main test had a failing subtest on the buggy code. The recording showed pytest printing "failed", while the gate and oracle recorded P→P for that test. The run still counted as reproduced, through its other test. The parser now keeps a failed `call` report over later ones.
 - The benchmark is unaffected: SWT-bench environments run older pytest without built-in subtests, and Test ran on the freeze.
 - The demo is re-recorded after the fix.
+
+**D-M10-5. The demo's verdict comes from exit codes, and every live run is disclosed.**
+The second demo recording (after the D-M10-4 fix) was a WRONG_TEST: the test's last assertion, `neg_literal.to_py() == neg`, still fails with the real fix, which is the over-specification seen on the benchmark. The demo script's narration was hardcoded, so it said "it passes" over a failing test. That was my bug. The narration now follows the exit codes of the two pytest runs (reproduced, WRONG_TEST, or "passes on the buggy code"), and a test forbids hardcoded verdicts in the script.
+Live runs vary, so the README demo is whichever recording comes next, and `examples/sqlglot-9490/README.md` lists every live run on the bug with its outcome. So far that's 2 reproduced and 1 WRONG_TEST. Picking a successful recording without the tally would be cherry-picking.
