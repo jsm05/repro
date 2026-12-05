@@ -58,3 +58,15 @@ Things worth noting, good and bad:
 - It didn't over-specify. That was the main failure mode on the benchmark, and this test asserts only what the issue states, plus a guard.
 - One assertion builds its expected value with `copy_abs()`, which is the fix's own function. It's harmless here because the next assertion pins the literal string. But it's the kind of assertion that could quietly agree with a wrong fix.
 - The instance id reads `target__local` because the workflow cloned into a folder called `target`. It now clones into a folder named after the repo.
+
+## Every live run on this bug
+
+Each run is live and the model samples differently, so outcomes vary. These are all the runs made on this bug, in order. None is left out.
+
+| Run | Outcome | Requests | Tokens | Note |
+|---|---|---|---|---|
+| `run` workflow (above) | REPRODUCED | 7 | 20,821 | Two F→P tests and one P→P guard |
+| demo recording 1 | REPRODUCED | 8 | 25,390 | Recorded before the subtest fix (D-M10-4), so one test's oracle label read P→P where pytest showed a failing subtest |
+| demo recording 2 | WRONG_TEST | 22 | 108,920 | Over-specified: the last assertion, `neg_literal.to_py() == neg`, fails even with the fix. The same failure mode as most benchmark misses |
+
+The demo script used to print "it passes" after applying the fix no matter what happened. Recording 2 showed that it printed "it passes" over a failing test. The on-screen verdict now comes from the test runs' exit codes (D-M10-5).
