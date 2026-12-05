@@ -1,0 +1,38 @@
+name: repro
+
+# Repro on bug issues: writes a test that fails on the current code for the issue's reason
+# and comments it, only if Repro's gate confirms it. Runs when a maintainer applies the
+# `bug` label, or when a trusted author opens an issue with it.
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write   # stores this month's token use on the repro-state branch
+  issues: write     # the comment
+
+concurrency:
+  group: repro      # one run at a time, so the token budget is counted correctly
+  cancel-in-progress: false
+
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # the agent's commands run on this runner
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install the project (this repo's own CI setup)
+        run: pip install -e ".[test]"
+      - uses: jsm05/repro@main
+        with:
+          label: bug
+          budget-tokens: "500000"
+          test-dirs: tests
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}

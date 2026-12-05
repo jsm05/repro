@@ -1,0 +1,85 @@
+name: Repro
+description: >-
+  On a bug issue, write a test that fails on the current code for the issue's reason, using
+  the repository's own CI environment. Comments only if the online gate passed. Keeps a
+  monthly token budget per repository.
+author: jsm05
+
+inputs:
+  label:
+    description: The label that marks a bug issue
+    default: bug
+  budget-tokens:
+    description: Monthly token budget for this repository
+    default: "1000000"
+  test-dirs:
+    description: Space-separated test folders
+    default: tests
+  state-branch:
+    description: Branch that stores this month's token use (created if missing)
+    default: repro-state
+  github-token:
+    description: Token for commenting and storing token use
+    default: ${{ github.token }}
+
+outputs:
+  commented:
+    description: '"true" if a comment was posted'
+    value: ${{ steps.run.outputs.comment }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Repro
+      shell: bash
+      run: python -m pip install -q "$GITHUB_ACTION_PATH"
+    - name: Load this month's token use
+      shell: bash
+      env:
+        STATE_BRANCH: ${{ inputs.state-branch }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        REPO: ${{ github.repository }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/repro-state"
+        if gh api "repos/$REPO/contents/usage.json?ref=$STATE_BRANCH" --jq .content > "$RUNNER_TEMP/usage.b64" 2>/dev/null; then
+          base64 -d "$RUNNER_TEMP/usage.b64" > "$RUNNER_TEMP/repro-state/usage.json"
+        fi
+    - name: Write a test
+      id: run
+      shell: bash
+      env:
+        LABEL: ${{ inputs.label }}
+        BUDGET: ${{ inputs.budget-tokens }}
+        TEST_DIRS: ${{ inputs.test-dirs }}
+      run: |
+        repro action --event "$GITHUB_EVENT_PATH" --repo . --label "$LABEL" \
+          --budget-tokens "$BUDGET" --test-dirs "$TEST_DIRS" \
+          --usage "$RUNNER_TEMP/repro-state/usage.json" --out "$RUNNER_TEMP/repro-out"
+    - name: Comment
+      if: steps.run.outputs.comment == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        COMMENT_PATH: ${{ steps.run.outputs.comment_path }}
+        ISSUE: ${{ github.event.issue.number }}
+        REPO: ${{ github.repository }}
+      run: gh issue comment "$ISSUE" --repo "$REPO" --body-file "$COMMENT_PATH"
+    - name: Store this month's token use
+      if: always()
+      shell: bash
+      env:
+        STATE_BRANCH: ${{ inputs.state-branch }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        REPO: ${{ github.repository }}
+      run: |
+        f="$RUNNER_TEMP/repro-state/usage.json"
+        [ -f "$f" ] || exit 0
+        if ! gh api "repos/$REPO/branches/$STATE_BRANCH" > /dev/null 2>&1; then
+          sha=$(gh api "repos/$REPO/commits/$GITHUB_SHA" --jq .sha)
+          gh api "repos/$REPO/git/refs" -f ref="refs/heads/$STATE_BRANCH" -f sha="$sha" > /dev/null
+        fi
+        old=$(gh api "repos/$REPO/contents/usage.json?ref=$STATE_BRANCH" --jq .sha 2>/dev/null || true)
+        args=(-X PUT "repos/$REPO/contents/usage.json" -f message="repro: token use"
+              -f content="$(base64 -w0 "$f")" -f branch="$STATE_BRANCH")
+        [ -n "$old" ] && args+=(-f sha="$old")
+        gh api "${args[@]}" > /dev/null
