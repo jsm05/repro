@@ -144,3 +144,23 @@ def test_cost_block_uses_the_ledgers_and_rows_with_no_calls_cost_nothing() -> No
     assert "| Total | 124,486 | 90 | n/a |" in cost
     assert "Actual spend: $0.00." in cost
     assert "``" not in blocks["RESULTS"]  # no empty model name from a call-less row
+
+
+def test_t10_1_readme_numbers_match_a_fresh_report(tmp_path: Any) -> None:
+    """T10.1: regenerating the README from the committed results changes nothing, so every
+    number in its generated blocks comes from `repro report`."""
+    import shutil
+
+    from repro.cli import main
+    from tests.helpers import ROOT
+
+    readme = tmp_path / "README.md"
+    shutil.copy(ROOT / "README.md", readme)
+    res = ROOT / "eval" / "results"
+    out = CliRunner().invoke(main, [
+        "report", "--run", "test-A", "--run", "test-B0", "--run", "test-B1",
+        "--run", "test-A-judge", "--results-dir", str(res), "--readme", str(readme),
+        "--failures", str(ROOT / "eval" / "reports" / "test" / "failures.md"),
+        "--spread-run", "test-A-r2", "--spread-run", "test-A-r3"])
+    assert out.exit_code == 0, out.output
+    assert readme.read_text() == (ROOT / "README.md").read_text()
