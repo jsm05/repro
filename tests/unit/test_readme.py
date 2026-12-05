@@ -136,9 +136,11 @@ def test_cost_block_uses_the_ledgers_and_rows_with_no_calls_cost_nothing() -> No
     assert priced[-1].list_price_usd == 0.0
     blocks = readme_blocks(priced, None, a="A", b0="B0", b1="B1",
                            spend={"A": (123_456, 78, 1.5), "B0": (10, 1, 0.25),
-                                  "B1": (20, 2, None)})
+                                  "B1": (20, 2, None)},
+                           extra_spend=[("Agent reruns (`A-r2`)", 1000, 9, 0.5)])
     cost = blocks["COST"]
     assert "| Repro agent | 123,456 | 78 | $1.50 |" in cost
-    assert "| Total | 123,486 | 81 | n/a |" in cost
+    assert "| Agent reruns (`A-r2`) | 1,000 | 9 | $0.50 |" in cost  # reruns cost too
+    assert "| Total | 124,486 | 90 | n/a |" in cost
     assert "Actual spend: $0.00." in cost
     assert "``" not in blocks["RESULTS"]  # no empty model name from a call-less row
