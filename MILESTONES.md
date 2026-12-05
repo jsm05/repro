@@ -399,10 +399,10 @@ Fallback if Actions is not usable: the same `repro eval` command on my own x86_6
 - `docs/DEFENSE.md`: the 15 questions an interviewer would ask, with my answers.
 
 **Done when**
-- [ ] README opens with the generated results table and headline sentence
-- [ ] Demo recording linked
-- [ ] Real-repo run documented, including what setup it needed
-- [ ] No number in the README is typed by hand
+- [x] README opens with the generated results table and headline sentence (`repro report --readme`; T10.1 regenerates it in CI)
+- [x] Demo recording linked (`docs/demo/demo.gif`, a live run recorded in Actions; every live run on the bug listed)
+- [x] Real-repo run documented, including what setup it needed (`examples/sqlglot-9490/`)
+- [x] No number in the README is typed by hand (results numbers; quoted reference scores and design constants aside, D-M10-1)
 
 ---
 

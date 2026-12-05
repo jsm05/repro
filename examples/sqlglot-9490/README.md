@@ -68,5 +68,6 @@ Each run is live and the model samples differently, so outcomes vary. These are 
 | `run` workflow (above) | REPRODUCED | 7 | 20,821 | Two F→P tests and one P→P guard |
 | demo recording 1 | REPRODUCED | 8 | 25,390 | Recorded before the subtest fix (D-M10-4), so one test's oracle label read P→P where pytest showed a failing subtest |
 | demo recording 2 | WRONG_TEST | 22 | 108,920 | Over-specified: the last assertion, `neg_literal.to_py() == neg`, fails even with the fix. The same failure mode as most benchmark misses |
+| demo recording 3 (in the README) | REPRODUCED | 7 | 20,184 | One test, F→P. Asserts only what the issue states |
 
 The demo script used to print "it passes" after applying the fix no matter what happened. Recording 2 showed that it printed "it passes" over a failing test. The on-screen verdict now comes from the test runs' exit codes (D-M10-5).

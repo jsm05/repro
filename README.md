@@ -2,7 +2,7 @@
 
 **Bug report in, failing test out.** Repro reads a GitHub issue and a repo, and writes a test that fails on the buggy code and passes once the real fix lands. It runs entirely on free model tiers and free CI, at $0.
 
-> **Status:** the final benchmark run is done (M9) and the numbers below come from it. The product layer (a real-repo run and the demo) is in progress (M10).
+> **Status:** the final benchmark run is done (M9) and the numbers below come from it. The product layer is done too (M10): `repro run` works on repos outside the benchmark, and there's a recorded demo.
 > `repro report --readme README.md` generates every number in the blocks below from the result rows. None of them is typed by hand.
 
 ## Results
@@ -85,7 +85,11 @@ The paid list-price equivalent uses the model's published price per million inpu
 
 ### Demo
 
-Coming in M10: a 90-second terminal recording of a real run, showing the issue text, `repro run`, the agent's steps, the test failing on the bug, the fix applied, the test passing, and the token count.
+![Repro on tobymao/sqlglot#9490: the issue, a live run, the agent's steps, the test failing on the bug and passing with the real fix, and the cost](docs/demo/demo.gif)
+
+A live `repro run` on [tobymao/sqlglot#9490](https://github.com/tobymao/sqlglot/issues/9490), a bug fixed after the model's release, recorded in GitHub Actions ([workflow](.github/workflows/demo.yml), [script](scripts/demo.sh), [asciinema cast](docs/demo/demo.cast), [run output](docs/demo/run/)). Every output is real. Pauses over 2.5 seconds (model calls, builds) are compressed, and the on-screen verdict comes from the test runs' exit codes.
+
+Live runs vary. This is the recording that came next after the script was fixed, not a pick. Not every live run on this bug reproduced it, and every one of them is listed with its outcome in [examples/sqlglot-9490](examples/sqlglot-9490/README.md), along with the full setup.
 
 ## How it works
 
@@ -157,7 +161,7 @@ A chat prompt can write a test. It can't tell you whether that test fails for th
 - [x] M5: agent loop
 - [x] M6 to M7: Docker, real benchmark instances, dev pilot, freeze
 - [x] M8 to M9: mutation score, flaky audit, final run
-- [ ] M10: real-repo run, demo and write-up
+- [x] M10: real-repo run, demo and write-up
 - [ ] M11 (stretch): GitHub Action that comments a failing test on new issues
 
 v2 idea: a GitHub App that does this on every new bug issue and stays silent unless the gate passes. Design notes are in [DESIGN.md](DESIGN.md#9-v2-github-app-design-only).
