@@ -205,3 +205,6 @@ def test_action_is_injection_safe_and_keeps_tokens_away_from_the_agent() -> None
         "actions/checkout"))
     assert checkout["with"]["persist-credentials"] is False
     assert any(str(s.get("uses", "")).startswith("jsm05/repro@") for s in job["steps"])
+    # The agent's cap (the Action's max-minutes, default 40) sits inside the job timeout.
+    assert action["inputs"]["max-minutes"]["default"] == "40"
+    assert int(job["timeout-minutes"]) >= 40 + 15

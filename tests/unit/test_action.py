@@ -127,6 +127,18 @@ def test_the_run_is_capped_by_what_is_left_of_the_budget(tmp_path: Path) -> None
     assert capped_config(CFG, budget_tokens=10**9, used=0).per_bug_tokens == CFG.per_bug_tokens
 
 
+def test_the_run_ends_well_inside_the_job_timeout() -> None:
+    """The demo's second run hit the 60-minute job timeout (the agent's own hard cap is 120
+    minutes), so it was killed before it could record its tokens. The Action caps the
+    agent's wall clock below the job's, so it always stops on its own and saves usage."""
+    from repro.product.action import capped_config
+
+    cfg = capped_config(CFG, budget_tokens=10**9, used=0, max_minutes=40)
+    assert cfg.hard_cap_minutes == 40 and cfg.active_minutes <= 40
+    assert capped_config(CFG, budget_tokens=10**9, used=0, max_minutes=500).hard_cap_minutes \
+        == CFG.hard_cap_minutes
+
+
 def test_refuses_to_run_with_persisted_checkout_credentials(tmp_path: Path) -> None:
     """The agent's commands run on the CI runner. A token left in .git/config by
     actions/checkout would be readable, so the action insists on persist-credentials: false."""
