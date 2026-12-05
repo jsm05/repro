@@ -158,3 +158,23 @@ def test_checker_allows_the_model_key_in_a_repro_run_step(tmp_path: Path) -> Non
           "          K: ${{ secrets.NVIDIA_API_KEY }}\n")
     (tmp_path / "ok.yml").write_text(ok)
     assert check_workflows.check(tmp_path / "ok.yml") == []
+
+
+def test_demo_workflow_records_a_real_run_and_says_waits_are_compressed() -> None:
+    """M10: the demo is a real terminal recording of a live `repro run`, made in Actions.
+    Waiting is compressed (asciinema --idle-time-limit) and the recording says so."""
+    import yaml
+
+    text = (WF / "demo.yml").read_text()
+    wf = yaml.safe_load(text)
+    assert list(wf.get("on", wf.get(True))) == ["workflow_dispatch"]
+    for job in wf["jobs"].values():
+        for step in job["steps"]:
+            assert "${{" not in step.get("run", ""), step.get("name")
+            if "secrets." in yaml.safe_dump(step.get("env") or {}):
+                assert "scripts/demo.sh" in step["run"], step.get("name")
+    assert "asciinema rec" in text and "--idle-time-limit" in text
+    script = (WF.parent.parent / "scripts" / "demo.sh").read_text()
+    assert "repro run" in script and "repro show" in script
+    assert "compressed" in script  # the viewer is told
+    assert check_workflows.check(WF / "demo.yml") == []
