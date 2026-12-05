@@ -177,4 +177,8 @@ def test_demo_workflow_records_a_real_run_and_says_waits_are_compressed() -> Non
     script = (WF.parent.parent / "scripts" / "demo.sh").read_text()
     assert "repro run" in script and "repro show" in script
     assert "compressed" in script  # the viewer is told
+    # The verdict on screen comes from the test runs' exit codes. The second recording
+    # printed "it passes" over a test that still failed with the fix.
+    assert "it passes" not in script and "it fails" not in script
+    assert '"$after" -eq 0' in script
     assert check_workflows.check(WF / "demo.yml") == []
