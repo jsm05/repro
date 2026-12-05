@@ -33,6 +33,7 @@ CFG = EvalConfig(config_id="run", kind="agent", llm="live", gate_timeout_s=30)
 
 
 def test_repo_config_is_strict(tmp_path: Path) -> None:
+    """T10.2: `.repro.yml` is validated; unknown keys and a missing install are clear errors."""
     p = tmp_path / ".repro.yml"
     p.write_text("python: '3.12'\ninstall:\n  - pip install -e '.[test]'\ntest_dirs: [tests]\n")
     cfg = load_repo_config(p)

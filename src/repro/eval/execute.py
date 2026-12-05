@@ -245,7 +245,7 @@ class Executor:
         return MethodOutcome(cand, gated, gate_passed, stop_reason, tokens_at, checks,
                              rejections, len(llm.responses))
 
-    def _agent(self, loaded: LoadedInstance, llm: MeteredLLM, trace: TraceRecorder,
+    def run_agent(self, loaded: LoadedInstance, llm: MeteredLLM, trace: TraceRecorder,
                handle: LLMHandle) -> MethodOutcome:
         from repro.agent.context import effective_prompt_cap
         from repro.agent.loop import AgentLimits, AgentLoop
@@ -307,7 +307,7 @@ class Executor:
         llm = MeteredLLM(handle.llm, trace, handle.ledger, self.run_id, instance_id, self.clock,
                          handle.rate_limit_wait_s)
         if cfg.kind == "agent":
-            m = self._agent(loaded, llm, trace, handle)
+            m = self.run_agent(loaded, llm, trace, handle)
         else:
             m = self._baseline(loaded, llm, trace)
         cand = m.always

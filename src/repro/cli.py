@@ -748,6 +748,81 @@ def export_cmd(run_id: str, results_dir: Path) -> None:
     click.echo(f"wrote {run_dir / 'predictions.jsonl'} ({len(rows)} instances)")
 
 
+@main.command("run")
+@click.option("--repo", "repo_dir", required=True,
+              type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--issue", "issue_path", required=True,
+              type=click.Path(exists=True, dir_okay=False, path_type=Path),
+              help="The bug report as text or markdown.")
+@click.option("--config", "repo_config", type=click.Path(path_type=Path), default=None,
+              help="Test environment config. Default: <repo>/.repro.yml.")
+@click.option("--fix", "fix_path", type=click.Path(exists=True, dir_okay=False, path_type=Path),
+              default=None, help="The real fix as a diff: also run the oracle.")
+@click.option("--agent-config", type=click.Path(exists=True, dir_okay=False, path_type=Path),
+              default=Path("config/run.yaml"), show_default=True)
+@click.option("--routes", "routes_path", type=click.Path(path_type=Path),
+              default=Path("config/routes.yaml"), show_default=True)
+@click.option("--out", "out_dir", type=click.Path(file_okay=False, path_type=Path),
+              default=Path("runs"), show_default=True)
+@click.option("--run-id", default=None, help="Default: the repo folder name.")
+@click.option("--local", "use_local", is_flag=True,
+              help="Run tests on this machine instead of Docker (toy repos only).")
+def run_cmd(repo_dir: Path, issue_path: Path, repo_config: Path | None, fix_path: Path | None,
+            agent_config: Path, routes_path: Path, out_dir: Path, run_id: str | None,
+            use_local: bool) -> None:
+    """Write a failing test for one issue on one repo outside the benchmark."""
+    from repro.baseline.retrieval import DirRepo
+    from repro.config import EvalConfig
+    from repro.eval.llm_setup import live_factory
+    from repro.llm.budget import load_list_prices
+    from repro.llm.registry import Registry
+    from repro.product.local_run import (
+        RepoConfigError,
+        build_image,
+        docker_settings,
+        load_repo_config,
+        local_instance,
+        run_local,
+    )
+
+    name = repo_dir.resolve().name
+    try:
+        rcfg = load_repo_config(repo_config or repo_dir / ".repro.yml")
+    except RepoConfigError as exc:
+        click.echo(f"error: {exc}", err=True)
+        raise SystemExit(2) from exc
+    rid = run_id or name
+    inst = local_instance(name, issue_path.read_text(), rcfg,
+                          fix_path.read_text() if fix_path else "")
+    if use_local:
+        from repro.sandbox.local import local_factory
+
+        factory: Any = local_factory(repo_dir)
+        repo: Any = DirRepo(repo_dir)
+    else:
+        from repro.datasets.swtbench import ContainerRepo
+        from repro.sandbox import docker as dk
+
+        click.echo(f"building the test environment for {name} from .repro.yml ...")
+        image = build_image(repo_dir, rcfg, name.lower(), rid)
+        factory = dk.docker_factory(image, docker_settings(rid))
+        repo = ContainerRepo(factory)
+    cfg = EvalConfig.from_yaml(agent_config)
+    run_dir = out_dir / rid
+    run_dir.mkdir(parents=True, exist_ok=True)
+    llm_factory, _ = live_factory(cfg, Registry.from_yaml(routes_path), run_dir, rid, 1, 1)
+    try:
+        res = run_local(inst, repo, factory, cfg, llm_factory, out_dir, rid,
+                        prices=load_list_prices())
+    finally:
+        close = getattr(repo, "close", None)
+        if close is not None:
+            close()
+    click.echo((res.run_dir / "summary.md").read_text(), nl=False)
+    if res.candidate is not None:
+        click.echo(f"\n{res.candidate.diff}", nl=False)
+
+
 @main.command("show")
 @click.argument("run_id")
 @click.argument("instance_id")
