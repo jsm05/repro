@@ -133,3 +133,28 @@ def test_report_workflow_runs_the_checks_with_sealed_records() -> None:
     # without it).
     assert "REPRO_SWT_BENCH" in text
     assert "git clone -q https://github.com/logic-star-ai/swt-bench" in text
+
+
+def test_run_workflow_is_manual_and_injection_safe() -> None:
+    """M10: run.yml runs `repro run` on one public repo's issue. Manual only; inputs and the
+    issue text reach shell commands only through env vars, never `${{ }}` inside `run:`; the
+    model key is only in the `repro run` step."""
+    import yaml
+
+    text = (WF / "run.yml").read_text()
+    wf = yaml.safe_load(text)
+    assert list(wf.get("on", wf.get(True))) == ["workflow_dispatch"]
+    for job in wf["jobs"].values():
+        for step in job["steps"]:
+            assert "${{" not in step.get("run", ""), step.get("name")
+            if "secrets." in yaml.safe_dump(step.get("env") or {}):
+                assert "repro run" in step["run"], step.get("name")
+    assert "gh api" in text and "repro run" in text and "--fix" in text
+
+
+def test_checker_allows_the_model_key_in_a_repro_run_step(tmp_path: Path) -> None:
+    ok = ("on: push\nconcurrency: x\njobs:\n  a:\n    steps:\n"
+          "      - run: repro run --repo r --issue i\n        env:\n"
+          "          K: ${{ secrets.NVIDIA_API_KEY }}\n")
+    (tmp_path / "ok.yml").write_text(ok)
+    assert check_workflows.check(tmp_path / "ok.yml") == []
