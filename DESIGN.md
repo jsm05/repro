@@ -99,37 +99,44 @@ flowchart TD
 
 Key property: the agent can do anything it likes in Sandbox A. None of it counts. Only a diff of test files leaves Sandbox A, and it is re-applied to a clean checkout the agent has never touched. The oracle result never flows back to the agent in eval mode.
 
-### 4.1 Planned layout
+### 4.1 Layout
 
 ```
 src/repro/
   models.py          Instance, AgentView, SealedView, Candidate, TestOutcome,
-                     GateVerdict, OracleVerdict, RunResult, TokenBudget
-  cli.py             repro run | verify | eval | status | audit | mutate | report | show | fixtures | llm
+                     GateVerdict, OracleVerdict
+  cli.py             repro run | action | eval | status | audit | mutate | report | show |
+                     failures | export | fixtures | llm | verify
   config.py          typed config, config hash
-  datasets/          fixtures.py, swtbench.py, samples.py
-  sandbox/           base.py (protocol), local.py, docker.py, limits.py
-  runner/            test command building, outcome parsing (JUnit XML, swebench log parsers)
-  gate/              scope.py (G0), checks.py (G1 to G5), signature.py, judge.py
+  datasets/          fixtures.py, swtbench.py (+ swt_harness.py, _swt_driver.py), samples.py
+  sandbox/           base.py (protocol), local.py, docker.py, treehash.py
+  runner/            pytest_runner.py + repro_plugin.py (outcomes), repro_trace.py (G5 tracer),
+                     harness_runner.py (SWT-bench log parsing)
+  gate/              scope.py (G0), checks.py (G1 to G5), candidate.py, signature.py, judge.py
   oracle/            oracle.py
-  llm/               client.py (OpenAICompatClient), registry.py (routes, logical models),
-                     router.py (failover policies), limiter.py (token buckets),
-                     quota.py (persisted daily/monthly counters), errors.py (classifier),
-                     tokens.py (estimator + correction), budget.py (token ledger),
-                     fake.py, cassette.py, list_prices.yaml
-  agent/             loop.py, protocol.py (text action format), tools.py, prompts.py,
-                     stops.py, context.py (trimming + state card)
+  llm/               client.py (OpenAI-compatible, streaming), registry.py (routes, logical
+                     models), router.py (failover policies), limiter.py (token buckets),
+                     quota.py (persisted counters), errors.py (classifier), tokens.py,
+                     budget.py (token ledger, list prices), fake.py, cassette.py, live.py
+  agent/             loop.py, protocol.py, tools.py, prompts.py, context.py (trimming + state card)
   baseline/          retrieval.py (BM25), single_prompt.py (B0), pass_at_k.py (B1)
   mutation/          operators.py, generate.py, score.py
-  eval/              run.py (batches, shards, deferral), export.py, audit.py, metrics.py, report.py
+  eval/              run.py (batches, shards, deferral), execute.py, store.py, rows.py, trace.py,
+                     metrics.py, report.py (+ README blocks), checks.py (report checks),
+                     canary.py, guards.py (Test access, freeze), audit.py, quality.py, show.py
+  product/           local_run.py (`repro run`, `.repro.yml`), action.py (GitHub Action)
 config/
   routes.yaml        providers, base URLs, models, published limits, reset rules
+  run.yaml           agent settings for `repro run` and the Action
 tests/
-  unit/  contract/  adversarial/  e2e/  fixtures/mini_repos/
+  unit/  contract/  adversarial/  e2e/  docker/  live/  fixtures/mini_repos/
 eval/
-  configs/  samples/  cassettes/
+  configs/  samples/  cassettes/  results/  reports/test/
+examples/            sqlglot-9490 (real-repo run), action-toy (the Action's demo repo)
+action.yml           the GitHub Action (composite)
 .github/workflows/
-  ci.yml  bootstrap.yml  live-smoke.yml  docker-tests.yml  eval.yml  official-score.yml
+  ci.yml  bootstrap.yml  live-smoke.yml  soak.yml  docker-tests.yml  eval.yml
+  official-score.yml  report.yml  run.yml  demo.yml
 ```
 
 Host package targets Python 3.11+. Code inside benchmark containers runs on whatever old Python that repo needs (3.6 to 3.9 is common), so anything Repro injects into a container must be stdlib-only and old-syntax safe.
