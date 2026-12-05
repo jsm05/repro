@@ -1,0 +1,35 @@
+diff --git a/tests/delete/tests.py b/tests/delete/tests.py
+--- a/tests/delete/tests.py
++++ b/tests/delete/tests.py
+@@ -531,3 +531,31 @@
+                 User.objects.filter(avatar__desc='missing').delete(),
+                 (0, {'delete.User': 0})
+             )
++
++    def test_delete_cascade_selects_only_pk(self):
++        # When cascading a delete, related objects are fetched only to
++        # collect their primary keys, so the SELECT queries issued for them
++        # should not fetch any other column (e.g. a TextField that may hold
++        # undecodable data). See https://code.djangoproject.com/ticket/30053
++        from django.test.utils import CaptureQueriesContext
++        from .models import U
++        s = S.objects.create(r=R.objects.create())
++        t = T.objects.create(s=s)
++        U.objects.create(t=t)
++        with CaptureQueriesContext(connection) as ctx:
++            s.delete()
++        self.assertFalse(S.objects.exists())
++        self.assertFalse(T.objects.exists())
++        self.assertFalse(U.objects.exists())
++        select_queries = [
++            q['sql'] for q in ctx.captured_queries
++            if q['sql'].lstrip().upper().startswith('SELECT')
++        ]
++        # Sanity check: the related objects were actually fetched.
++        self.assertTrue(select_queries)
++        for sql in select_queries:
++            normalized = sql.replace('`', '').replace('"', '').lstrip()
++            select_list = normalized[len('SELECT '):].split(' FROM ')[0]
++            columns = [col.strip() for col in select_list.split(',')]
++            self.assertEqual(len(columns), 1, sql)
++            self.assertTrue(columns[0].upper().endswith('.ID') or columns[0].upper() == 'ID', sql)

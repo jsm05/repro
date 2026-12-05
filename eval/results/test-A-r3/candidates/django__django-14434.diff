@@ -1,0 +1,21 @@
+diff --git a/tests/schema/tests.py b/tests/schema/tests.py
+--- a/tests/schema/tests.py
++++ b/tests/schema/tests.py
+@@ -4065,3 +4065,17 @@
+             if connection.vendor == 'postgresql':
+                 with connection.cursor() as cursor:
+                     cursor.execute('DROP COLLATION IF EXISTS case_insensitive')
++
++
++    def test_create_unique_sql_references_column(self):
++        """
++        The statement returned by _create_unique_sql() must reference the
++        columns it is created for (e.g. so that deferred SQL is properly
++        adjusted when columns are renamed or removed).
++        """
++        with connection.schema_editor() as editor:
++            sql = editor._create_unique_sql(Author, ['name'], 'author_name_uniq')
++        table = Author._meta.db_table
++        self.assertIs(sql.references_table(table), True)
++        self.assertIs(sql.references_column(table, 'name'), True)
++        self.assertIs(sql.references_column(table, 'weight'), False)

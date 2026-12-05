@@ -1,0 +1,33 @@
+diff --git a/sklearn/linear_model/tests/test_least_angle.py b/sklearn/linear_model/tests/test_least_angle.py
+--- a/sklearn/linear_model/tests/test_least_angle.py
++++ b/sklearn/linear_model/tests/test_least_angle.py
+@@ -686,3 +686,29 @@
+ 
+     assert_array_almost_equal(r2, skl_betas2, decimal=12)
+     ###########################################################################
++
++
++def test_lasso_lars_ic_fit_copy_x_defaults_to_init_copy_x(monkeypatch):
++    import inspect
++
++    import numpy as np
++
++    from sklearn.linear_model import LassoLarsIC
++    import sklearn.linear_model.least_angle as least_angle
++
++    rng = np.random.RandomState(0)
++    X = rng.randn(30, 6)
++    y = rng.randn(30)
++
++    original_lars_path = least_angle.lars_path
++    signature = inspect.signature(original_lars_path)
++    seen = {}
++
++    def spy_lars_path(*args, **kwargs):
++        seen["copy_X"] = signature.bind(*args, **kwargs).arguments.get("copy_X")
++        return original_lars_path(*args, **kwargs)
++
++    monkeypatch.setattr(least_angle, "lars_path", spy_lars_path)
++
++    LassoLarsIC(copy_X=False).fit(X, y)
++    assert seen["copy_X"] is False

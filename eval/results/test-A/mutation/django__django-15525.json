@@ -1,0 +1,42 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "django/core/serializers/base.py:335:8:boolean_swap:pk is None or hasattr(default_manager, '": "survived",
+   "django/core/serializers/base.py:335:8:comparison_swap:pk is not None": "survived",
+   "django/core/serializers/base.py:335:8:negate_condition:not (pk is None\n        and hasattr(defa": "survived",
+   "django/core/serializers/base.py:339:8:statement_deletion:pass": "killed",
+   "django/core/serializers/base.py:340:8:statement_deletion:pass": "killed",
+   "django/core/serializers/base.py:341:8:statement_deletion:pass": "killed"
+  },
+  "valid": 6
+ },
+ "instance_id": "django__django-15525",
+ "mutant_ids": [
+  "django/core/serializers/base.py:335:8:boolean_swap:pk is None or hasattr(default_manager, '",
+  "django/core/serializers/base.py:335:8:comparison_swap:pk is not None",
+  "django/core/serializers/base.py:335:8:negate_condition:not (pk is None\n        and hasattr(defa",
+  "django/core/serializers/base.py:339:8:statement_deletion:pass",
+  "django/core/serializers/base.py:340:8:statement_deletion:pass",
+  "django/core/serializers/base.py:341:8:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "django/core/serializers/base.py:335:8:boolean_swap:pk is None or hasattr(default_manager, '": "survived",
+   "django/core/serializers/base.py:335:8:comparison_swap:pk is not None": "survived",
+   "django/core/serializers/base.py:335:8:negate_condition:not (pk is None\n        and hasattr(defa": "survived",
+   "django/core/serializers/base.py:339:8:statement_deletion:pass": "killed",
+   "django/core/serializers/base.py:340:8:statement_deletion:pass": "killed",
+   "django/core/serializers/base.py:341:8:statement_deletion:pass": "killed"
+  },
+  "valid": 6
+ },
+ "score_gold": 0.5,
+ "score_repro": 0.5,
+ "seed": 0
+}

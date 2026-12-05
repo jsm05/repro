@@ -1,0 +1,32 @@
+diff --git a/tests/test_repro_issue.py b/tests/test_repro_issue.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_repro_issue.py
+@@ -0,0 +1,27 @@
++import numpy as np
++import pytest
++
++import xarray as xr
++
++
++def test_sum_min_count_multiple_dims():
++    # regression test: min_count must work when reducing over more than one dim
++    da = xr.DataArray(
++        [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], dims=["dim_0", "dim_1"]
++    )
++    result = da.sum(["dim_0", "dim_1"], min_count=1)
++    assert result.shape == ()
++    assert float(result) == 21.0
++
++    # min_count should count valid (non-NaN) values across all reduced dims
++    da_nan = xr.DataArray(
++        [[1.0, np.nan], [np.nan, np.nan]], dims=["dim_0", "dim_1"]
++    )
++    assert float(da_nan.sum(["dim_0", "dim_1"], min_count=1)) == 1.0
++    assert np.isnan(da_nan.sum(["dim_0", "dim_1"], min_count=2))
++
++    # also works on Datasets
++    ds = xr.Dataset({"a": da, "b": da_nan})
++    res = ds.sum(["dim_0", "dim_1"], min_count=1)
++    assert float(res["a"]) == 21.0
++    assert float(res["b"]) == 1.0

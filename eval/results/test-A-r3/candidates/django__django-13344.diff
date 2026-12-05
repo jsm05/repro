@@ -1,0 +1,62 @@
+diff --git a/tests/asgi/test_middleware_response.py b/tests/asgi/test_middleware_response.py
+new file mode 100644
+--- /dev/null
++++ b/tests/asgi/test_middleware_response.py
+@@ -0,0 +1,57 @@
++from asgiref.testing import ApplicationCommunicator
++
++from django.core.asgi import get_asgi_application
++from django.http import HttpResponse
++from django.test import AsyncRequestFactory, SimpleTestCase, override_settings
++from django.utils.deprecation import MiddlewareMixin
++
++# Types of the response argument passed to the first middleware's
++# process_response() during the tests.
++first_middleware_response_types = []
++
++
++class FirstMiddleware(MiddlewareMixin):
++    """
++    Middleware placed first in the MIDDLEWARE list that records the type of
++    the response it receives in process_response().
++    """
++    def process_response(self, request, response):
++        first_middleware_response_types.append(type(response))
++        return response
++
++
++class FirstMiddlewareResponseTest(SimpleTestCase):
++    """
++    The first middleware in the list must receive an HttpResponse (not a
++    coroutine) in its process_response() when running under ASGI.
++    """
++    async_request_factory = AsyncRequestFactory()
++
++    def setUp(self):
++        first_middleware_response_types.clear()
++
++    async def test_first_middleware_process_response_receives_http_response(self):
++        middleware_path = '%s.FirstMiddleware' % __name__
++        with override_settings(
++            ROOT_URLCONF='asgi.urls',
++            MIDDLEWARE=[
++                middleware_path,
++                'django.middleware.security.SecurityMiddleware',
++            ],
++        ):
++            application = get_asgi_application()
++            # Construct HTTP request.
++            scope = self.async_request_factory._base_scope(path='/')
++            communicator = ApplicationCommunicator(application, scope)
++            await communicator.send_input({'type': 'http.request'})
++            # Read the response.
++            response_start = await communicator.receive_output()
++            self.assertEqual(response_start['type'], 'http.response.start')
++            self.assertEqual(response_start['status'], 200)
++            response_body = await communicator.receive_output()
++            self.assertEqual(response_body['type'], 'http.response.body')
++            self.assertEqual(response_body['body'], b'Hello World!')
++            await communicator.wait()
++        # The first middleware must have been given an HttpResponse, not a
++        # coroutine.
++        self.assertEqual(first_middleware_response_types, [HttpResponse])

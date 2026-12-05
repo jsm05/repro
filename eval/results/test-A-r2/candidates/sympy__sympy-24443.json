@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["sympy/combinatorics/tests/test_homomorphisms.py::test_homomorphism_permgroup_with_inverted_generators", "sympy/combinatorics/tests/test_homomorphism_permgroup_bug.py::test_dihedral_identity_homomorphism"]}

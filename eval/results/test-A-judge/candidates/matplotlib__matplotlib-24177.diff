@@ -1,0 +1,28 @@
+diff --git a/lib/matplotlib/tests/test_axes.py b/lib/matplotlib/tests/test_axes.py
+--- a/lib/matplotlib/tests/test_axes.py
++++ b/lib/matplotlib/tests/test_axes.py
+@@ -8208,3 +8208,24 @@
+ 
+     ax_ref.bar([1], [1]).remove()
+     ax_ref.bar([1], [1])
++
++
++def test_hist_step_density_autoscale():
++    # The density axis must be auto-scaled to include the whole histogram
++    # also for histtype='step' (GH issue: "ax.hist density not auto-scaled
++    # when using histtype='step'").
++    rng = np.random.RandomState(0)
++    data = rng.randn(100000) * 1.2
++    fig, ax = plt.subplots()
++    counts, bins, patches = ax.hist(
++        data, bins=100, density=True, histtype="step")
++    fig.canvas.draw()
++    # The top of the y-axis must cover the highest density bin.
++    assert ax.get_ylim()[1] >= counts.max()
++    # The data limits must contain the full polygon, not a simplified one.
++    assert ax.dataLim.ymax >= counts.max()
++    # step and bar histtypes must autoscale identically.
++    fig2, ax2 = plt.subplots()
++    ax2.hist(data, bins=100, density=True, histtype="bar")
++    fig2.canvas.draw()
++    assert ax.get_ylim() == ax2.get_ylim()

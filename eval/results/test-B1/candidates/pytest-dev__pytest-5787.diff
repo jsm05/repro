@@ -1,0 +1,27 @@
+diff --git a/testing/code/test_excinfo.py b/testing/code/test_excinfo.py
+--- a/testing/code/test_excinfo.py
++++ b/testing/code/test_excinfo.py
+@@ -1426,3 +1426,23 @@
+     with pytest.raises(RuntimeError) as excinfo:
+         RecursionDepthError().trigger
+     assert "maximum recursion" in str(excinfo.getrepr())
++
++
++def test_exception_chain_repr_totuple_roundtrip_preserves_chain():
++    def raiser():
++        try:
++            raise ValueError(11)
++        except Exception as e:
++            raise RuntimeError(12) from e
++
++    excinfo = pytest.raises(RuntimeError, raiser)
++    r = excinfo.getrepr()
++    assert isinstance(r, ExceptionChainRepr)
++    assert len(r.chain) == 2
++
++    data = r.totuple()
++    r2 = ExceptionChainRepr.from_tuple(data)
++    assert isinstance(r2, ExceptionChainRepr)
++    assert len(r2.chain) == 2
++    assert "ValueError: 11" in r2.chain[0][1].message
++    assert "RuntimeError: 12" in r2.chain[1][1].message

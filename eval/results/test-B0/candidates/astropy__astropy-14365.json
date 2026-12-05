@@ -1,0 +1,1 @@
+{"origin": "b0", "test_ids": ["tests/test_repro_issue.py::test_qdp_lowercase_read_serr_command"]}

@@ -1,0 +1,39 @@
+diff --git a/lib/matplotlib/tests/test_hist_step_density.py b/lib/matplotlib/tests/test_hist_step_density.py
+new file mode 100644
+--- /dev/null
++++ b/lib/matplotlib/tests/test_hist_step_density.py
+@@ -0,0 +1,34 @@
++"""Tests for auto-scaling of density histograms with histtype='step'."""
++
++import numpy as np
++
++import matplotlib.pyplot as plt
++
++
++def test_hist_step_density_autoscale():
++    # The y-axis must be auto-scaled so that the whole density histogram
++    # is visible when histtype='step'; the top of the axes must reach at
++    # least the maximum bin height (GH #24129).
++    rng = np.random.RandomState(0)
++    data = rng.randn(100000) * 1.2
++    fig, ax = plt.subplots()
++    tops, bins, patches = ax.hist(data, bins=100, density=True,
++                                  histtype="step")
++    fig.canvas.draw()
++    assert ax.dataLim.intervaly[1] >= tops.max()
++    assert ax.get_ylim()[1] >= tops.max()
++
++
++def test_hist_step_density_autoscale_matches_bar():
++    # 'step' and 'bar' histtypes must auto-scale the density axis the same
++    # way, independent of the scale of the input data.
++    rng = np.random.RandomState(0)
++    data = rng.randn(100000) * 1.2
++    fig, (ax_bar, ax_step) = plt.subplots(1, 2)
++    tops_bar, _, _ = ax_bar.hist(data, bins=100, density=True, histtype="bar")
++    tops_step, _, _ = ax_step.hist(data, bins=100, density=True,
++                                   histtype="step")
++    fig.canvas.draw()
++    assert tops_bar.max() == tops_step.max()
++    assert ax_step.get_ylim()[1] >= tops_step.max()
++    assert ax_bar.get_ylim()[1] >= tops_bar.max()

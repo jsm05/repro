@@ -1,0 +1,26 @@
+diff --git a/testing/test_runxfail_skip_location.py b/testing/test_runxfail_skip_location.py
+new file mode 100644
+--- /dev/null
++++ b/testing/test_runxfail_skip_location.py
+@@ -0,0 +1,21 @@
++"""--runxfail must not affect the reported location of skip marks (#6748)."""
++
++
++def test_skip_location_with_runxfail(testdir):
++    testdir.makepyfile(
++        **{
++            "tests/test_1.py": (
++                "import pytest\n"
++                "pytestmark = getattr(pytest.mark, 'sk' + 'ip')()\n"
++                "def test_pass():\n"
++                "    pass\n"
++            ),
++        }
++    )
++    result = testdir.runpytest(
++        "-rs", "--runxfail", "tests/test_1.py", "--rootdir=tests"
++    )
++    result.stdout.fnmatch_lines(
++        ["SKIPPED [[]1[]] tests/test_1.py:2: unconditional skip"]
++    )
++    result.stdout.no_fnmatch_line("*skipping.py*unconditional skip*")

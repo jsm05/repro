@@ -1,0 +1,37 @@
+diff --git a/tests/filtered_relation/tests.py b/tests/filtered_relation/tests.py
+--- a/tests/filtered_relation/tests.py
++++ b/tests/filtered_relation/tests.py
+@@ -902,3 +902,33 @@
+                         {"title": self.book3.title, "sales_sum": None},
+                     ],
+                 )
++
++
++    def test_multiple_filtered_relations_same_relation(self):
++        # Two FilteredRelations on the same relation with different
++        # conditions must each get their own JOIN alias.
++        qs = Author.objects.alias(
++            poem_books=FilteredRelation(
++                "book", condition=Q(book__title__startswith="Poem")
++            ),
++            other_books=FilteredRelation(
++                "book", condition=Q(book__title__startswith="The")
++            ),
++        ).annotate(
++            poem_title=F("poem_books__title"),
++            other_title=F("other_books__title"),
++        )
++        sql = str(qs.query)
++        self.assertIn("poem_books", sql)
++        self.assertIn("other_books", sql)
++        # Each filtered relation must produce its own JOIN.
++        self.assertEqual(sql.count("JOIN"), 2)
++        self.assertSequenceEqual(
++            qs.order_by("pk", "poem_title", "other_title"),
++            [
++                (self.author1.name, "Poem by Alice", "The book by Alice"),
++                (self.author2.name, None, "The book by Jane A"),
++                (self.author2.name, None, "The book by Jane B"),
++            ],
++            lambda row: (row.name, row.poem_title, row.other_title),
++        )

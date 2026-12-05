@@ -1,0 +1,23 @@
+diff --git a/astropy/io/ascii/tests/test_qdp.py b/astropy/io/ascii/tests/test_qdp.py
+--- a/astropy/io/ascii/tests/test_qdp.py
++++ b/astropy/io/ascii/tests/test_qdp.py
+@@ -245,3 +245,19 @@
+         assert file_output[i] == line
+         assert list_output[i] == line
+         assert text_output[i] == line
++
++
++def test_read_qdp_lowercase_commands(tmp_path):
++    import numpy as np
++    from astropy.table import Table
++
++    qdp_file = tmp_path / "test.qdp"
++    qdp_file.write_text("read serr 1 2\n1 0.5 1 0.5\n")
++
++    table = Table.read(str(qdp_file), format="ascii.qdp", table_id=0)
++
++    assert table.colnames == ["col1", "col1_err", "col2", "col2_err"]
++    assert np.allclose(table["col1"], [1])
++    assert np.allclose(table["col1_err"], [0.5])
++    assert np.allclose(table["col2"], [1])
++    assert np.allclose(table["col2_err"], [0.5])

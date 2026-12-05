@@ -1,0 +1,52 @@
+diff --git a/tests/admin_views/test_autocomplete_view.py b/tests/admin_views/test_autocomplete_view.py
+--- a/tests/admin_views/test_autocomplete_view.py
++++ b/tests/admin_views/test_autocomplete_view.py
+@@ -424,3 +424,48 @@
+         rows = self.selenium.find_elements_by_css_selector('.dynamic-authorship_set')
+         self.assertEqual(len(rows), 4)
+         assertNoResults(rows[-1])
++
++
++class AutocompleteJsonViewSerializeResultTests(AdminViewBasicTestCase):
++    """AutocompleteJsonView.get() builds each result via serialize_result()."""
++
++    as_view_args = {'admin_site': site}
++    opts = {
++        'app_label': Answer._meta.app_label,
++        'model_name': Answer._meta.model_name,
++        'field_name': 'question',
++    }
++    factory = RequestFactory()
++    url = reverse_lazy('autocomplete_admin:autocomplete')
++
++    @classmethod
++    def setUpTestData(cls):
++        cls.user = User.objects.create_user(
++            username='user', password='secret',
++            email='user@example.com', is_staff=True,
++        )
++        super().setUpTestData()
++
++    def test_serialize_result_extension_point(self):
++        """
++        Subclasses can override serialize_result() to add extra fields to
++        each result in the autocomplete JSON response.
++        """
++        class CustomAutocompleteJsonView(AutocompleteJsonView):
++            def serialize_result(self, obj, to_field_name):
++                return super().serialize_result(obj, to_field_name) | {
++                    'extra': 'extra-value',
++                }
++
++        q = Question.objects.create(question='Is this a question?')
++        request = self.factory.get(self.url, {'term': 'is', **self.opts})
++        request.user = self.superuser
++        response = CustomAutocompleteJsonView.as_view(**self.as_view_args)(request)
++        self.assertEqual(response.status_code, 200)
++        data = json.loads(response.content.decode('utf-8'))
++        self.assertEqual(data, {
++            'results': [
++                {'id': str(q.pk), 'text': q.question, 'extra': 'extra-value'},
++            ],
++            'pagination': {'more': False},
++        })

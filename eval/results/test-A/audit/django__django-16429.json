@@ -1,0 +1,140 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/utils_tests/test_timesince.py::TZAwareTimesinceTests::test_depth": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/utils_tests/test_timesince.py::TZAwareTimesinceTests::test_depth_invalid": [
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR"
+   ],
+   "tests/utils_tests/test_timesince.py::TZAwareTimesinceTests::test_thousand_years_ago": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/utils_tests/test_timesince.py::Test other units.": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "fixed": {
+   "tests/utils_tests/test_timesince.py::TZAwareTimesinceTests::test_depth": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/utils_tests/test_timesince.py::TZAwareTimesinceTests::test_depth_invalid": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/utils_tests/test_timesince.py::TZAwareTimesinceTests::test_thousand_years_ago": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/utils_tests/test_timesince.py::Test other units.": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-16429",
+ "repro": {
+  "buggy": {
+   "tests/utils_tests/test_timesince.py::TimesinceTests::test_long_interval_with_tz": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/utils_tests/test_timesince.py::TimesinceTests::test_long_interval_with_tz": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}

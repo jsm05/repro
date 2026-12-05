@@ -1,0 +1,85 @@
+diff --git a/tests/filtered_relation/tests.py b/tests/filtered_relation/tests.py
+--- a/tests/filtered_relation/tests.py
++++ b/tests/filtered_relation/tests.py
+@@ -902,3 +902,81 @@
+                         {"title": self.book3.title, "sales_sum": None},
+                     ],
+                 )
++
++
++class MultipleFilteredRelationTests(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        cls.author1 = Author.objects.create(name="Alice")
++        cls.author2 = Author.objects.create(name="Jane")
++        cls.editor_a = Editor.objects.create(name="a")
++        cls.editor_b = Editor.objects.create(name="b")
++        cls.book1 = Book.objects.create(
++            title="Poem by Alice",
++            editor=cls.editor_a,
++            author=cls.author1,
++        )
++        cls.book2 = Book.objects.create(
++            title="The book by Jane A",
++            editor=cls.editor_b,
++            author=cls.author2,
++        )
++
++    def test_multiple_filtered_relations_same_relation(self):
++        # Two FilteredRelations on the same relation with different
++        # conditions must each generate their own JOIN.
++        qs = (
++            Author.objects.alias(
++                book_alice=FilteredRelation(
++                    "book", condition=Q(book__title__iexact="poem by alice")
++                ),
++                book_jane=FilteredRelation(
++                    "book", condition=Q(book__title__iexact="the book by jane a")
++                ),
++            )
++            .annotate(
++                alice_title=F("book_alice__title"),
++                jane_title=F("book_jane__title"),
++            )
++            .order_by("pk")
++        )
++        sql = str(qs.query)
++        # Both filtered relation aliases must be joined separately.
++        self.assertIn("book_alice", sql)
++        self.assertIn("book_jane", sql)
++        self.assertEqual(sql.count('JOIN "filtered_relation_book"'), 2)
++        self.assertCountEqual(
++            list(qs.values_list("name", "alice_title", "jane_title")),
++            [
++                ("Alice", "Poem by Alice", None),
++                ("Jane", None, "The book by Jane A"),
++            ],
++        )
++
++    def test_multiple_filtered_relations_same_relation_case_when(self):
++        # Mirrors the issue: use Case/When to pick the filtered relation
++        # that matches and fall back on the other one.
++        qs = (
++            Author.objects.alias(
++                book_alice=FilteredRelation(
++                    "book", condition=Q(book__title__iexact="poem by alice")
++                ),
++                book_jane=FilteredRelation(
++                    "book", condition=Q(book__title__iexact="the book by jane a")
++                ),
++            )
++            .annotate(
++                title=Case(
++                    When(book_jane__isnull=False, then=F("book_jane__title")),
++                    default=F("book_alice__title"),
++                )
++            )
++            .order_by("pk")
++        )
++        self.assertCountEqual(
++            list(qs.values_list("name", "title")),
++            [
++                ("Alice", "Poem by Alice"),
++                ("Jane", "The book by Jane A"),
++            ],
++        )

@@ -1,0 +1,52 @@
+diff --git a/tests/bulk_create/test_db_column_conflict.py b/tests/bulk_create/test_db_column_conflict.py
+new file mode 100644
+--- /dev/null
++++ b/tests/bulk_create/test_db_column_conflict.py
+@@ -0,0 +1,47 @@
++from django.db import connection, models
++from django.test import TestCase, skipUnlessDBFeature
++from django.test.utils import CaptureQueriesContext
++
++
++class ActivityBlackListed(models.Model):
++    blacklistid = models.IntegerField(primary_key=True, db_column="BlacklistID")
++    sectorid = models.IntegerField(null=True, blank=True, db_column="SectorID")
++
++    class Meta:
++        app_label = "bulk_create"
++        db_table = "Activity_BlackListed"
++
++
++@skipUnlessDBFeature("supports_update_conflicts_with_target")
++class BulkCreateUpdateConflictsDbColumnTests(TestCase):
++    def test_update_conflicts_uses_db_column_in_on_conflict_clause(self):
++        qn = connection.ops.quote_name
++        ActivityBlackListed.objects.bulk_create(
++            [ActivityBlackListed(blacklistid=1, sectorid=10)],
++        )
++        with CaptureQueriesContext(connection) as captured:
++            ActivityBlackListed.objects.bulk_create(
++                [ActivityBlackListed(blacklistid=1, sectorid=20)],
++                update_conflicts=True,
++                update_fields=["sectorid"],
++                unique_fields=["blacklistid"],
++            )
++        insert_queries = [
++            q["sql"]
++            for q in captured.captured_queries
++            if q["sql"].lstrip().startswith("INSERT")
++        ]
++        self.assertEqual(len(insert_queries), 1)
++        sql = insert_queries[0]
++        # The ON CONFLICT target and the DO UPDATE SET clause must reference
++        # the database column names, not the field names.
++        self.assertIn("ON CONFLICT(%s)" % qn("BlacklistID"), sql, msg=sql)
++        self.assertIn(
++            "%s = EXCLUDED.%s" % (qn("SectorID"), qn("SectorID")),
++            sql,
++            msg=sql,
++        )
++        self.assertNotIn(qn("blacklistid"), sql, msg=sql)
++        self.assertNotIn(qn("sectorid"), sql, msg=sql)
++        # The upsert actually took effect.
++        self.assertEqual(ActivityBlackListed.objects.get(pk=1).sectorid, 20)

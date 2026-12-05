@@ -1,0 +1,23 @@
+diff --git a/tests/aggregation/tests.py b/tests/aggregation/tests.py
+--- a/tests/aggregation/tests.py
++++ b/tests/aggregation/tests.py
+@@ -1643,3 +1643,19 @@
+             exists=Exists(Author.objects.extra(where=['1=0'])),
+         )
+         self.assertEqual(len(qs), 6)
++
++
++    def test_aggregate_over_annotated_queryset_with_default(self):
++        # aggregate() with a default argument after annotate() should not
++        # generate invalid SQL (e.g. "SELECT FROM (...) subquery").
++        result = Book.objects.annotate(idx=F('id')).aggregate(
++            total=Sum('id', default=0),
++        )
++        self.assertEqual(result['total'], Book.objects.aggregate(total=Sum('id'))['total'])
++
++    def test_aggregate_over_annotated_queryset_with_default_empty(self):
++        # The default should be used when the aggregated queryset is empty.
++        result = Book.objects.filter(pk__gt=Book.objects.order_by('-pk').first().pk).annotate(
++            idx=F('id'),
++        ).aggregate(total=Sum('id', default=0))
++        self.assertEqual(result['total'], 0)

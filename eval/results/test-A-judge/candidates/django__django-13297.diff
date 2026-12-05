@@ -1,0 +1,40 @@
+diff --git a/tests/generic_views/test_template_kwargs.py b/tests/generic_views/test_template_kwargs.py
+new file mode 100644
+--- /dev/null
++++ b/tests/generic_views/test_template_kwargs.py
+@@ -0,0 +1,35 @@
++from django.test import RequestFactory, TestCase, ignore_warnings, override_settings
++from django.utils.deprecation import RemovedInDjango40Warning
++from django.views.generic import TemplateView
++
++from .models import Author
++
++
++@override_settings(ROOT_URLCONF='generic_views.urls')
++class TemplateViewKwargsTest(TestCase):
++    """
++    URL kwargs passed to TemplateView.get_context_data() must be usable
++    directly (e.g. in ORM lookups) without crashing.
++    """
++    @classmethod
++    def setUpTestData(cls):
++        cls.author = Author.objects.create(name='Roberto Bola\u00f1o', slug='roberto-bolano')
++
++    @ignore_warnings(category=RemovedInDjango40Warning)
++    def test_url_kwarg_usable_in_get_context_data(self):
++        class OfferView(TemplateView):
++            template_name = 'generic_views/about.html'
++
++            def get_context_data(self, **kwargs):
++                offer_slug = kwargs.get('slug', '')
++                # The kwarg must behave like a plain string here; filtering
++                # with a SimpleLazyObject crashes on some backends (e.g.
++                # SQLite: "Error binding parameter 0").
++                self.offer = Author.objects.filter(slug=offer_slug).get()
++                return {'offer': self.offer, 'offer_slug': offer_slug}
++
++        request = RequestFactory().get('/offers/roberto-bolano/')
++        response = OfferView.as_view()(request, slug='roberto-bolano')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.context_data['offer'], self.author)
++        self.assertEqual(response.context_data['offer_slug'], 'roberto-bolano')

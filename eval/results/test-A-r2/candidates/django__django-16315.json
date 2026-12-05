@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/bulk_create/test_db_column_conflict.py::BulkCreateUpdateConflictsDbColumnTests::test_on_conflict_uses_db_column_names", "tests/bulk_create/test_db_column_conflict.py::BulkCreateUpdateConflictsDbColumnTests::test_on_conflict_upsert_executes_with_db_columns"]}

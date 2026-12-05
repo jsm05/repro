@@ -1,0 +1,36 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "django/template/defaultfilters.py:171:17:comparison_swap:p < 0": "killed",
+   "django/template/defaultfilters.py:171:22:constant_change:1": "survived",
+   "django/template/defaultfilters.py:171:7:boolean_swap:not m or p <= 0": "killed",
+   "django/template/defaultfilters.py:171:7:negate_condition:not (not m and p <= 0)": "killed"
+  },
+  "valid": 4
+ },
+ "instance_id": "django__django-16485",
+ "mutant_ids": [
+  "django/template/defaultfilters.py:171:17:comparison_swap:p < 0",
+  "django/template/defaultfilters.py:171:22:constant_change:1",
+  "django/template/defaultfilters.py:171:7:boolean_swap:not m or p <= 0",
+  "django/template/defaultfilters.py:171:7:negate_condition:not (not m and p <= 0)"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 2,
+  "outcomes": {
+   "django/template/defaultfilters.py:171:17:comparison_swap:p < 0": "killed",
+   "django/template/defaultfilters.py:171:22:constant_change:1": "survived",
+   "django/template/defaultfilters.py:171:7:boolean_swap:not m or p <= 0": "survived",
+   "django/template/defaultfilters.py:171:7:negate_condition:not (not m and p <= 0)": "killed"
+  },
+  "valid": 4
+ },
+ "score_gold": 0.75,
+ "score_repro": 0.5,
+ "seed": 0
+}

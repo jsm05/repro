@@ -1,0 +1,35 @@
+diff --git a/testing/code/test_excinfo.py b/testing/code/test_excinfo.py
+--- a/testing/code/test_excinfo.py
++++ b/testing/code/test_excinfo.py
+@@ -1426,3 +1426,31 @@
+     with pytest.raises(RuntimeError) as excinfo:
+         RecursionDepthError().trigger
+     assert "maximum recursion" in str(excinfo.getrepr())
++
++
++def test_exception_chain_repr_serialization_includes_chained_exceptions():
++    try:
++        try:
++            try:
++                raise ValueError(11)
++            except Exception as e1:
++                raise ValueError(12) from e1
++        except Exception as e2:
++            raise ValueError(13) from e2
++    except ValueError:
++        excinfo = ExceptionInfo.from_current()
++
++    original = excinfo.getrepr(style="long")
++    assert isinstance(original, ExceptionChainRepr)
++    assert len(original.chain) == 3
++
++    serialized = original._to_json()
++    restored = ExceptionChainRepr._from_json(serialized)
++
++    assert isinstance(restored, ExceptionChainRepr)
++    assert len(restored.chain) == 3
++    assert [reprcrash.message for _, reprcrash in restored.chain] == [
++        "ValueError: 11",
++        "ValueError: 12",
++        "ValueError: 13",
++    ]

@@ -1,0 +1,53 @@
+diff --git a/tests/i18n/patterns/tests.py b/tests/i18n/patterns/tests.py
+--- a/tests/i18n/patterns/tests.py
++++ b/tests/i18n/patterns/tests.py
+@@ -393,3 +393,32 @@
+             {% language 'pt-br' %}{% url 'no-prefix-translated-slug' slug='apo' %}{% endlanguage %}""")
+         self.assertEqual(tpl.render(Context({})).strip().split(),
+                          ['/vertaald/apo/', '/traduzidos/apo/'])
++
++
++@override_settings(
++    ROOT_URLCONF='i18n.patterns.urls.script_region',
++    LANGUAGES=[
++        ('en-us', 'English'),
++        ('en-latn-us', 'Latin English'),
++        ('en-Latn-US', 'BCP 47 case format'),
++    ],
++)
++class ScriptRegionPrefixTests(URLTestCaseBase):
++    """
++    i18n_patterns should work with language locales containing both a script
++    and a region, e.g. en-latn-us (RFC 5646 langtag).
++    """
++    def test_language_with_script_and_region(self):
++        response = self.client.get('/en-latn-us/')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.content, b'U!')
++
++    def test_language_with_script_and_region_bcp47_case(self):
++        response = self.client.get('/en-Latn-US/')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.content, b'U!')
++
++    def test_language_with_region_only(self):
++        response = self.client.get('/en-us/')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.content, b'U!')
+diff --git a/tests/i18n/patterns/urls/script_region.py b/tests/i18n/patterns/urls/script_region.py
+new file mode 100644
+--- /dev/null
++++ b/tests/i18n/patterns/urls/script_region.py
+@@ -0,0 +1,12 @@
++from django.conf.urls.i18n import i18n_patterns
++from django.http import HttpResponse
++from django.urls import path
++
++
++def bangiah(request):
++    return HttpResponse('U!')
++
++
++urlpatterns = i18n_patterns(
++    path('', bangiah),
++)

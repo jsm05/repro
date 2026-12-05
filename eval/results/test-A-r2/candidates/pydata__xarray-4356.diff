@@ -1,0 +1,60 @@
+diff --git a/xarray/tests/test_duck_array_ops.py b/xarray/tests/test_duck_array_ops.py
+--- a/xarray/tests/test_duck_array_ops.py
++++ b/xarray/tests/test_duck_array_ops.py
+@@ -814,3 +814,56 @@
+ 
+     np.testing.assert_allclose(coeffs, [1.5, 1.25])
+     np.testing.assert_allclose(residuals, [2.0])
++
++
++@pytest.mark.parametrize("dask", [False, True] if has_dask else [False])
++@pytest.mark.parametrize("func", ["sum", "prod"])
++def test_min_count_multiple_dims(dask, func):
++    da = construct_dataarray(3, float, contains_nan=True, dask=dask)
++    min_count = 100
++
++    actual = getattr(da, func)(dim=["x", "y"], skipna=True, min_count=min_count)
++    assert_dask_array(actual, dask)
++
++    values = da.values
++    mask = np.isnan(values)
++    if func == "sum":
++        result = np.nansum(values, axis=(0, 1))
++    else:
++        result = np.nanprod(values, axis=(0, 1))
++    valid_count = (~mask).sum(axis=(0, 1))
++    expected = np.where(valid_count >= min_count, result, np.nan)
++    assert_allclose(actual, DataArray(expected, dims=["z"]))
++
++
++@pytest.mark.parametrize("func", ["sum", "prod"])
++def test_min_count_multiple_dims_all(func):
++    # reduction over all dimensions at once, as in the original issue
++    da = DataArray([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
++    actual = getattr(da, func)(dim=["dim_0", "dim_1"], min_count=1)
++    expected = 21.0 if func == "sum" else 720.0
++    assert_allclose(actual, DataArray(expected))
++
++
++def test_min_count_multiple_dims_partial_nan():
++    # reduce over two of three dims; some slices have too few valid values
++    da = DataArray(
++        [
++            [[1.0, np.nan], [np.nan, 2.0]],
++            [[np.nan, np.nan], [3.0, np.nan]],
++        ],
++        dims=["x", "y", "z"],
++    )
++    actual = da.sum(dim=["x", "y"], min_count=2)
++    # z=0 has 2 valid values (sum 3.0), z=1 has only 1 valid value -> NaN
++    expected = DataArray([3.0, np.nan], dims=["z"])
++    assert_allclose(actual, expected)
++
++    actual = da.prod(dim=["x", "y"], min_count=2)
++    expected = DataArray([2.0, np.nan], dims=["z"])
++    assert_allclose(actual, expected)
++
++    # min_count larger than the number of valid values everywhere -> all NaN
++    actual = da.sum(dim=["x", "y"], min_count=3)
++    expected = DataArray([np.nan, np.nan], dims=["z"])
++    assert_allclose(actual, expected)

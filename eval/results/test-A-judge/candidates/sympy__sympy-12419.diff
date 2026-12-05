@@ -1,0 +1,44 @@
+diff --git a/sympy/matrices/expressions/tests/test_indexing.py b/sympy/matrices/expressions/tests/test_indexing.py
+--- a/sympy/matrices/expressions/tests/test_indexing.py
++++ b/sympy/matrices/expressions/tests/test_indexing.py
+@@ -79,3 +79,40 @@
+ def test_errors():
+     raises(IndexError, lambda: Identity(2)[1, 2, 3, 4, 5])
+     raises(IndexError, lambda: Identity(2)[[1, 2, 3, 4, 5]])
++
++
++def test_Identity_symbolic_index():
++    # The entries of an identity matrix with symbolic indices must be
++    # KroneckerDelta(i, j), not 0 (issue: sum of the elements of an
++    # identity matrix evaluated to 0 instead of n).
++    from sympy import KroneckerDelta, Symbol, MatrixSymbol, refine, assuming
++    from sympy import Q
++    n = Symbol('n', integer=True, positive=True)
++    i, j = symbols('i j', integer=True)
++
++    I = Identity(n)
++    assert I[i, j] == KroneckerDelta(i, j)
++    assert I[i, i] == 1
++
++    # concrete indices are unaffected
++    I3 = Identity(3)
++    assert I3[0, 0] == I3[1, 1] == I3[2, 2] == 1
++    assert I3[0, 1] == I3[1, 0] == I3[2, 1] == 0
++
++    # sum of the diagonal elements is n
++    assert Sum(I[i, i], (i, 0, n - 1)).doit() == n
++
++    # the total sum of the elements must not be 0
++    total = Sum(Sum(I[i, j], (i, 0, n - 1)), (j, 0, n - 1)).doit()
++    assert total != 0
++    total = Sum(I[i, j], (i, 0, n - 1), (j, 0, n - 1)).doit()
++    assert total != 0
++
++    # full reproduction from the issue: M.T * M refines to the identity
++    M = MatrixSymbol('M', n, n)
++    with assuming(Q.orthogonal(M)):
++        e = refine((M.T * M).doit())
++    assert e.is_Identity
++    assert Sum(e[i, i], (i, 0, n - 1)).doit() == n
++    total = Sum(Sum(e[i, j], (i, 0, n - 1)), (j, 0, n - 1)).doit()
++    assert total != 0

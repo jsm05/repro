@@ -1,0 +1,18 @@
+diff --git a/sympy/polys/tests/test_itermonomials_min_degree.py b/sympy/polys/tests/test_itermonomials_min_degree.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/polys/tests/test_itermonomials_min_degree.py
+@@ -0,0 +1,13 @@
++import sympy as sp
++from sympy.polys.monomials import itermonomials
++
++
++def test_itermonomials_min_degrees_uses_total_degree():
++    x, y, z = sp.symbols('x y z')
++    monomials = set(itermonomials([x, y, z], 3, 3))
++    expected = {
++        x**3, x**2*y, x**2*z,
++        x*y**2, x*y*z, x*z**2,
++        y**3, y**2*z, y*z**2, z**3,
++    }
++    assert monomials == expected

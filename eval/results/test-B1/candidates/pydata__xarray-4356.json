@@ -1,0 +1,1 @@
+{"origin": "b1-1", "test_ids": ["tests/test_repro_issue.py::test_sum_min_count_multiple_dims", "tests/test_repro_issue.py::test_sum_min_count_multiple_dims_with_nans", "tests/test_repro_issue.py::test_dataset_sum_min_count_multiple_dims"]}

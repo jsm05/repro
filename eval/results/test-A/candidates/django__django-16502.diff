@@ -1,0 +1,52 @@
+diff --git a/tests/builtin_server/tests.py b/tests/builtin_server/tests.py
+--- a/tests/builtin_server/tests.py
++++ b/tests/builtin_server/tests.py
+@@ -168,3 +168,48 @@
+         handler = WriteChunkCounterHandler(None, BytesIO(), BytesIO(), env)
+         handler.run(send_big_data_app)
+         self.assertEqual(handler.write_chunk_counter, 2)
++
++
++class HeadRequestTests(TestCase):
++    """
++    The builtin server (runserver) must not send a response body for HTTP
++    HEAD requests (RFC 2616, section 4.3 / RFC 7231, section 4.3.2).
++    """
++
++    def test_head_request_has_no_body(self):
++        import socket
++        import threading
++
++        from django.core.servers.basehttp import WSGIRequestHandler, WSGIServer
++
++        def wsgi_app_head(environ, start_response):
++            self.assertEqual(environ["REQUEST_METHOD"], "HEAD")
++            start_response("200 OK", [("Content-Type", "text/plain")])
++            return [b"Hello World!"]
++
++        server = WSGIServer(("127.0.0.1", 0), WSGIRequestHandler)
++        server.set_app(wsgi_app_head)
++        thread = threading.Thread(target=server.serve_forever, daemon=True)
++        thread.start()
++        try:
++            host, port = server.server_address
++            with socket.create_connection((host, port), timeout=5) as sock:
++                sock.sendall(
++                    b"HEAD / HTTP/1.0\r\nHost: %s:%d\r\n\r\n" % (host.encode(), port)
++                )
++                data = b""
++                while True:
++                    chunk = sock.recv(4096)
++                    if not chunk:
++                        break
++                    data += chunk
++        finally:
++            server.shutdown()
++            thread.join(timeout=5)
++            server.server_close()
++
++        headers, _, body = data.partition(b"\r\n\r\n")
++        self.assertTrue(headers.startswith(b"HTTP/1."))
++        self.assertIn(b"200 OK", headers.split(b"\r\n")[0])
++        # No response body must be sent for a HEAD request.
++        self.assertEqual(body, b"")

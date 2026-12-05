@@ -1,0 +1,19 @@
+diff --git a/tests/admin_docs/test_utils.py b/tests/admin_docs/test_utils.py
+--- a/tests/admin_docs/test_utils.py
++++ b/tests/admin_docs/test_utils.py
+@@ -118,3 +118,15 @@
+         markup = '<p>reST, <cite>interpreted text</cite>, default role.</p>\n'
+         parts = docutils.core.publish_parts(source=source, writer_name="html4css1")
+         self.assertEqual(parts['fragment'], markup)
++
++
++class TestTrimDocstringNonEmptyFirstLine(unittest.TestCase):
++    def test_trims_indentation_when_first_line_is_not_empty(self):
++        """
++        trim_docstring() dedents the body even when the first line has text.
++        """
++        docstring = 'Summary line.\n    Body line one.\n    Body line two.\n    '
++        self.assertEqual(
++            trim_docstring(docstring),
++            'Summary line.\nBody line one.\nBody line two.',
++        )

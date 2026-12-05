@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/asgi/tests.py::ASGIMiddlewareResponseTest::test_first_middleware_receives_http_response"]}

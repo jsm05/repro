@@ -1,0 +1,50 @@
+diff --git a/tests/bulk_create/test_db_columns.py b/tests/bulk_create/test_db_columns.py
+new file mode 100644
+--- /dev/null
++++ b/tests/bulk_create/test_db_columns.py
+@@ -0,0 +1,45 @@
++from django.db import connection, models
++from django.test import TransactionTestCase
++from django.test.utils import CaptureQueriesContext
++
++
++class DbColumnModel(models.Model):
++    blacklistid = models.IntegerField(primary_key=True, db_column="BlacklistID")
++    sectorid = models.IntegerField(null=True, blank=True, db_column="SectorID")
++
++    class Meta:
++        app_label = "bulk_create"
++        db_table = "db_column_model"
++
++
++class BulkCreateDbColumnTests(TransactionTestCase):
++    @classmethod
++    def setUpClass(cls):
++        super().setUpClass()
++        with connection.schema_editor() as editor:
++            editor.create_model(DbColumnModel)
++
++    @classmethod
++    def tearDownClass(cls):
++        with connection.schema_editor() as editor:
++            editor.delete_model(DbColumnModel)
++        super().tearDownClass()
++
++    def test_update_conflicts_uses_db_columns(self):
++        DbColumnModel.objects.bulk_create([DbColumnModel(blacklistid=1, sectorid=5)])
++        with CaptureQueriesContext(connection) as ctx:
++            DbColumnModel.objects.bulk_create(
++                [DbColumnModel(blacklistid=1, sectorid=9)],
++                update_conflicts=True,
++                update_fields=["sectorid"],
++                unique_fields=["blacklistid"],
++            )
++        insert_sql = ctx.captured_queries[-1]["sql"]
++        self.assertIn('ON CONFLICT("BlacklistID")', insert_sql)
++        self.assertIn('"SectorID" = EXCLUDED."SectorID"', insert_sql)
++        self.assertNotIn('"blacklistid"', insert_sql)
++        self.assertNotIn('"sectorid"', insert_sql)
++        self.assertEqual(
++            list(DbColumnModel.objects.values("blacklistid", "sectorid")),
++            [{"blacklistid": 1, "sectorid": 9}],
++        )

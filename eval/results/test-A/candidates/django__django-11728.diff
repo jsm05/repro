@@ -1,0 +1,39 @@
+diff --git a/tests/admin_docs/test_utils.py b/tests/admin_docs/test_utils.py
+--- a/tests/admin_docs/test_utils.py
++++ b/tests/admin_docs/test_utils.py
+@@ -118,3 +118,35 @@
+         markup = '<p>reST, <cite>interpreted text</cite>, default role.</p>\n'
+         parts = docutils.core.publish_parts(source=source, writer_name="html4css1")
+         self.assertEqual(parts['fragment'], markup)
++
++
++from django.contrib.admindocs.utils import (
++    replace_named_groups, replace_unnamed_groups,
++)
++
++
++class TestReplaceGroups(AdminDocsSimpleTestCase):
++    def test_replace_named_groups(self):
++        tests = [
++            (r'^(?P<a>\w+)/b/(\w+)$', r'^<a>/b/(\w+)$'),
++            (r'^(?P<a>\w+)/b/(?P<c>\w+)/$', r'^<a>/b/<c>/$'),
++            (r'^(?P<a>(x|y))/b$', r'^<a>/b$'),
++            # Trailing named group without a trailing '/' (#29789).
++            (
++                r'entries/(?P<pk>[^/.]+)/relationships/(?P<related_field>\w+)',
++                r'entries/<pk>/relationships/<related_field>',
++            ),
++        ]
++        for pattern, expected in tests:
++            with self.subTest(pattern=pattern):
++                self.assertEqual(replace_named_groups(pattern), expected)
++
++    def test_replace_unnamed_groups(self):
++        tests = [
++            (r'^(?P<a>\w+)/b/(\w+)$', r'^(?P<a>\w+)/b/<var>$'),
++            (r'^(?P<a>\w+)/b/((x|y)\w+)$', r'^(?P<a>\w+)/b/<var>$'),
++            (r'entries/([^/.]+)/relationships/(\w+)', r'entries/<var>/relationships/<var>'),
++        ]
++        for pattern, expected in tests:
++            with self.subTest(pattern=pattern):
++                self.assertEqual(replace_unnamed_groups(pattern), expected)

@@ -1,0 +1,36 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "src/_pytest/skipping.py:296:45:boolean_swap:False": "survived",
+   "src/_pytest/skipping.py:296:8:boolean_swap:item._store.get(skipped_by_mark_key, Tru": "killed",
+   "src/_pytest/skipping.py:296:8:negate_condition:not (item._store.get(skipped_by_mark_key": "killed",
+   "src/_pytest/skipping.py:298:12:comparison_swap:type(rep.longrepr) is not tuple": "killed"
+  },
+  "valid": 4
+ },
+ "instance_id": "pytest-dev__pytest-7432",
+ "mutant_ids": [
+  "src/_pytest/skipping.py:296:45:boolean_swap:False",
+  "src/_pytest/skipping.py:296:8:boolean_swap:item._store.get(skipped_by_mark_key, Tru",
+  "src/_pytest/skipping.py:296:8:negate_condition:not (item._store.get(skipped_by_mark_key",
+  "src/_pytest/skipping.py:298:12:comparison_swap:type(rep.longrepr) is not tuple"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "src/_pytest/skipping.py:296:45:boolean_swap:False": "survived",
+   "src/_pytest/skipping.py:296:8:boolean_swap:item._store.get(skipped_by_mark_key, Tru": "killed",
+   "src/_pytest/skipping.py:296:8:negate_condition:not (item._store.get(skipped_by_mark_key": "killed",
+   "src/_pytest/skipping.py:298:12:comparison_swap:type(rep.longrepr) is not tuple": "killed"
+  },
+  "valid": 4
+ },
+ "score_gold": 0.75,
+ "score_repro": 0.75,
+ "seed": 0
+}

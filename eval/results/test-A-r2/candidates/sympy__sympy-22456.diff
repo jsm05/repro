@@ -1,0 +1,20 @@
+diff --git a/sympy/codegen/tests/test_ast.py b/sympy/codegen/tests/test_ast.py
+--- a/sympy/codegen/tests/test_ast.py
++++ b/sympy/codegen/tests/test_ast.py
+@@ -661,3 +661,16 @@
+     assert str(tree1.args[1].name) == 'pwer'
+     assert str(tree2.args[0].name) == 'power'
+     assert str(tree2.args[1].name) == 'power'
++
++
++def test_String_argument_invariance():
++    # String is a Basic subclass, so expr.func(*expr.args) == expr must hold
++    s = String('foo')
++    assert s.func(*s.args) == s
++    assert String(*s.args) == s
++
++    qs = QuotedString('bar')
++    assert qs.func(*qs.args) == qs
++
++    c = Comment('baz')
++    assert c.func(*c.args) == c

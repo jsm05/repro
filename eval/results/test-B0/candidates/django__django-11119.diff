@@ -1,0 +1,13 @@
+diff --git a/tests/test_repro_issue.py b/tests/test_repro_issue.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_repro_issue.py
+@@ -0,0 +1,8 @@
++path=tests/template_tests/test_engine_autoescape.py mode=new
++from django.template import Engine
++
++
++def test_render_to_string_honors_engine_autoescape(tmp_path):
++    (tmp_path / "template.html").write_text("{{ value }}")
++    engine = Engine(dirs=[str(tmp_path)], autoescape=False)
++    assert engine.render_to_string("template.html", {"value": "<b>"}) == "<b>"

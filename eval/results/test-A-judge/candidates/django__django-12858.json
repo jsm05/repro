@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/invalid_models_tests/test_ordering_lookups.py::OrderingWithLookupsTests::test_ordering_with_lookup_on_related_model", "tests/invalid_models_tests/test_ordering_lookups.py::OrderingWithLookupsTests::test_ordering_with_negated_lookup_on_related_model"]}

@@ -1,0 +1,67 @@
+diff --git a/tests/test_unique_sql_references.py b/tests/test_unique_sql_references.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_unique_sql_references.py
+@@ -0,0 +1,62 @@
++import django
++from django.conf import settings
++
++if not settings.configured:
++    settings.configure(
++        DATABASES={
++            'default': {
++                'ENGINE': 'django.db.backends.sqlite3',
++                'NAME': ':memory:',
++            },
++        },
++        INSTALLED_APPS=[
++            'django.contrib.contenttypes',
++            'django.contrib.auth',
++        ],
++        USE_TZ=True,
++    )
++    django.setup()
++
++from unittest import mock  # noqa: E402
++
++from django.db import connection  # noqa: E402
++
++
++def make_model(db_table='author'):
++    model = mock.Mock()
++    model._meta.db_table = db_table
++    return model
++
++
++def test_create_unique_sql_references_column():
++    """
++    The Statement returned by _create_unique_sql must report that it
++    references the columns of the unique constraint, even when an explicit
++    constraint name is given (i.e. when the name part is a plain string
++    rather than an IndexName).
++    """
++    table = 'author'
++    with connection.schema_editor() as editor:
++        sql = editor._create_unique_sql(
++            make_model(table), ['name'], name='author_name_uniq',
++        )
++    assert sql.references_table(table) is True
++    assert sql.references_column(table, 'name') is True
++    assert sql.references_column(table, 'other') is False
++
++
++def test_create_unique_sql_rename_column_references():
++    """
++    Renaming a column referenced by the unique constraint must be reflected
++    in the generated SQL.
++    """
++    table = 'author'
++    with connection.schema_editor() as editor:
++        sql = editor._create_unique_sql(
++            make_model(table), ['name'], name='author_name_uniq',
++        )
++        sql.rename_column_references(table, 'name', 'full_name')
++        rendered = str(sql)
++        quote_name = editor.quote_name
++    assert quote_name('full_name') in rendered
++    assert quote_name('name') not in rendered

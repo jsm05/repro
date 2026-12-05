@@ -1,0 +1,60 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 11,
+  "outcomes": {
+   "sympy/parsing/sympy_parser.py:1122:4:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1131:11:comparison_swap:node.ops[0].__class__ not in self.relati": "killed",
+   "sympy/parsing/sympy_parser.py:1131:11:negate_condition:not (node.ops[0].__class__ in self.relat": "killed",
+   "sympy/parsing/sympy_parser.py:1131:20:constant_change:1": "killed",
+   "sympy/parsing/sympy_parser.py:1132:12:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1132:61:constant_change:1": "killed",
+   "sympy/parsing/sympy_parser.py:1133:12:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1133:48:constant_change:1": "killed",
+   "sympy/parsing/sympy_parser.py:1134:12:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1135:12:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1142:12:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1143:8:statement_deletion:pass": "survived"
+  },
+  "valid": 12
+ },
+ "instance_id": "sympy__sympy-24661",
+ "mutant_ids": [
+  "sympy/parsing/sympy_parser.py:1122:4:statement_deletion:pass",
+  "sympy/parsing/sympy_parser.py:1131:11:comparison_swap:node.ops[0].__class__ not in self.relati",
+  "sympy/parsing/sympy_parser.py:1131:11:negate_condition:not (node.ops[0].__class__ in self.relat",
+  "sympy/parsing/sympy_parser.py:1131:20:constant_change:1",
+  "sympy/parsing/sympy_parser.py:1132:12:statement_deletion:pass",
+  "sympy/parsing/sympy_parser.py:1132:61:constant_change:1",
+  "sympy/parsing/sympy_parser.py:1133:12:statement_deletion:pass",
+  "sympy/parsing/sympy_parser.py:1133:48:constant_change:1",
+  "sympy/parsing/sympy_parser.py:1134:12:statement_deletion:pass",
+  "sympy/parsing/sympy_parser.py:1135:12:statement_deletion:pass",
+  "sympy/parsing/sympy_parser.py:1142:12:statement_deletion:pass",
+  "sympy/parsing/sympy_parser.py:1143:8:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 11,
+  "outcomes": {
+   "sympy/parsing/sympy_parser.py:1122:4:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1131:11:comparison_swap:node.ops[0].__class__ not in self.relati": "killed",
+   "sympy/parsing/sympy_parser.py:1131:11:negate_condition:not (node.ops[0].__class__ in self.relat": "killed",
+   "sympy/parsing/sympy_parser.py:1131:20:constant_change:1": "killed",
+   "sympy/parsing/sympy_parser.py:1132:12:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1132:61:constant_change:1": "killed",
+   "sympy/parsing/sympy_parser.py:1133:12:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1133:48:constant_change:1": "killed",
+   "sympy/parsing/sympy_parser.py:1134:12:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1135:12:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1142:12:statement_deletion:pass": "killed",
+   "sympy/parsing/sympy_parser.py:1143:8:statement_deletion:pass": "survived"
+  },
+  "valid": 12
+ },
+ "score_gold": 0.9166666666666666,
+ "score_repro": 0.9166666666666666,
+ "seed": 0
+}

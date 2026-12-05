@@ -1,0 +1,41 @@
+diff --git a/tests/invalid_models_tests/test_models.py b/tests/invalid_models_tests/test_models.py
+--- a/tests/invalid_models_tests/test_models.py
++++ b/tests/invalid_models_tests/test_models.py
+@@ -1458,3 +1458,37 @@
+                 ]
+ 
+         self.assertEqual(Model.check(databases=self.databases), [])
++
++
++@isolate_apps('invalid_models_tests')
++class OrderingWithLookupsTests(SimpleTestCase):
++
++    def test_ordering_with_lookup_on_related_field(self):
++        class Product(models.Model):
++            parent = models.ForeignKey('self', models.CASCADE, null=True)
++
++        class Supply(models.Model):
++            product = models.ForeignKey(Product, models.CASCADE)
++
++        class Stock(models.Model):
++            supply = models.ForeignKey(Supply, models.CASCADE)
++
++            class Meta:
++                ordering = ['supply__product__parent__isnull']
++
++        self.assertEqual(Stock.check(), [])
++
++    def test_ordering_with_negated_lookup_on_related_field(self):
++        class Product(models.Model):
++            parent = models.ForeignKey('self', models.CASCADE, null=True)
++
++        class Supply(models.Model):
++            product = models.ForeignKey(Product, models.CASCADE)
++
++        class Stock(models.Model):
++            supply = models.ForeignKey(Supply, models.CASCADE)
++
++            class Meta:
++                ordering = ['-supply__product__parent__isnull']
++
++        self.assertEqual(Stock.check(), [])

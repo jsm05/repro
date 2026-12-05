@@ -1,0 +1,11 @@
+diff --git a/sympy/codegen/tests/test_string_argument_invariance.py b/sympy/codegen/tests/test_string_argument_invariance.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/codegen/tests/test_string_argument_invariance.py
+@@ -0,0 +1,6 @@
++from sympy.codegen.ast import Comment, QuotedString, String
++
++
++def test_string_func_args_invariance():
++    for s in (String('foo'), QuotedString('bar'), Comment('baz')):
++        assert s.func(*s.args) == s

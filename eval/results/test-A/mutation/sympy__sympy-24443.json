@@ -1,0 +1,57 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 10,
+  "outcomes": {
+   "sympy/combinatorics/homomorphisms.py:323:4:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:324:4:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:325:4:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:326:25:constant_change:1": "killed",
+   "sympy/combinatorics/homomorphisms.py:326:4:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:327:4:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:331:8:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:333:12:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:334:12:arithmetic_swap:w /= images[g] ** power": "killed",
+   "sympy/combinatorics/homomorphisms.py:334:12:statement_deletion:pass": "survived",
+   "sympy/combinatorics/homomorphisms.py:335:8:statement_deletion:pass": "killed"
+  },
+  "valid": 11
+ },
+ "instance_id": "sympy__sympy-24443",
+ "mutant_ids": [
+  "sympy/combinatorics/homomorphisms.py:323:4:statement_deletion:pass",
+  "sympy/combinatorics/homomorphisms.py:324:4:statement_deletion:pass",
+  "sympy/combinatorics/homomorphisms.py:325:4:statement_deletion:pass",
+  "sympy/combinatorics/homomorphisms.py:326:25:constant_change:1",
+  "sympy/combinatorics/homomorphisms.py:326:4:statement_deletion:pass",
+  "sympy/combinatorics/homomorphisms.py:327:4:statement_deletion:pass",
+  "sympy/combinatorics/homomorphisms.py:331:8:statement_deletion:pass",
+  "sympy/combinatorics/homomorphisms.py:333:12:statement_deletion:pass",
+  "sympy/combinatorics/homomorphisms.py:334:12:arithmetic_swap:w /= images[g] ** power",
+  "sympy/combinatorics/homomorphisms.py:334:12:statement_deletion:pass",
+  "sympy/combinatorics/homomorphisms.py:335:8:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 11,
+  "outcomes": {
+   "sympy/combinatorics/homomorphisms.py:323:4:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:324:4:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:325:4:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:326:25:constant_change:1": "killed",
+   "sympy/combinatorics/homomorphisms.py:326:4:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:327:4:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:331:8:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:333:12:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:334:12:arithmetic_swap:w /= images[g] ** power": "killed",
+   "sympy/combinatorics/homomorphisms.py:334:12:statement_deletion:pass": "killed",
+   "sympy/combinatorics/homomorphisms.py:335:8:statement_deletion:pass": "killed"
+  },
+  "valid": 11
+ },
+ "score_gold": 0.9090909090909091,
+ "score_repro": 1.0,
+ "seed": 0
+}

@@ -1,0 +1,43 @@
+diff --git a/sympy/parsing/tests/test_relational_evaluate_false.py b/sympy/parsing/tests/test_relational_evaluate_false.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/parsing/tests/test_relational_evaluate_false.py
+@@ -0,0 +1,38 @@
++from sympy import parse_expr, Lt, Le, Gt, Ge, Eq, Ne, Symbol
++from sympy.core.relational import Relational
++from sympy.testing.pytest import raises
++
++
++def test_parse_expr_relational_evaluate_false_numeric():
++    # parse_expr('1 < 2', evaluate=False) must stay an unevaluated Relational;
++    # bool() of an unevaluated Relational raises TypeError (sympy/core/relational.py)
++    result = parse_expr('1 < 2', evaluate=False)
++    raises(TypeError, lambda: bool(result))
++    assert isinstance(result, Relational)
++    assert result == Lt(1, 2, evaluate=False)
++    assert str(result) == '1 < 2'
++
++
++def test_parse_expr_relational_evaluate_false_all_ops():
++    x = Symbol('x')
++    y = Symbol('y')
++    cases = [
++        ('1 < 2', Lt(1, 2, evaluate=False)),
++        ('1 <= 2', Le(1, 2, evaluate=False)),
++        ('1 > 2', Gt(1, 2, evaluate=False)),
++        ('1 >= 2', Ge(1, 2, evaluate=False)),
++        ('1 == 2', Eq(1, 2, evaluate=False)),
++        ('1 != 2', Ne(1, 2, evaluate=False)),
++        ('x < y', Lt(x, y, evaluate=False)),
++        ('x <= y', Le(x, y, evaluate=False)),
++        ('x > y', Gt(x, y, evaluate=False)),
++        ('x >= y', Ge(x, y, evaluate=False)),
++        ('x == y', Eq(x, y, evaluate=False)),
++        ('x != y', Ne(x, y, evaluate=False)),
++    ]
++    for text, expected in cases:
++        result = parse_expr(text, evaluate=False)
++        raises(TypeError, lambda: bool(result))
++        assert isinstance(result, Relational)
++        assert result == expected
++        assert str(result) == text

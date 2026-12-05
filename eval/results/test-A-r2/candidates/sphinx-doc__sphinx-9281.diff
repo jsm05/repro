@@ -1,0 +1,30 @@
+diff --git a/tests/test_util_inspect.py b/tests/test_util_inspect.py
+--- a/tests/test_util_inspect.py
++++ b/tests/test_util_inspect.py
+@@ -705,3 +705,26 @@
+             self.__mro__ = mro_attr
+ 
+     assert not inspect.is_builtin_class_method(ObjectWithMroAttr([1, 2, 3]), 'still does not crash')
++
++
++import enum
++
++
++class _MyEnum(enum.Enum):
++    ValueA = 10
++    ValueB = 20
++
++
++def _enum_func(e: _MyEnum = _MyEnum.ValueA) -> None:
++    pass
++
++
++def test_object_description_enum():
++    description = inspect.object_description(_MyEnum.ValueA)
++    assert description == '_MyEnum.ValueA'
++
++
++def test_stringify_signature_enum_default():
++    sig = inspect.signature(_enum_func)
++    assert stringify_signature(sig) == (
++        '(e: %s._MyEnum = _MyEnum.ValueA) -> None' % __name__)

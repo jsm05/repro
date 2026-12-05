@@ -1,0 +1,13 @@
+diff --git a/tests/model_forms/tests.py b/tests/model_forms/tests.py
+--- a/tests/model_forms/tests.py
++++ b/tests/model_forms/tests.py
+@@ -2912,3 +2912,9 @@
+         # If data were a QuerySet, it would be reevaluated here and give "red"
+         # instead of the original value.
+         self.assertEqual(data, [blue])
++
++
++    def test_fields_empty_list(self):
++        """model_to_dict(instance, fields=[]) returns an empty dict."""
++        bw = BetterWriter.objects.create(name='Joe Better', score=10)
++        self.assertEqual(model_to_dict(bw, fields=[]), {})

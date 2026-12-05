@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/template_tests/filter_tests/test_floatformat.py::FunctionTests::test_zero_with_trailing_zeros_and_zero_precision"]}

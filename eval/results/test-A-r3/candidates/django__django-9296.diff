@@ -1,0 +1,24 @@
+diff --git a/tests/pagination/test_paginator_iter.py b/tests/pagination/test_paginator_iter.py
+new file mode 100644
+--- /dev/null
++++ b/tests/pagination/test_paginator_iter.py
+@@ -0,0 +1,19 @@
++from django.core.paginator import Paginator
++from django.test import SimpleTestCase
++
++
++class PaginatorIterTests(SimpleTestCase):
++    def test_paginator_iterator(self):
++        """
++        Iterating over a Paginator yields its pages in order.
++        """
++        paginator = Paginator([1, 2, 3, 4, 5], 2)
++        self.assertTrue(callable(getattr(paginator, '__iter__', None)))
++        pages = list(paginator)
++        self.assertEqual(len(pages), 3)
++        self.assertEqual([page.number for page in pages], [1, 2, 3])
++        self.assertEqual(
++            [list(page.object_list) for page in pages],
++            [[1, 2], [3, 4], [5]],
++        )
++        self.assertEqual(pages, [paginator.page(n) for n in (1, 2, 3)])

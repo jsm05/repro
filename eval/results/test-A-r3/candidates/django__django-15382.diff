@@ -1,0 +1,40 @@
+diff --git a/tests/expressions/test_exists_empty_queryset.py b/tests/expressions/test_exists_empty_queryset.py
+new file mode 100644
+--- /dev/null
++++ b/tests/expressions/test_exists_empty_queryset.py
+@@ -0,0 +1,35 @@
++from django.db import connection
++from django.db.models import Exists
++from django.test import TestCase
++from django.test.utils import CaptureQueriesContext
++
++from .models import Company, Employee
++
++
++class ExistsEmptyQuerysetTests(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        cls.ceo = Employee.objects.create(firstname='Joe', lastname='Smith', salary=10)
++        Company.objects.create(
++            name='Example Inc.', num_employees=2300, num_chairs=5, ceo=cls.ceo,
++        )
++
++    def test_negated_exists_with_empty_queryset_in_filter(self):
++        # A negated Exists() over an empty queryset is always true, so it
++        # must not remove the rest of the WHERE clause.
++        qs = Employee.objects.filter(~Exists(Employee.objects.none()), firstname='Joe')
++        with CaptureQueriesContext(connection) as context:
++            self.assertCountEqual(qs, [self.ceo])
++        sql = context.captured_queries[0]['sql']
++        self.assertIn('WHERE', sql)
++        self.assertIn('firstname', sql)
++
++    def test_exists_with_empty_queryset_in_filter(self):
++        # An Exists() over an empty queryset is always false, so the whole
++        # queryset is empty, but the WHERE clause should still be rendered.
++        qs = Employee.objects.filter(Exists(Employee.objects.none()), firstname='Joe')
++        with CaptureQueriesContext(connection) as context:
++            self.assertCountEqual(qs, [])
++        sql = context.captured_queries[0]['sql']
++        self.assertIn('WHERE', sql)
++        self.assertIn('firstname', sql)

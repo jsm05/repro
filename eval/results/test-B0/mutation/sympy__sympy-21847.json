@@ -1,0 +1,42 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 6,
+  "outcomes": {
+   "sympy/polys/monomials.py:113:7:negate_condition:not (total_degree)": "killed",
+   "sympy/polys/monomials.py:121:11:negate_condition:not (all(variable.is_commutative for var": "killed",
+   "sympy/polys/monomials.py:130:19:comparison_swap:sum(powers.values()) > min_degree": "killed",
+   "sympy/polys/monomials.py:130:19:negate_condition:not (sum(powers.values()) >= min_degree)": "killed",
+   "sympy/polys/monomials.py:142:19:comparison_swap:sum(powers.values()) > min_degree": "killed",
+   "sympy/polys/monomials.py:142:19:negate_condition:not (sum(powers.values()) >= min_degree)": "killed"
+  },
+  "valid": 6
+ },
+ "instance_id": "sympy__sympy-21847",
+ "mutant_ids": [
+  "sympy/polys/monomials.py:113:7:negate_condition:not (total_degree)",
+  "sympy/polys/monomials.py:121:11:negate_condition:not (all(variable.is_commutative for var",
+  "sympy/polys/monomials.py:130:19:comparison_swap:sum(powers.values()) > min_degree",
+  "sympy/polys/monomials.py:130:19:negate_condition:not (sum(powers.values()) >= min_degree)",
+  "sympy/polys/monomials.py:142:19:comparison_swap:sum(powers.values()) > min_degree",
+  "sympy/polys/monomials.py:142:19:negate_condition:not (sum(powers.values()) >= min_degree)"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "sympy/polys/monomials.py:113:7:negate_condition:not (total_degree)": "killed",
+   "sympy/polys/monomials.py:121:11:negate_condition:not (all(variable.is_commutative for var": "survived",
+   "sympy/polys/monomials.py:130:19:comparison_swap:sum(powers.values()) > min_degree": "killed",
+   "sympy/polys/monomials.py:130:19:negate_condition:not (sum(powers.values()) >= min_degree)": "killed",
+   "sympy/polys/monomials.py:142:19:comparison_swap:sum(powers.values()) > min_degree": "survived",
+   "sympy/polys/monomials.py:142:19:negate_condition:not (sum(powers.values()) >= min_degree)": "survived"
+  },
+  "valid": 6
+ },
+ "score_gold": 1.0,
+ "score_repro": 0.5,
+ "seed": 0
+}

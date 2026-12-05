@@ -1,0 +1,36 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 3,
+  "outcomes": {
+   "django/db/models/expressions.py:1215:12:statement_deletion:pass": "killed",
+   "django/db/models/expressions.py:1223:15:negate_condition:not (self.negated)": "killed",
+   "django/db/models/expressions.py:1224:16:statement_deletion:pass": "killed",
+   "django/db/models/expressions.py:1225:12:statement_deletion:pass": "survived"
+  },
+  "valid": 4
+ },
+ "instance_id": "django__django-15382",
+ "mutant_ids": [
+  "django/db/models/expressions.py:1215:12:statement_deletion:pass",
+  "django/db/models/expressions.py:1223:15:negate_condition:not (self.negated)",
+  "django/db/models/expressions.py:1224:16:statement_deletion:pass",
+  "django/db/models/expressions.py:1225:12:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 4,
+  "outcomes": {
+   "django/db/models/expressions.py:1215:12:statement_deletion:pass": "killed",
+   "django/db/models/expressions.py:1223:15:negate_condition:not (self.negated)": "killed",
+   "django/db/models/expressions.py:1224:16:statement_deletion:pass": "killed",
+   "django/db/models/expressions.py:1225:12:statement_deletion:pass": "killed"
+  },
+  "valid": 4
+ },
+ "score_gold": 0.75,
+ "score_repro": 1.0,
+ "seed": 0
+}

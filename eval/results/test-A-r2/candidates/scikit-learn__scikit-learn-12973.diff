@@ -1,0 +1,31 @@
+diff --git a/sklearn/linear_model/tests/test_least_angle.py b/sklearn/linear_model/tests/test_least_angle.py
+--- a/sklearn/linear_model/tests/test_least_angle.py
++++ b/sklearn/linear_model/tests/test_least_angle.py
+@@ -686,3 +686,27 @@
+ 
+     assert_array_almost_equal(r2, skl_betas2, decimal=12)
+     ###########################################################################
++
++
++def test_lasso_lars_ic_copy_X():
++    # Non-regression test: the copy_X parameter set in the constructor
++    # must be respected by fit when copy_X is not explicitly passed to fit.
++    rng = np.random.RandomState(0)
++    y = rng.randn(60)
++
++    # copy_X=False in the constructor: fit(X, y) must not copy X, so X
++    # may be overwritten in place by the lars_path computation.
++    X = rng.randn(60, 8)
++    X_orig = X.copy()
++    lars = linear_model.LassoLarsIC(copy_X=False, fit_intercept=False,
++                                    normalize=False, precompute=False)
++    lars.fit(X, y)
++    assert not np.array_equal(X, X_orig)
++
++    # copy_X=True in the constructor: fit(X, y) must leave X untouched.
++    X = rng.randn(60, 8)
++    X_orig = X.copy()
++    lars = linear_model.LassoLarsIC(copy_X=True, fit_intercept=False,
++                                    normalize=False, precompute=False)
++    lars.fit(X, y)
++    assert np.array_equal(X, X_orig)

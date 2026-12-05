@@ -1,0 +1,41 @@
+diff --git a/sympy/matrices/expressions/tests/test_identity_sum.py b/sympy/matrices/expressions/tests/test_identity_sum.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/matrices/expressions/tests/test_identity_sum.py
+@@ -0,0 +1,36 @@
++from sympy import (Symbol, symbols, Sum, Identity, KroneckerDelta, MatrixSymbol,
++                   refine, assuming, Q)
++
++
++def test_identity_entry_symbolic():
++    n = Symbol('n', integer=True, positive=True)
++    i, j = symbols('i j', integer=True)
++    e = Identity(n)
++    # symbolic indices should give KroneckerDelta, not 0
++    assert e[i, j] == KroneckerDelta(i, j), "e[i, j] = %s" % e[i, j]
++    assert e[i, i] == 1, "e[i, i] = %s" % e[i, i]
++    assert e[0, 0] == 1, "e[0, 0] = %s" % e[0, 0]
++    assert e[0, 1] == 0, "e[0, 1] = %s" % e[0, 1]
++
++
++def test_identity_total_sum():
++    n = Symbol('n', integer=True, positive=True)
++    i, j = symbols('i j', integer=True)
++    e = Identity(n)
++    # sum of diagonal elements is n
++    diag = Sum(e[i, i], (i, 0, n - 1)).doit()
++    assert diag == n, "diagonal sum = %s" % diag
++    # total sum of all elements is n, not 0
++    total = Sum(Sum(e[i, j], (i, 0, n - 1)), (j, 0, n - 1)).doit()
++    assert total == n, "total sum = %s" % total
++
++
++def test_orthogonal_refined_total_sum():
++    n = Symbol('n', integer=True, positive=True)
++    i, j = symbols('i j', integer=True)
++    M = MatrixSymbol('M', n, n)
++    with assuming(Q.orthogonal(M)):
++        e = refine((M.T * M).doit())
++    assert e == Identity(n), "e = %s" % e
++    total = Sum(Sum(e[i, j], (i, 0, n - 1)), (j, 0, n - 1)).doit()
++    assert total == n, "total sum = %s" % total

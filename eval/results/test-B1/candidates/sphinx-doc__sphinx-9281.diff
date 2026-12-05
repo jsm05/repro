@@ -1,0 +1,21 @@
+diff --git a/tests/test_util_inspect_enum_default.py b/tests/test_util_inspect_enum_default.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_util_inspect_enum_default.py
+@@ -0,0 +1,16 @@
++import enum
++import inspect
++
++from sphinx.util.inspect import stringify_signature
++
++
++class MyEnum(enum.Enum):
++    ValueA = 10
++
++
++def func(e=MyEnum.ValueA) -> None:
++    pass
++
++
++def test_enum_default_is_rendered_as_member_access() -> None:
++    assert stringify_signature(inspect.signature(func)) == "(e=MyEnum.ValueA) -> None"

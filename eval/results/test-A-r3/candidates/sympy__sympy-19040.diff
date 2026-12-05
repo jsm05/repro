@@ -1,0 +1,16 @@
+diff --git a/sympy/polys/tests/test_polytools.py b/sympy/polys/tests/test_polytools.py
+--- a/sympy/polys/tests/test_polytools.py
++++ b/sympy/polys/tests/test_polytools.py
+@@ -3338,3 +3338,12 @@
+     p = (x**2 + 1) * (x - 1)**2 * (x - 2)**3 * (x - 3)**3
+     result = (1, [(x**2 + 1, 1), (x - 1, 2), (x**2 - 5*x + 6, 3)])
+     assert sqf_list(p) == result
++
++
++def test_issue_18895():
++    # factor with an extension must not drop factors
++    z = expand((x - 1)*(y - 1))
++    assert factor(z, extension=[I]) == (x - 1)*(y - 1)
++    assert factor(z, extension=True) == (x - 1)*(y - 1)
++    assert expand(factor(expand(
++        (x - I*y)*(z - I*t)), extension=[I])) == -I*t*x - t*y + x*z - I*y*z

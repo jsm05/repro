@@ -1,0 +1,72 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 15,
+  "outcomes": {
+   "django/core/servers/basehttp.py:135:12:boolean_swap:self.environ['REQUEST_METHOD'] == 'HEAD'": "killed",
+   "django/core/servers/basehttp.py:135:12:comparison_swap:self.environ['REQUEST_METHOD'] != 'HEAD'": "killed",
+   "django/core/servers/basehttp.py:135:12:negate_condition:not (self.environ[\"REQUEST_METHOD\"] == \"": "killed",
+   "django/core/servers/basehttp.py:136:16:comparison_swap:'Content-Length' not in self.headers": "killed",
+   "django/core/servers/basehttp.py:138:12:statement_deletion:pass": "killed",
+   "django/core/servers/basehttp.py:143:12:boolean_swap:self.environ['REQUEST_METHOD'] != 'HEAD'": "killed",
+   "django/core/servers/basehttp.py:143:12:comparison_swap:self.environ['REQUEST_METHOD'] == 'HEAD'": "killed",
+   "django/core/servers/basehttp.py:143:12:negate_condition:not (self.environ[\"REQUEST_METHOD\"] != \"": "killed",
+   "django/core/servers/basehttp.py:144:16:comparison_swap:'Content-Length' in self.headers": "killed",
+   "django/core/servers/basehttp.py:160:11:comparison_swap:self.environ['REQUEST_METHOD'] != 'HEAD'": "killed",
+   "django/core/servers/basehttp.py:160:11:negate_condition:not (self.environ[\"REQUEST_METHOD\"] == \"": "killed",
+   "django/core/servers/basehttp.py:162:16:statement_deletion:pass": "survived",
+   "django/core/servers/basehttp.py:168:19:negate_condition:not (not self.headers_sent)": "killed",
+   "django/core/servers/basehttp.py:169:20:statement_deletion:pass": "killed",
+   "django/core/servers/basehttp.py:171:16:statement_deletion:pass": "killed",
+   "django/core/servers/basehttp.py:173:12:statement_deletion:pass": "killed"
+  },
+  "valid": 16
+ },
+ "instance_id": "django__django-16502",
+ "mutant_ids": [
+  "django/core/servers/basehttp.py:135:12:boolean_swap:self.environ['REQUEST_METHOD'] == 'HEAD'",
+  "django/core/servers/basehttp.py:135:12:comparison_swap:self.environ['REQUEST_METHOD'] != 'HEAD'",
+  "django/core/servers/basehttp.py:135:12:negate_condition:not (self.environ[\"REQUEST_METHOD\"] == \"",
+  "django/core/servers/basehttp.py:136:16:comparison_swap:'Content-Length' not in self.headers",
+  "django/core/servers/basehttp.py:138:12:statement_deletion:pass",
+  "django/core/servers/basehttp.py:143:12:boolean_swap:self.environ['REQUEST_METHOD'] != 'HEAD'",
+  "django/core/servers/basehttp.py:143:12:comparison_swap:self.environ['REQUEST_METHOD'] == 'HEAD'",
+  "django/core/servers/basehttp.py:143:12:negate_condition:not (self.environ[\"REQUEST_METHOD\"] != \"",
+  "django/core/servers/basehttp.py:144:16:comparison_swap:'Content-Length' in self.headers",
+  "django/core/servers/basehttp.py:160:11:comparison_swap:self.environ['REQUEST_METHOD'] != 'HEAD'",
+  "django/core/servers/basehttp.py:160:11:negate_condition:not (self.environ[\"REQUEST_METHOD\"] == \"",
+  "django/core/servers/basehttp.py:162:16:statement_deletion:pass",
+  "django/core/servers/basehttp.py:168:19:negate_condition:not (not self.headers_sent)",
+  "django/core/servers/basehttp.py:169:20:statement_deletion:pass",
+  "django/core/servers/basehttp.py:171:16:statement_deletion:pass",
+  "django/core/servers/basehttp.py:173:12:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 4,
+  "outcomes": {
+   "django/core/servers/basehttp.py:135:12:boolean_swap:self.environ['REQUEST_METHOD'] == 'HEAD'": "survived",
+   "django/core/servers/basehttp.py:135:12:comparison_swap:self.environ['REQUEST_METHOD'] != 'HEAD'": "survived",
+   "django/core/servers/basehttp.py:135:12:negate_condition:not (self.environ[\"REQUEST_METHOD\"] == \"": "survived",
+   "django/core/servers/basehttp.py:136:16:comparison_swap:'Content-Length' not in self.headers": "survived",
+   "django/core/servers/basehttp.py:138:12:statement_deletion:pass": "survived",
+   "django/core/servers/basehttp.py:143:12:boolean_swap:self.environ['REQUEST_METHOD'] != 'HEAD'": "survived",
+   "django/core/servers/basehttp.py:143:12:comparison_swap:self.environ['REQUEST_METHOD'] == 'HEAD'": "survived",
+   "django/core/servers/basehttp.py:143:12:negate_condition:not (self.environ[\"REQUEST_METHOD\"] != \"": "survived",
+   "django/core/servers/basehttp.py:144:16:comparison_swap:'Content-Length' in self.headers": "survived",
+   "django/core/servers/basehttp.py:160:11:comparison_swap:self.environ['REQUEST_METHOD'] != 'HEAD'": "killed",
+   "django/core/servers/basehttp.py:160:11:negate_condition:not (self.environ[\"REQUEST_METHOD\"] == \"": "killed",
+   "django/core/servers/basehttp.py:162:16:statement_deletion:pass": "survived",
+   "django/core/servers/basehttp.py:168:19:negate_condition:not (not self.headers_sent)": "killed",
+   "django/core/servers/basehttp.py:169:20:statement_deletion:pass": "killed",
+   "django/core/servers/basehttp.py:171:16:statement_deletion:pass": "survived",
+   "django/core/servers/basehttp.py:173:12:statement_deletion:pass": "survived"
+  },
+  "valid": 16
+ },
+ "score_gold": 0.9375,
+ "score_repro": 0.25,
+ "seed": 0
+}

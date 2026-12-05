@@ -1,0 +1,12 @@
+diff --git a/sympy/polys/tests/test_factor_extension.py b/sympy/polys/tests/test_factor_extension.py
+new file mode 100644
+--- /dev/null
++++ b/sympy/polys/tests/test_factor_extension.py
+@@ -0,0 +1,7 @@
++from sympy import I, expand, factor
++from sympy.abc import x, y
++
++
++def test_factor_with_extension_keeps_all_factors():
++    z = expand((x - 1)*(y - 1))
++    assert factor(z, extension=[I]) == (x - 1)*(y - 1)

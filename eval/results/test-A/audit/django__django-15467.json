@@ -1,0 +1,116 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/admin_widgets/tests.py::AdminFormfieldForDBFieldTests::test_radio_fields_foreignkey_formfield_overrides_empty_label": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/admin_widgets/tests.py::AdminFormfieldForDBFieldTests::test_radio_fields_foreignkey_formfield_overrides_empty_label": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-15467",
+ "repro": {
+  "buggy": {
+   "tests/admin_widgets/test_radio_empty_label.py::RadioFieldsEmptyLabelTests::test_radio_fields_blank_foreign_key_default_empty_label": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/admin_widgets/test_radio_empty_label.py::RadioFieldsEmptyLabelTests::test_radio_fields_custom_empty_label_preserved": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/admin_widgets/test_radio_empty_label.py::RadioFieldsEmptyLabelTests::test_radio_fields_non_blank_foreign_key_no_empty_label": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "fixed": {
+   "tests/admin_widgets/test_radio_empty_label.py::RadioFieldsEmptyLabelTests::test_radio_fields_blank_foreign_key_default_empty_label": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/admin_widgets/test_radio_empty_label.py::RadioFieldsEmptyLabelTests::test_radio_fields_custom_empty_label_preserved": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/admin_widgets/test_radio_empty_label.py::RadioFieldsEmptyLabelTests::test_radio_fields_non_blank_foreign_key_no_empty_label": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}

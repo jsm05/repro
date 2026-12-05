@@ -1,0 +1,76 @@
+diff --git a/tests/backends/test_db_timezone.py b/tests/backends/test_db_timezone.py
+new file mode 100644
+--- /dev/null
++++ b/tests/backends/test_db_timezone.py
+@@ -0,0 +1,71 @@
++from django.db.backends.mysql.operations import (
++    DatabaseOperations as MySQLDatabaseOperations,
++)
++from django.test import SimpleTestCase, override_settings
++
++
++class StubConnection:
++    """Minimal stand-in for a DatabaseWrapper with a TIME_ZONE setting."""
++
++    def __init__(self, timezone_name):
++        self.timezone_name = timezone_name
++        self.settings_dict = {'TIME_ZONE': timezone_name}
++
++
++@override_settings(USE_TZ=True)
++class MySQLDatabaseTimezoneTests(SimpleTestCase):
++    """
++    When USE_TZ is True and the database doesn't support time zones, datetimes
++    are stored in the database connection's TIME_ZONE. Conversions to the
++    current time zone must therefore start from that TIME_ZONE, not from a
++    hardcoded 'UTC'.
++    """
++
++    def test_cast_date_same_timezone_no_conversion(self):
++        ops = MySQLDatabaseOperations(connection=StubConnection('Europe/Paris'))
++        self.assertEqual(
++            ops.datetime_cast_date_sql('f', 'Europe/Paris'),
++            'DATE(f)',
++        )
++
++    def test_cast_date_converts_from_database_timezone(self):
++        ops = MySQLDatabaseOperations(connection=StubConnection('Europe/Paris'))
++        self.assertEqual(
++            ops.datetime_cast_date_sql('f', 'UTC'),
++            "DATE(CONVERT_TZ(f, 'Europe/Paris', 'UTC'))",
++        )
++
++    def test_cast_time_converts_from_database_timezone(self):
++        ops = MySQLDatabaseOperations(connection=StubConnection('Europe/Paris'))
++        self.assertEqual(
++            ops.datetime_cast_time_sql('f', 'UTC'),
++            "CONVERT_TZ(f, 'Europe/Paris', 'UTC')",
++        )
++
++    def test_extract_converts_from_database_timezone(self):
++        ops = MySQLDatabaseOperations(connection=StubConnection('Europe/Paris'))
++        self.assertEqual(
++            ops.datetime_extract_sql('hour', 'f', 'UTC'),
++            "EXTRACT(HOUR FROM CONVERT_TZ(f, 'Europe/Paris', 'UTC'))",
++        )
++
++    def test_trunc_converts_from_database_timezone(self):
++        ops = MySQLDatabaseOperations(connection=StubConnection('Europe/Paris'))
++        self.assertEqual(
++            ops.datetime_trunc_sql('day', 'f', 'UTC'),
++            "DATE(CONVERT_TZ(f, 'Europe/Paris', 'UTC'))",
++        )
++
++    def test_default_database_timezone_is_utc(self):
++        ops = MySQLDatabaseOperations(connection=StubConnection('UTC'))
++        self.assertEqual(
++            ops.datetime_cast_date_sql('f', 'Europe/Paris'),
++            "DATE(CONVERT_TZ(f, 'UTC', 'Europe/Paris'))",
++        )
++
++
++@override_settings(USE_TZ=False)
++class MySQLNoTimezoneSupportTests(SimpleTestCase):
++    def test_no_conversion_when_use_tz_is_false(self):
++        ops = MySQLDatabaseOperations(connection=StubConnection('Europe/Paris'))
++        self.assertEqual(ops.datetime_cast_date_sql('f', 'Europe/Paris'), 'DATE(f)')

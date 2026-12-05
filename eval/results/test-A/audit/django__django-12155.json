@@ -1,0 +1,92 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/admin_docs/test_utils.py::TestUtils::test_parse_rst_with_docstring_no_leading_line_feed": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/admin_docs/test_utils.py::TestUtils::test_parse_rst_with_docstring_no_leading_line_feed": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-12155",
+ "repro": {
+  "buggy": {
+   "tests/admin_docs/test_utils.py::TestUtils::test_trim_docstring_first_line_not_empty": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/admin_docs/test_utils.py::TestUtils::test_trim_docstring_first_line_not_empty_single_line": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "fixed": {
+   "tests/admin_docs/test_utils.py::TestUtils::test_trim_docstring_first_line_not_empty": [
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR"
+   ],
+   "tests/admin_docs/test_utils.py::TestUtils::test_trim_docstring_first_line_not_empty_single_line": [
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR",
+    "ERROR"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}

@@ -1,0 +1,27 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 1,
+  "outcomes": {
+   "django/core/paginator.py:39:12:statement_deletion:pass": "killed"
+  },
+  "valid": 1
+ },
+ "instance_id": "django__django-9296",
+ "mutant_ids": [
+  "django/core/paginator.py:39:12:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 1,
+  "outcomes": {
+   "django/core/paginator.py:39:12:statement_deletion:pass": "killed"
+  },
+  "valid": 1
+ },
+ "score_gold": 1.0,
+ "score_repro": 1.0,
+ "seed": 0
+}

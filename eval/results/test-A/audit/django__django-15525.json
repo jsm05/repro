@@ -1,0 +1,68 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/fixtures_regress/tests.py::Natural keys with foreing keys in dependencies works in a multiple": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/fixtures_regress/tests.py::Natural keys with foreing keys in dependencies works in a multiple": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-15525",
+ "repro": {
+  "buggy": {
+   "tests/serializers/test_natural_key_databases.py::NaturalKeyForeignKeyNonDefaultDatabaseTests::test_loaddata_natural_key_with_fk_on_non_default_database": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/serializers/test_natural_key_databases.py::NaturalKeyForeignKeyNonDefaultDatabaseTests::test_loaddata_natural_key_with_fk_on_non_default_database": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}

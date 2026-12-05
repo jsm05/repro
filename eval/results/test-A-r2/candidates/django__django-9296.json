@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/pagination/tests.py::ModelPaginationTests::test_paginator_iter", "tests/pagination/tests.py::ModelPaginationTests::test_paginator_iter_empty"]}

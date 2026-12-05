@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["sympy/matrices/expressions/tests/test_identity_sum.py::test_identity_symbolic_entry", "sympy/matrices/expressions/tests/test_identity_sum.py::test_sum_of_elements_of_identity_matrix", "sympy/matrices/expressions/tests/test_identity_sum.py::test_sum_of_elements_of_identity_direct"]}

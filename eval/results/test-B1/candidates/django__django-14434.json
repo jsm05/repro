@@ -1,0 +1,1 @@
+{"origin": "b1-1", "test_ids": ["tests/schema/test_unique_sql_references.py::test_create_unique_sql_references_column"]}

@@ -1,0 +1,14 @@
+diff --git a/tests/admin_docs/tests.py b/tests/admin_docs/tests.py
+--- a/tests/admin_docs/tests.py
++++ b/tests/admin_docs/tests.py
+@@ -21,3 +21,10 @@
+ @modify_settings(INSTALLED_APPS={'append': 'django.contrib.admindocs'})
+ class AdminDocsTestCase(TestCase):
+     pass
++
++
++def test_replace_named_groups_replaces_trailing_group():
++    from django.contrib.admindocs.utils import replace_named_groups
++
++    pattern = r"entries/(?P<pk>[^/.]+)/relationships/(?P<related_field>\w+)"
++    assert replace_named_groups(pattern) == r"entries/<pk>/relationships/<related_field>"

@@ -1,0 +1,51 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 0,
+  "outcomes": {
+   "django/contrib/admin/options.py:257:11:comparison_swap:'widget' in kwargs": "survived",
+   "django/contrib/admin/options.py:257:11:negate_condition:not (\"widget\" not in kwargs)": "survived",
+   "django/contrib/admin/options.py:258:15:comparison_swap:db_field.name not in self.get_autocomple": "survived",
+   "django/contrib/admin/options.py:258:15:negate_condition:not (db_field.name in self.get_autocompl": "survived",
+   "django/contrib/admin/options.py:262:17:comparison_swap:db_field.name not in self.raw_id_fields": "survived",
+   "django/contrib/admin/options.py:262:17:negate_condition:not (db_field.name in self.raw_id_fields": "survived",
+   "django/contrib/admin/options.py:266:17:comparison_swap:db_field.name not in self.radio_fields": "survived",
+   "django/contrib/admin/options.py:266:17:negate_condition:not (db_field.name in self.radio_fields)": "survived",
+   "django/contrib/admin/options.py:272:16:statement_deletion:pass": "survived"
+  },
+  "valid": 9
+ },
+ "instance_id": "django__django-15467",
+ "mutant_ids": [
+  "django/contrib/admin/options.py:257:11:comparison_swap:'widget' in kwargs",
+  "django/contrib/admin/options.py:257:11:negate_condition:not (\"widget\" not in kwargs)",
+  "django/contrib/admin/options.py:258:15:comparison_swap:db_field.name not in self.get_autocomple",
+  "django/contrib/admin/options.py:258:15:negate_condition:not (db_field.name in self.get_autocompl",
+  "django/contrib/admin/options.py:262:17:comparison_swap:db_field.name not in self.raw_id_fields",
+  "django/contrib/admin/options.py:262:17:negate_condition:not (db_field.name in self.raw_id_fields",
+  "django/contrib/admin/options.py:266:17:comparison_swap:db_field.name not in self.radio_fields",
+  "django/contrib/admin/options.py:266:17:negate_condition:not (db_field.name in self.radio_fields)",
+  "django/contrib/admin/options.py:272:16:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 9,
+  "outcomes": {
+   "django/contrib/admin/options.py:257:11:comparison_swap:'widget' in kwargs": "killed",
+   "django/contrib/admin/options.py:257:11:negate_condition:not (\"widget\" not in kwargs)": "killed",
+   "django/contrib/admin/options.py:258:15:comparison_swap:db_field.name not in self.get_autocomple": "killed",
+   "django/contrib/admin/options.py:258:15:negate_condition:not (db_field.name in self.get_autocompl": "killed",
+   "django/contrib/admin/options.py:262:17:comparison_swap:db_field.name not in self.raw_id_fields": "killed",
+   "django/contrib/admin/options.py:262:17:negate_condition:not (db_field.name in self.raw_id_fields": "killed",
+   "django/contrib/admin/options.py:266:17:comparison_swap:db_field.name not in self.radio_fields": "killed",
+   "django/contrib/admin/options.py:266:17:negate_condition:not (db_field.name in self.radio_fields)": "killed",
+   "django/contrib/admin/options.py:272:16:statement_deletion:pass": "killed"
+  },
+  "valid": 9
+ },
+ "score_gold": 0.0,
+ "score_repro": 1.0,
+ "seed": 0
+}

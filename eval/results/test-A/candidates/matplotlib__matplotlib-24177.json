@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["lib/matplotlib/tests/test_hist_step_autoscale.py::test_hist_step_density_autoscale", "lib/matplotlib/tests/test_hist_step_autoscale.py::test_hist_step_and_bar_autoscale_match"]}

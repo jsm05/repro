@@ -1,0 +1,21 @@
+diff --git a/sympy/core/tests/test_symbol.py b/sympy/core/tests/test_symbol.py
+--- a/sympy/core/tests/test_symbol.py
++++ b/sympy/core/tests/test_symbol.py
+@@ -387,3 +387,17 @@
+     assert disambiguate(*t7) == (y*y_1, y_1)
+     assert disambiguate(Dummy('x_1'), Dummy('x_1')
+         ) == (x_1, Symbol('x_1_1'))
++
++
++def test_Symbol_no_dict():
++    # Symbol (and all Basic subclasses) use __slots__, so instances must
++    # not carry a __dict__ (see issue: Symbol instances have __dict__ since 1.7)
++    s = Symbol('s')
++    assert not hasattr(s, '__dict__')
++    assert Symbol.__slots__ == ('name',)
++    # every class in the MRO up to object must define __slots__
++    for cls in type(s).__mro__:
++        if cls is object:
++            continue
++        assert '__slots__' in cls.__dict__, \
++            '%s does not define __slots__' % cls.__name__

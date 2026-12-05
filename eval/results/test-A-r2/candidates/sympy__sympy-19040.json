@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["sympy/polys/tests/test_factor_extension.py::test_factor_multivariate_extension_I", "sympy/polys/tests/test_factor_extension.py::test_factor_multivariate_extension_sqrt", "sympy/polys/tests/test_factor_extension.py::test_factor_list_multivariate_extension_I"]}

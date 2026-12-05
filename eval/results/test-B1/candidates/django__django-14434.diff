@@ -1,0 +1,20 @@
+diff --git a/tests/schema/test_unique_sql_references.py b/tests/schema/test_unique_sql_references.py
+new file mode 100644
+--- /dev/null
++++ b/tests/schema/test_unique_sql_references.py
+@@ -0,0 +1,15 @@
++from django.db import connection
++
++from .models import AuthorWithUniqueName
++
++
++def test_create_unique_sql_references_column():
++    """
++    _create_unique_sql must produce a Statement whose references_column()
++    correctly reports the columns it covers, even when an explicit name is
++    given (so the name part is a plain quoted string and cannot compensate).
++    """
++    editor = connection.schema_editor()
++    model = AuthorWithUniqueName
++    sql = editor._create_unique_sql(model, ["name"], name="test_uniq")
++    assert sql.references_column(model._meta.db_table, "name")

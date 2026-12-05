@@ -1,0 +1,60 @@
+diff --git a/lib/matplotlib/tests/test_dates_usetex_wrap.py b/lib/matplotlib/tests/test_dates_usetex_wrap.py
+new file mode 100644
+--- /dev/null
++++ b/lib/matplotlib/tests/test_dates_usetex_wrap.py
+@@ -0,0 +1,55 @@
++# Tests for gh-21456: datetime labels with usetex=True should be wrapped in a
++# single math segment so that TeX does not apply math-mode spacing (e.g. dashes
++# rendered as binary operators) between the parts of the label.
++import datetime
++
++import matplotlib.dates as mdates
++
++
++def test_wrap_in_tex_single_math_segment():
++    # The whole string must be wrapped in one \mathdefault{...}; only the
++    # dashes are braced so they are not spaced like binary operators.
++    assert (mdates._wrap_in_tex('1997-Jan-01 00:00')
++            == r'$\mathdefault{1997{-}Jan{-}01 00:00}$')
++    assert mdates._wrap_in_tex('Jan-01') == r'$\mathdefault{Jan{-}01}$'
++    assert mdates._wrap_in_tex('2020-01-01 00:10') == (
++        r'$\mathdefault{2020{-}01{-}01 00:10}$')
++
++
++def test_wrap_in_tex_no_split_math_segments():
++    # Regression test: the label must not be split into several $...$ parts.
++    for text in ['1997-Jan-01 00:00', 'Jan-01', '2020-01-01 00:10']:
++        wrapped = mdates._wrap_in_tex(text)
++        assert wrapped.count('$') == 2
++        assert wrapped.startswith(r'$\mathdefault{')
++        assert wrapped.endswith('}$')
++
++
++def test_concise_date_formatter_usetex_single_segment():
++    d1 = datetime.datetime(1997, 1, 1)
++    d2 = d1 + datetime.timedelta(hours=40)
++
++    locator = mdates.AutoDateLocator(interval_multiples=True)
++    locator.create_dummy_axis()
++    locator.axis.set_view_interval(mdates.date2num(d1), mdates.date2num(d2))
++
++    formatter = mdates.ConciseDateFormatter(locator, usetex=True)
++    labels = formatter.format_ticks(locator())
++    assert labels == [
++        r'$\mathdefault{Jan{-}01}$',
++        r'$\mathdefault{04:00}$',
++        r'$\mathdefault{08:00}$',
++        r'$\mathdefault{12:00}$',
++        r'$\mathdefault{16:00}$',
++        r'$\mathdefault{20:00}$',
++        r'$\mathdefault{Jan{-}02}$',
++        r'$\mathdefault{04:00}$',
++        r'$\mathdefault{08:00}$',
++        r'$\mathdefault{12:00}$',
++        r'$\mathdefault{16:00}$',
++    ]
++    # Every label is a single math segment (no math-mode spacing inside).
++    for label in labels:
++        assert label.count('$') == 2
++    # The offset string is wrapped as a whole as well.
++    assert formatter.get_offset() == r'$\mathdefault{1997{-}Jan{-}02}$'

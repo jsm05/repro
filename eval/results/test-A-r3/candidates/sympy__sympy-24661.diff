@@ -1,0 +1,25 @@
+diff --git a/sympy/parsing/tests/test_sympy_parser.py b/sympy/parsing/tests/test_sympy_parser.py
+--- a/sympy/parsing/tests/test_sympy_parser.py
++++ b/sympy/parsing/tests/test_sympy_parser.py
+@@ -359,3 +359,21 @@
+     raises(ValueError, lambda: parse_expr('x', {'': 1}))
+     data = {'some_parameter': None}
+     assert parse_expr('some_parameter is None', data) is True
++
++
++def test_relational_evaluate_false():
++    from sympy import Lt, Le, Gt, Ge, Eq, Ne
++    from sympy.core.relational import Relational
++    # relationals must not be evaluated when evaluate=False is given
++    assert parse_expr('1 < 2', evaluate=False) == Lt(1, 2, evaluate=False)
++    assert str(parse_expr('1 < 2', evaluate=False)) == '1 < 2'
++    assert parse_expr('1 <= 2', evaluate=False) == Le(1, 2, evaluate=False)
++    assert parse_expr('1 > 2', evaluate=False) == Gt(1, 2, evaluate=False)
++    assert parse_expr('1 >= 2', evaluate=False) == Ge(1, 2, evaluate=False)
++    assert parse_expr('1 == 2', evaluate=False) == Eq(1, 2, evaluate=False)
++    assert parse_expr('1 != 2', evaluate=False) == Ne(1, 2, evaluate=False)
++    # the result must be a Relational, not a Python bool
++    assert isinstance(parse_expr('1 < 2', evaluate=False), Relational)
++    # with symbols it should also remain unevaluated
++    x = Symbol('x')
++    assert parse_expr('x < 2', evaluate=False) == Lt(x, 2, evaluate=False)

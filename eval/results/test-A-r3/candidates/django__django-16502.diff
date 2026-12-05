@@ -1,0 +1,44 @@
+diff --git a/tests/builtin_server/tests.py b/tests/builtin_server/tests.py
+--- a/tests/builtin_server/tests.py
++++ b/tests/builtin_server/tests.py
+@@ -168,3 +168,40 @@
+         handler = WriteChunkCounterHandler(None, BytesIO(), BytesIO(), env)
+         handler.run(send_big_data_app)
+         self.assertEqual(handler.write_chunk_counter, 2)
++
++
++def head_wsgi_app(environ, start_response):
++    start_response("200 OK", [("Content-Type", "text/plain")])
++    return [b"Hello World!"]
++
++
++class ServerHandlerHeadRequestTests(TestCase):
++    """
++    Responses to HTTP HEAD requests must not include a response body
++    (RFC 2616, section 4.3). The development server is responsible for
++    stripping the body since it is the origin server.
++    """
++
++    def _run_handler(self, env):
++        from django.core.servers.basehttp import ServerHandler
++
++        stdout = BytesIO()
++        handler = ServerHandler(BytesIO(), stdout, BytesIO(), env)
++        handler.request_handler = mock.Mock()
++        handler.run(head_wsgi_app)
++        return stdout.getvalue()
++
++    def test_head_request_response_has_no_body(self):
++        env = RequestFactory().head("/").environ
++        self.assertEqual(env["REQUEST_METHOD"], "HEAD")
++        output = self._run_handler(env)
++        headers, _, body = output.partition(b"\r\n\r\n")
++        self.assertIn(b"200 OK", headers.split(b"\r\n")[0])
++        self.assertEqual(body, b"")
++
++    def test_get_request_response_has_body(self):
++        env = RequestFactory().get("/").environ
++        self.assertEqual(env["REQUEST_METHOD"], "GET")
++        output = self._run_handler(env)
++        _, _, body = output.partition(b"\r\n\r\n")
++        self.assertEqual(body, b"Hello World!")

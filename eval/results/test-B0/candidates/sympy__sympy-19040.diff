@@ -1,0 +1,18 @@
+diff --git a/tests/test_repro_issue.py b/tests/test_repro_issue.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_repro_issue.py
+@@ -0,0 +1,13 @@
++path=sympy/polys/tests/test_factor_extension_18895.py
++mode=new
++from sympy import I, expand, factor, symbols
++
++
++def test_factor_with_extension_does_not_drop_factor():
++    x, y = symbols('x y')
++    z = expand((x - 1)*(y - 1))
++    assert z == x*y - x - y + 1
++    # factoring over an extension must not lose the (y - 1) factor
++    assert factor(z, extension=[I]) == (x - 1)*(y - 1)
++    assert factor(z, extension=True) == (x - 1)*(y - 1)
++    assert factor(z, extension=I) == (x - 1)*(y - 1)

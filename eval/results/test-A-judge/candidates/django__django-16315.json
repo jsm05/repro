@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/bulk_create/test_db_column_conflict.py::BulkCreateUpdateConflictsDbColumnTests::test_update_conflicts_uses_db_column_in_on_conflict_clause"]}

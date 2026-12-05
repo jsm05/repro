@@ -1,0 +1,53 @@
+diff --git a/tests/servers/test_head_runserver.py b/tests/servers/test_head_runserver.py
+new file mode 100644
+--- /dev/null
++++ b/tests/servers/test_head_runserver.py
+@@ -0,0 +1,48 @@
++import socket
++import threading
++
++from django.core.servers.basehttp import WSGIRequestHandler, WSGIServer
++
++
++def _head_app(environ, start_response):
++    body = b"runserver must not send this body for HEAD"
++    start_response("200 OK", [
++        ("Content-Type", "text/plain"),
++        ("Content-Length", str(len(body))),
++    ])
++    return [body]
++
++
++def test_runserver_does_not_send_response_body_for_head_requests():
++    server = WSGIServer(("127.0.0.1", 0), WSGIRequestHandler)
++    server.set_app(_head_app)
++
++    thread = threading.Thread(target=server.serve_forever)
++    thread.daemon = True
++    thread.start()
++
++    try:
++        host, port = server.server_address[:2]
++        with socket.create_connection((host, port), timeout=5) as sock:
++            sock.sendall(
++                b"HEAD / HTTP/1.0\r\n"
++                b"Host: 127.0.0.1\r\n"
++                b"Connection: close\r\n"
++                b"\r\n"
++            )
++            chunks = []
++            while True:
++                chunk = sock.recv(4096)
++                if not chunk:
++                    break
++                chunks.append(chunk)
++
++        response = b"".join(chunks)
++        headers, _, body = response.partition(b"\r\n\r\n")
++        assert headers.startswith(b"HTTP/1.")
++        assert b" 200 " in headers.split(b"\r\n", 1)[0]
++        assert body == b""
++    finally:
++        server.shutdown()
++        server.server_close()
++        thread.join(timeout=5)

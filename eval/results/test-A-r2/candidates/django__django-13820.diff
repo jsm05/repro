@@ -1,0 +1,30 @@
+diff --git a/tests/migrations/test_loader.py b/tests/migrations/test_loader.py
+--- a/tests/migrations/test_loader.py
++++ b/tests/migrations/test_loader.py
+@@ -545,3 +545,26 @@
+             )
+             with self.assertRaisesRegex(ImportError, msg):
+                 MigrationLoader(connection)
++
++
++class FrozenPackageLoaderTests(MigrationTestBase):
++    def test_loading_package_without_file_attribute(self):
++        """
++        Migrations are loaded from regular (non-namespace) packages that
++        don't have a __file__ attribute, as may happen in frozen Python
++        environments.
++        """
++        with self.temporary_migration_module(module='migrations.test_migrations') as migration_dir:
++            module_name = os.path.basename(os.path.dirname(migration_dir)) + '.migrations'
++            from importlib import import_module
++            module = import_module(module_name)
++            # Simulate a frozen environment where regular packages don't
++            # get a __file__ attribute.
++            module_file = module.__file__
++            del module.__file__
++            try:
++                loader = MigrationLoader(connection)
++            finally:
++                module.__file__ = module_file
++            migrations = [name for app, name in loader.disk_migrations if app == 'migrations']
++            self.assertEqual(migrations, ['0001_initial', '0002_second'])

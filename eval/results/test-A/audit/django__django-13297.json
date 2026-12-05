@@ -1,0 +1,92 @@
+{
+ "gold": {
+  "buggy": {
+   "tests/generic_views/test_base.py::DeprecationTests::test_template_params_filtering": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/generic_views/test_base.py::DeprecationTests::test_template_params_filtering": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "instance_id": "django__django-13297",
+ "repro": {
+  "buggy": {
+   "tests/generic_views/test_template_kwargs.py::TemplateViewKwargsTests::test_url_kwargs_are_not_lazy": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "tests/generic_views/test_template_kwargs.py::TemplateViewKwargsTests::test_url_kwargs_usable_in_queryset_filter": [
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ]
+  },
+  "fixed": {
+   "tests/generic_views/test_template_kwargs.py::TemplateViewKwargsTests::test_url_kwargs_are_not_lazy": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ],
+   "tests/generic_views/test_template_kwargs.py::TemplateViewKwargsTests::test_url_kwargs_usable_in_queryset_filter": [
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED",
+    "PASSED"
+   ]
+  },
+  "flaky_tests": [],
+  "infra_error": ""
+ },
+ "verdict": "stable"
+}

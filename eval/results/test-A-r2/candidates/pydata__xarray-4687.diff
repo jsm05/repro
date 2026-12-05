@@ -1,0 +1,45 @@
+diff --git a/xarray/tests/test_computation.py b/xarray/tests/test_computation.py
+--- a/xarray/tests/test_computation.py
++++ b/xarray/tests/test_computation.py
+@@ -2060,3 +2060,41 @@
+ 
+     actual = xr.cross(a, b, dim=dim)
+     xr.testing.assert_duckarray_allclose(expected, actual)
++
++
++def test_where_keep_attrs() -> None:
++    # attrs of `x` should be kept when keep_attrs=True
++    cond = xr.DataArray([True, False], coords={"a": [0, 1]}, attrs={"attr": "cond_da"})
++    cond["a"].attrs = {"attr": "cond_coord"}
++    x = xr.DataArray([1, 1], coords={"a": [0, 1]}, attrs={"attr": "x_da"})
++    x["a"].attrs = {"attr": "x_coord"}
++    y = xr.DataArray([0, 0], coords={"a": [0, 1]}, attrs={"attr": "y_da"})
++    y["a"].attrs = {"attr": "y_coord"}
++
++    actual = xr.where(cond, x, y, keep_attrs=True)
++    expected = xr.DataArray([1, 0], coords={"a": [0, 1]}, attrs={"attr": "x_da"})
++    expected["a"].attrs = {"attr": "x_coord"}
++    assert_identical(expected, actual)
++    # inputs must not be modified by reference
++    assert x["a"].attrs == {"attr": "x_coord"}
++    assert y["a"].attrs == {"attr": "y_coord"}
++    assert cond["a"].attrs == {"attr": "cond_coord"}
++
++    # keep_attrs=False drops attrs
++    actual = xr.where(cond, x, y, keep_attrs=False)
++    expected = xr.DataArray([1, 0], coords={"a": [0, 1]})
++    assert_identical(expected, actual)
++
++
++def test_where_preserves_attrs_mcve() -> None:
++    # MCVE from the issue: xr.where should allow preserving attributes
++    da = xr.DataArray(1)
++    da.attrs["foo"] = "bar"
++    result = xr.where(da == 0, -1, da, keep_attrs=True)
++    assert result.attrs == {"foo": "bar"}
++
++    data = xr.DataArray(np.ones([10, 10], dtype=np.int8))
++    data.attrs["attr_1"] = "test1"
++    data.attrs["attr_2"] = "test2"
++    data2 = xr.where(data == 1, 5, 0, keep_attrs=True)
++    assert data2.attrs == {"attr_1": "test1", "attr_2": "test2"}

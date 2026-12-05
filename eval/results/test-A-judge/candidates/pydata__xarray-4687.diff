@@ -1,0 +1,44 @@
+diff --git a/xarray/tests/test_where_keep_attrs.py b/xarray/tests/test_where_keep_attrs.py
+new file mode 100644
+--- /dev/null
++++ b/xarray/tests/test_where_keep_attrs.py
+@@ -0,0 +1,39 @@
++import numpy as np
++
++import xarray as xr
++
++
++def test_where_preserves_attrs_scalar() -> None:
++    da = xr.DataArray(1, attrs={"foo": "bar"})
++    result = xr.where(da == 0, -1, da)
++    assert result.attrs == {"foo": "bar"}
++
++
++def test_where_preserves_attrs_of_x() -> None:
++    cond = xr.DataArray([True, False], dims="x", attrs={"cond_attr": "c"})
++    x = xr.DataArray([1, 2], dims="x", attrs={"x_attr": "x"})
++    y = xr.DataArray([3, 4], dims="x", attrs={"y_attr": "y"})
++    result = xr.where(cond, x, y)
++    assert result.attrs == {"x_attr": "x"}
++
++
++def test_where_preserves_attrs_2d() -> None:
++    data = xr.DataArray(np.ones([10, 10], dtype=np.int8))
++    data.attrs["attr_1"] = "test1"
++    data.attrs["attr_2"] = "test2"
++    result = xr.where(data == 1, 5, 0)
++    assert result.attrs == {"attr_1": "test1", "attr_2": "test2"}
++
++
++def test_where_preserves_attrs_dataset() -> None:
++    ds = xr.Dataset({"a": ("x", [1, 2])}, attrs={"foo": "bar"})
++    ds["a"].attrs = {"a_attr": "a"}
++    result = xr.where(ds.a > 0, ds, ds)
++    assert result.attrs == {"foo": "bar"}
++    assert result["a"].attrs == {"a_attr": "a"}
++
++
++def test_where_preserves_attrs_dask() -> None:
++    da = xr.DataArray(np.arange(5), dims="x", attrs={"foo": "bar"}).chunk({"x": 2})
++    result = xr.where(da > 2, da, 0)
++    assert result.attrs == {"foo": "bar"}

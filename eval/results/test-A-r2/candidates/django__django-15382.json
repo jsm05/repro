@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/expressions/tests.py::ExistsEmptySubqueryTests::test_negated_exists_with_empty_subquery_keeps_other_filters", "tests/expressions/tests.py::ExistsEmptySubqueryTests::test_exists_with_empty_subquery_keeps_other_filters"]}

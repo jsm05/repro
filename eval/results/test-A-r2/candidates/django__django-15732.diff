@@ -1,0 +1,48 @@
+diff --git a/tests/schema/tests.py b/tests/schema/tests.py
+--- a/tests/schema/tests.py
++++ b/tests/schema/tests.py
+@@ -4736,3 +4736,44 @@
+             if connection.vendor == "postgresql":
+                 with connection.cursor() as cursor:
+                     cursor.execute("DROP COLLATION IF EXISTS case_insensitive")
++
++
++    @isolate_apps("schema")
++    def test_remove_unique_together_on_single_unique_field(self):
++        """
++        Removing a unique_together constraint on a single field that also has
++        its own unique=True constraint must not fail even though more than
++        one unique constraint exists on the column (the field's own unique
++        constraint plus the unique_together one).
++        """
++
++        class TagUnique(Model):
++            name = CharField(max_length=255, unique=True)
++
++            class Meta:
++                app_label = "schema"
++                unique_together = (("name",),)
++
++        with connection.schema_editor() as editor:
++            editor.create_model(TagUnique)
++        self.isolated_local_models = [TagUnique]
++        # Both the field's own unique constraint and the unique_together
++        # constraint exist on the column.
++        constraints = self.get_constraints(TagUnique._meta.db_table)
++        unique_on_name = [
++            name
++            for name, details in constraints.items()
++            if details["columns"] == ["name"] and details["unique"]
++        ]
++        self.assertEqual(len(unique_on_name), 2)
++        # Dropping the unique_together must succeed and leave the field's
++        # own unique constraint in place.
++        with connection.schema_editor() as editor:
++            editor.alter_unique_together(TagUnique, (("name",),), [])
++        constraints = self.get_constraints(TagUnique._meta.db_table)
++        unique_on_name = [
++            name
++            for name, details in constraints.items()
++            if details["columns"] == ["name"] and details["unique"]
++        ]
++        self.assertEqual(len(unique_on_name), 1)

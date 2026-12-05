@@ -1,0 +1,31 @@
+diff --git a/tests/test_util_inspect.py b/tests/test_util_inspect.py
+--- a/tests/test_util_inspect.py
++++ b/tests/test_util_inspect.py
+@@ -705,3 +705,27 @@
+             self.__mro__ = mro_attr
+ 
+     assert not inspect.is_builtin_class_method(ObjectWithMroAttr([1, 2, 3]), 'still does not crash')
++
++
++def test_enum_member_description():
++    import enum
++
++    class MyEnum(enum.Enum):
++        ValueA = 10
++        ValueB = 20
++
++    description = inspect.object_description(MyEnum.ValueA)
++    assert description == "MyEnum.ValueA"
++
++    description = inspect.object_description(MyEnum.ValueB)
++    assert description == "MyEnum.ValueB"
++
++
++def test_int_enum_member_description():
++    import enum
++
++    class MyIntEnum(enum.IntEnum):
++        ValueA = 10
++
++    description = inspect.object_description(MyIntEnum.ValueA)
++    assert description == "MyIntEnum.ValueA"

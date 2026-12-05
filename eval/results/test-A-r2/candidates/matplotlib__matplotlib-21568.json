@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["lib/matplotlib/tests/test_dates_usetex_wrap.py::test_wrap_in_tex_single_math_segment", "lib/matplotlib/tests/test_dates_usetex_wrap.py::test_wrap_in_tex_no_split_math_segments", "lib/matplotlib/tests/test_dates_usetex_wrap.py::test_concise_date_formatter_usetex_single_segment"]}

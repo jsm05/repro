@@ -1,0 +1,41 @@
+diff --git a/sklearn/linear_model/tests/test_least_angle.py b/sklearn/linear_model/tests/test_least_angle.py
+--- a/sklearn/linear_model/tests/test_least_angle.py
++++ b/sklearn/linear_model/tests/test_least_angle.py
+@@ -686,3 +686,37 @@
+ 
+     assert_array_almost_equal(r2, skl_betas2, decimal=12)
+     ###########################################################################
++
++
++def test_lasso_lars_ic_copy_X():
++    # Test that the copy_X parameter set in the constructor of LassoLarsIC
++    # is respected by fit: fit's own default copy_X=True must not silently
++    # overwrite the constructor's copy_X=False.
++    rng = np.random.RandomState(0)
++    n_samples, n_features = 50, 5
++    X = rng.randn(n_samples, n_features)
++    # y depends only on the second feature so that lars_path swaps columns
++    # of X in place when copy_X=False
++    y = 3.0 * X[:, 1] + 0.01 * rng.randn(n_samples)
++    X_orig = X.copy()
++
++    # copy_X=False in the constructor: fit must not copy X, hence X may be
++    # overwritten in place by lars_path
++    lars_ic = linear_model.LassoLarsIC(copy_X=False, fit_intercept=False,
++                                       normalize=False, precompute=False)
++    lars_ic.fit(X, y)
++    assert not np.array_equal(X, X_orig)
++
++    # copy_X=True in the constructor: fit must leave X untouched
++    X = X_orig.copy()
++    lars_ic = linear_model.LassoLarsIC(copy_X=True, fit_intercept=False,
++                                       normalize=False, precompute=False)
++    lars_ic.fit(X, y)
++    assert np.array_equal(X, X_orig)
++
++    # explicitly passing copy_X to fit overrides the constructor value
++    X = X_orig.copy()
++    lars_ic = linear_model.LassoLarsIC(copy_X=True, fit_intercept=False,
++                                       normalize=False, precompute=False)
++    lars_ic.fit(X, y, copy_X=False)
++    assert not np.array_equal(X, X_orig)

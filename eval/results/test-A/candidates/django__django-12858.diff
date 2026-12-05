@@ -1,0 +1,64 @@
+diff --git a/tests/invalid_models_tests/test_ordering_lookups.py b/tests/invalid_models_tests/test_ordering_lookups.py
+new file mode 100644
+--- /dev/null
++++ b/tests/invalid_models_tests/test_ordering_lookups.py
+@@ -0,0 +1,59 @@
++from django.core.checks import Error
++from django.db import models
++from django.test import SimpleTestCase
++from django.test.utils import isolate_apps
++
++
++@isolate_apps('invalid_models_tests')
++class OrderingWithLookupsTests(SimpleTestCase):
++    def test_ordering_pointing_to_related_model_lookup(self):
++        class Product(models.Model):
++            parent = models.ForeignKey('self', models.CASCADE, null=True)
++
++        class Supply(models.Model):
++            product = models.ForeignKey(Product, models.CASCADE)
++
++        class Stock(models.Model):
++            supply = models.ForeignKey(Supply, models.CASCADE)
++
++            class Meta:
++                ordering = ['supply__product__parent__isnull']
++
++        self.assertEqual(Stock.check(), [])
++
++    def test_ordering_pointing_to_related_model_lookup_desc(self):
++        class Product(models.Model):
++            parent = models.ForeignKey('self', models.CASCADE, null=True)
++
++        class Supply(models.Model):
++            product = models.ForeignKey(Product, models.CASCADE)
++
++        class Stock(models.Model):
++            supply = models.ForeignKey(Supply, models.CASCADE)
++
++            class Meta:
++                ordering = ['-supply__product__parent__isnull']
++
++        self.assertEqual(Stock.check(), [])
++
++    def test_ordering_pointing_to_missing_lookup(self):
++        class Product(models.Model):
++            parent = models.ForeignKey('self', models.CASCADE, null=True)
++
++        class Supply(models.Model):
++            product = models.ForeignKey(Product, models.CASCADE)
++
++        class Stock(models.Model):
++            supply = models.ForeignKey(Supply, models.CASCADE)
++
++            class Meta:
++                ordering = ['supply__product__parent__missing_lookup']
++
++        self.assertEqual(Stock.check(), [
++            Error(
++                "'ordering' refers to the nonexistent field, related field, "
++                "or lookup 'supply__product__parent__missing_lookup'.",
++                obj=Stock,
++                id='models.E015',
++            ),
++        ])

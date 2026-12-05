@@ -1,0 +1,25 @@
+diff --git a/sympy/polys/tests/test_polytools.py b/sympy/polys/tests/test_polytools.py
+--- a/sympy/polys/tests/test_polytools.py
++++ b/sympy/polys/tests/test_polytools.py
+@@ -3338,3 +3338,21 @@
+     p = (x**2 + 1) * (x - 1)**2 * (x - 2)**3 * (x - 3)**3
+     result = (1, [(x**2 + 1, 1), (x - 1, 2), (x**2 - 5*x + 6, 3)])
+     assert sqf_list(p) == result
++
++
++def test_factor_extension_multivariate():
++    # multivariate factorization over an algebraic extension must not
++    # drop factors (see issue: factor with extension=True drops y - 1)
++    z = expand((x - 1)*(y - 1))
++
++    assert factor(z) == (x - 1)*(y - 1)
++    assert factor(z, extension=[I]) == (x - 1)*(y - 1)
++    assert factor(z, extension=I) == (x - 1)*(y - 1)
++    assert factor(z, gaussian=True) == (x - 1)*(y - 1)
++    assert factor(z, extension=True) == (x - 1)*(y - 1)
++
++    assert factor_list(z, extension=[I]) == (1, [(x - 1, 1), (y - 1, 1)])
++
++    w = expand((x - 1)*(y - 1)*(x + y))
++    assert factor(w, extension=[I]) == (x - 1)*(y - 1)*(x + y)
++    assert factor(w, extension=[sqrt(2)]) == (x - 1)*(y - 1)*(x + y)

@@ -1,0 +1,48 @@
+diff --git a/tests/admin_widgets/test_radio_empty_label.py b/tests/admin_widgets/test_radio_empty_label.py
+new file mode 100644
+--- /dev/null
++++ b/tests/admin_widgets/test_radio_empty_label.py
+@@ -0,0 +1,43 @@
++from django.contrib import admin
++from django.test import SimpleTestCase
++
++from .models import Event, Inventory
++
++
++class RadioFieldsEmptyLabelTests(SimpleTestCase):
++    def test_radio_fields_blank_foreign_key_default_empty_label(self):
++        class MyModelAdmin(admin.ModelAdmin):
++            radio_fields = {"parent": admin.VERTICAL}
++
++        ma = MyModelAdmin(Inventory, admin.site)
++        ff = ma.formfield_for_dbfield(
++            Inventory._meta.get_field("parent"), request=None
++        )
++        self.assertEqual(ff.empty_label, "None")
++
++    def test_radio_fields_non_blank_foreign_key_no_empty_label(self):
++        class MyModelAdmin(admin.ModelAdmin):
++            radio_fields = {"main_band": admin.VERTICAL}
++
++        ma = MyModelAdmin(Event, admin.site)
++        ff = ma.formfield_for_dbfield(
++            Event._meta.get_field("main_band"), request=None
++        )
++        self.assertIsNone(ff.empty_label)
++
++    def test_radio_fields_custom_empty_label_preserved(self):
++        class MyModelAdmin(admin.ModelAdmin):
++            radio_fields = {"parent": admin.VERTICAL}
++
++            def formfield_for_foreignkey(self, db_field, request, **kwargs):
++                if db_field.name == "parent":
++                    kwargs["empty_label"] = "I WANT TO SET MY OWN EMPTY LABEL"
++                return super().formfield_for_foreignkey(
++                    db_field, request, **kwargs
++                )
++
++        ma = MyModelAdmin(Inventory, admin.site)
++        ff = ma.formfield_for_dbfield(
++            Inventory._meta.get_field("parent"), request=None
++        )
++        self.assertEqual(ff.empty_label, "I WANT TO SET MY OWN EMPTY LABEL")

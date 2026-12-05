@@ -1,0 +1,45 @@
+{
+ "cap": 30,
+ "gold": {
+  "excluded": [],
+  "killed": 6,
+  "outcomes": {
+   "django/db/backends/base/schema.py:1244:8:statement_deletion:pass": "killed",
+   "django/db/backends/base/schema.py:1245:11:comparison_swap:name is not None": "killed",
+   "django/db/backends/base/schema.py:1245:11:negate_condition:not (name is None)": "killed",
+   "django/db/backends/base/schema.py:1246:12:statement_deletion:pass": "killed",
+   "django/db/backends/base/schema.py:1253:11:negate_condition:not (columns)": "killed",
+   "django/db/backends/base/schema.py:1256:12:statement_deletion:pass": "survived",
+   "django/db/backends/base/schema.py:1257:8:statement_deletion:pass": "killed"
+  },
+  "valid": 7
+ },
+ "instance_id": "django__django-14434",
+ "mutant_ids": [
+  "django/db/backends/base/schema.py:1244:8:statement_deletion:pass",
+  "django/db/backends/base/schema.py:1245:11:comparison_swap:name is not None",
+  "django/db/backends/base/schema.py:1245:11:negate_condition:not (name is None)",
+  "django/db/backends/base/schema.py:1246:12:statement_deletion:pass",
+  "django/db/backends/base/schema.py:1253:11:negate_condition:not (columns)",
+  "django/db/backends/base/schema.py:1256:12:statement_deletion:pass",
+  "django/db/backends/base/schema.py:1257:8:statement_deletion:pass"
+ ],
+ "note": "",
+ "repro": {
+  "excluded": [],
+  "killed": 6,
+  "outcomes": {
+   "django/db/backends/base/schema.py:1244:8:statement_deletion:pass": "killed",
+   "django/db/backends/base/schema.py:1245:11:comparison_swap:name is not None": "killed",
+   "django/db/backends/base/schema.py:1245:11:negate_condition:not (name is None)": "killed",
+   "django/db/backends/base/schema.py:1246:12:statement_deletion:pass": "killed",
+   "django/db/backends/base/schema.py:1253:11:negate_condition:not (columns)": "killed",
+   "django/db/backends/base/schema.py:1256:12:statement_deletion:pass": "survived",
+   "django/db/backends/base/schema.py:1257:8:statement_deletion:pass": "killed"
+  },
+  "valid": 7
+ },
+ "score_gold": 0.8571428571428571,
+ "score_repro": 0.8571428571428571,
+ "seed": 0
+}

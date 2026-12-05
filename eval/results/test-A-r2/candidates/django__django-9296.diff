@@ -1,0 +1,38 @@
+diff --git a/tests/pagination/tests.py b/tests/pagination/tests.py
+--- a/tests/pagination/tests.py
++++ b/tests/pagination/tests.py
+@@ -405,3 +405,34 @@
+         )
+         with self.assertWarnsMessage(UnorderedObjectListWarning, msg):
+             Paginator(object_list, 5)
++
++
++    def test_paginator_iter(self):
++        """
++        Iterating over a Paginator yields its Page objects, one per page.
++        """
++        from django.core.paginator import Page
++
++        paginator = Paginator([1, 2, 3, 4, 5], 2)
++        try:
++            pages = list(paginator)
++        except TypeError:
++            self.fail("Paginator object is not iterable")
++        self.assertEqual([page.number for page in pages], [1, 2, 3])
++        self.assertEqual([page.object_list for page in pages], [[1, 2], [3, 4], [5]])
++        for page in pages:
++            self.assertIsInstance(page, Page)
++
++    def test_paginator_iter_empty(self):
++        """
++        Iterating over a Paginator with an empty object list yields a single
++        empty page (when allow_empty_first_page is True).
++        """
++        paginator = Paginator([], 2)
++        try:
++            pages = list(paginator)
++        except TypeError:
++            self.fail("Paginator object is not iterable")
++        self.assertEqual(len(pages), 1)
++        self.assertEqual(pages[0].number, 1)
++        self.assertEqual(pages[0].object_list, [])

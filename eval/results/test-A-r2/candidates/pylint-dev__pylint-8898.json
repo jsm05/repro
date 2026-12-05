@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/config/test_argparse_config.py::TestRegexpCsvWithCommas::test_regexp_csv_transformer_keeps_commas", "tests/config/test_argparse_config.py::TestRegexpCsvWithCommas::test_regexp_csv_transformer_multiple_patterns", "tests/config/test_argparse_config.py::TestRegexpCsvWithCommas::test_bad_names_rgxs_option_with_comma"]}

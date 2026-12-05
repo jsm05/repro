@@ -1,0 +1,1 @@
+{"origin": "agent", "test_ids": ["tests/aggregation/tests.py::AggregateTestCase::test_aggregate_over_annotated_queryset_with_default", "tests/aggregation/tests.py::AggregateTestCase::test_aggregate_over_annotated_queryset_with_default_empty"]}

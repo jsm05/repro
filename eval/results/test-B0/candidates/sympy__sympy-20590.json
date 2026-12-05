@@ -1,0 +1,1 @@
+{"origin": "b0", "test_ids": ["sympy/core/tests/test_symbol_slots.py::test_symbol_instances_do_not_have_dict"]}
