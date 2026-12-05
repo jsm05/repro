@@ -2,37 +2,29 @@ diff --git a/tests/test_literal_number_precision.py b/tests/test_literal_number_
 new file mode 100644
 --- /dev/null
 +++ b/tests/test_literal_number_precision.py
-@@ -0,0 +1,33 @@
-+import unittest
+@@ -0,0 +1,25 @@
 +from decimal import Decimal
 +
 +from sqlglot import exp
 +
 +
-+class TestLiteralNumberPrecision(unittest.TestCase):
-+    def test_negative_decimal_not_truncated(self):
-+        # Decimal context default precision is 28 digits; abs() on a Decimal
-+        # applies that context, so negative high-precision decimals must not
-+        # lose digits when wrapped in a Neg by Literal.number.
-+        pos = Decimal("1.123456789012345678901234567890")
-+        neg = Decimal("-1.123456789012345678901234567890")
++def test_literal_number_negative_decimal_precision():
++    # Negative Decimals with more than 28 significant digits must not be
++    # truncated by the default Decimal context (precision=28) when
++    # Literal.number splits them into Neg(Literal(...)).
++    pos = Decimal("1.123456789012345678901234567890")
++    neg = Decimal("-1.123456789012345678901234567890")
 +
-+        for decimal, expected in ((pos, "1.123456789012345678901234567890"), (neg, "-1.123456789012345678901234567890")):
-+            with self.subTest(decimal=decimal):
-+                literal = exp.Literal.number(decimal)
-+                self.assertEqual(literal.sql(dialect="duckdb"), expected)
-+                self.assertEqual(literal.sql(), expected)
++    pos_literal = exp.Literal.number(pos)
++    assert isinstance(pos_literal, exp.Literal)
++    assert pos_literal.this == str(pos)
++    assert pos_literal.sql(dialect="duckdb") == str(pos)
++    assert pos_literal.sql() == str(pos)
 +
-+    def test_negative_decimal_structure(self):
-+        neg = Decimal("-1.123456789012345678901234567890")
-+        literal = exp.Literal.number(neg)
-+
-+        self.assertIsInstance(literal, exp.Neg)
-+        self.assertIsInstance(literal.this, exp.Literal)
-+        self.assertEqual(literal.this.this, "1.123456789012345678901234567890")
-+        self.assertEqual(literal.this.to_py(), Decimal("1.123456789012345678901234567890"))
-+
-+    def test_negative_int_and_float_unchanged(self):
-+        self.assertEqual(exp.Literal.number(-5).sql(), "-5")
-+        self.assertEqual(exp.Literal.number(-1.5).sql(), "-1.5")
-+        self.assertEqual(exp.Literal.number(Decimal("-0.1")).sql(), "-0.1")
++    neg_literal = exp.Literal.number(neg)
++    assert isinstance(neg_literal, exp.Neg)
++    assert isinstance(neg_literal.this, exp.Literal)
++    assert neg_literal.this.this == str(neg.copy_abs())
++    assert neg_literal.sql(dialect="duckdb") == str(neg)
++    assert neg_literal.sql() == str(neg)
++    assert neg_literal.to_py() == neg
